@@ -1,6 +1,7 @@
 """Compare gameplay captures with the checked-in 390x844 baselines."""
 
 import argparse
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +20,7 @@ def measure(reference, capture):
     content = maximum_filter(ref_mask | capture_mask, size=7)
     rgb = np.abs(ref - actual).max(axis=2)
     color = (rgb[content] <= 24).mean()
+    full_color = (rgb <= 24).mean()
 
     near_ref = maximum_filter(ref_mask, size=5)
     near_capture = maximum_filter(capture_mask, size=5)
@@ -36,7 +38,7 @@ def measure(reference, capture):
         (ref_mean**2 + actual_mean**2 + 6.5025) * (ref_var + actual_var + 58.5225)
     )
     structure = ssim[content].mean()
-    return np.array([color, position, structure]) * 100
+    return np.array([color, position, structure, full_color]) * 100
 
 
 def subpanels(reference, captures, pairs, panel_size):
@@ -49,6 +51,32 @@ def subpanels(reference, captures, pairs, panel_size):
             capture = capture.crop(source_crop)
         values.append(measure(panel, capture.resize(panel_size, Image.Resampling.LANCZOS)))
     return values
+
+
+def select_frame(reference, trace, destination):
+    candidates = sorted(trace.glob("*.png"))
+    if not candidates:
+        return
+
+    def score(path):
+        with Image.open(path) as frame:
+            scaled = frame.resize(reference.size, Image.Resampling.LANCZOS)
+            return measure(reference, scaled)[:3].mean()
+
+    shutil.copyfile(max(candidates, key=score), destination)
+
+
+def select_phases(baselines, captures):
+    traces = captures / "traces"
+    for path in baselines.rglob("*.png"):
+        with Image.open(path) as reference:
+            select_frame(reference, traces / path.stem, captures / path.name)
+
+    with Image.open(baselines / "feedback.jpg") as feedback:
+        select_frame(feedback.crop((475, 93, 675, 525)), traces / "03-letter-flight",
+                     captures / "feedback-letter-flight.png")
+        select_frame(feedback.crop((245, 577, 445, 1009)), traces / "05-completion-sparks",
+                     captures / "feedback-win-sparks.png")
 
 
 def compare_all(baselines, captures):
@@ -88,7 +116,16 @@ if __name__ == "__main__":
     docs = Path(__file__).resolve().parent
     parser.add_argument("--baselines", type=Path, default=docs / "screenshots")
     parser.add_argument("--captures", type=Path, default=docs / "captures")
+    parser.add_argument("--minimum", type=float, default=90, help="Minimum for each metric and image")
+    parser.add_argument("--select-phases", action="store_true", help="Select matching frames from recorded traces")
     options = parser.parse_args()
-    print("checkpoint,color,position,structure,match")
+    if options.select_phases:
+        select_phases(options.baselines, options.captures)
+    failures = []
+    print("checkpoint,color,position,structure,full_frame_color,match")
     for name, metrics in compare_all(options.baselines, options.captures).items():
-        print(name, *(f"{value:.2f}" for value in metrics), f"{metrics.mean():.2f}", sep=",")
+        print(name, *(f"{value:.2f}" for value in metrics), f"{metrics[:3].mean():.2f}", sep=",")
+        if metrics.min() < options.minimum:
+            failures.append(name)
+    if failures:
+        parser.exit(1, f"Below {options.minimum:g}%: {', '.join(failures)}\n")

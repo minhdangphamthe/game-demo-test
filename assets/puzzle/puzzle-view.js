@@ -11,7 +11,7 @@ class PuzzleView {
     this.colors = colors;
     this.motion = motion;
     this.backdrop = ui.sprite(root, 'Backdrop', 'pixel', 0, 0, layout.width, layout.height, colors.background);
-    this.stars = ui.sprite(this.backdrop, 'Stars', 'background', 0, 0, layout.width, layout.height, '#0A1B23');
+    this.stars = ui.sprite(this.backdrop, 'Stars', 'background', 0, 0, layout.width, layout.height, '#0D1F29');
     this.game = ui.node('Gameplay', root);
     ui.sprite(this.game, 'Orbits', 'orbits', 0, -71, 560, 420, colors.orbit);
     this.makeTray();
