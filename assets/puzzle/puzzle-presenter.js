@@ -108,14 +108,14 @@ class PuzzlePresenter {
 
   reset() {
     if (this.phase === 'playing' && this.pointerId === null) {
-      this.notify('button');
+      this.notify('button', { action: 'reset' });
       this.loadLevel(this.levelIndex);
     }
   }
 
   advance() {
     if (this.phase === 'complete' && this.hasNextLevel) {
-      this.notify('button');
+      this.notify('button', { action: 'continue' });
       this.score += this.config.reward;
       this.loadLevel(this.levelIndex + 1);
       this.notify('reward');

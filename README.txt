@@ -26,6 +26,8 @@ SKY
 The score starts at zero. Continue claims the ten-point reward and advances.
 The final board applies its ten points when the reward card appears and ends
 the demo. No progress is saved across reloads.
+Reset and Continue tint on hover and press. An accepted click shows a
+confirmation sprite and plays one click sound.
 Cancel rolls the entire gesture back, including on focus loss or resize.
 An invalid direction, blocked cell, or boundary leaves the last valid position.
 

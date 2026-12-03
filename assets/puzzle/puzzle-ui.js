@@ -1,7 +1,8 @@
 class PuzzleUi {
-  constructor(frames, font) {
+  constructor(frames, font, motion) {
     this.frames = new Map(frames.map((frame) => [frame.name, frame]));
     this.font = font;
+    this.motion = motion;
   }
 
   node(name, parent, x = 0, y = 0, width = 0, height = 0) {
@@ -55,11 +56,26 @@ class PuzzleUi {
       .to(duration * 0.62, { scale: 1 }, { easing: 'backOut' }).start();
   }
 
+  flashButton(button, layer, color) {
+    const center = button.convertToWorldSpaceAR(cc.v2());
+    const { x, y } = layer.convertToNodeSpaceAR(center);
+    const flash = this.sprite(layer, button.name + ' confirmation', 'rounded', x, y, button.width, button.height, color);
+    flash.opacity = 120;
+    cc.tween(flash).to(this.motion.buttonFlashSeconds, { scale: 1.16, opacity: 0 }, { easing: 'quadOut' })
+      .call(() => flash.destroy()).start();
+  }
+
   action(element, invoke) {
     const button = element.addComponent(cc.Button);
-    button.transition = cc.Button.Transition.SCALE;
-    button.target = element;
-    button.zoomScale = 0.94;
+    const target = element.getChildByName('Fill') || element;
+    const normal = target.color.clone();
+    button.target = target;
+    button.duration = this.motion.buttonTransitionSeconds;
+    button.normalColor = normal;
+    button.hoverColor = normal.lerp(cc.Color.WHITE, 0.13);
+    button.pressedColor = normal.lerp(cc.Color.BLACK, 0.26);
+    button.disabledColor = normal.lerp(cc.Color.BLACK, 0.42);
+    button.transition = cc.Button.Transition.COLOR;
     element.on('click', invoke);
     return button;
   }

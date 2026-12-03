@@ -23,13 +23,14 @@ class PuzzleView {
     this.reset = ui.panel(this.game, 'Reset', layout.stage.x, layout.stage.y,
       layout.stage.width, layout.stage.height, colors.panel, colors.border);
     ui.sprite(this.reset, 'Reset icon', 'reset', 0, 0, 28, 28, colors.white);
-    ui.action(this.reset, actions.reset);
+    this.resetButton = ui.action(this.reset, actions.reset);
 
     this.stage = ui.text(this.game, 'Level', '', 0, layout.stage.y, 21, colors.white);
     this.scoreBadge = ui.panel(root, 'Score', layout.score.x, layout.score.y,
       layout.score.width, layout.score.height, colors.panel, colors.border);
     ui.sprite(this.scoreBadge, 'Score icon', 'diamond', -27, 0, 14.4, 20, colors.amber.face);
     this.score = ui.text(this.scoreBadge, 'Score label', '', 10, 0, 18, colors.white);
+    this.buttonFeedback = ui.node('Button feedback', root);
     this.fitViewport();
   }
 
@@ -69,6 +70,7 @@ class PuzzleView {
   showLevel(level, index, board, score) {
     this.completion.hide();
     this.game.active = true;
+    this.resetButton.interactable = true;
     this.flying.destroyAllChildren();
     this.effects.clear();
     this.stage.string = `LEVEL ${index + 1}`;
@@ -108,6 +110,11 @@ class PuzzleView {
         }
         break;
       }
+      case 'button': {
+        const button = details.action === 'reset' ? this.reset : this.completion.button;
+        this.ui.flashButton(button, this.buttonFeedback, this.colors.white);
+        break;
+      }
       case 'reward':
         this.ui.pulse(this.scoreBadge, this.motion.rewardPulseSeconds, 1.18);
         break;
@@ -117,6 +124,7 @@ class PuzzleView {
   }
 
   animateWord(tiles, onFinished) {
+    this.resetButton.interactable = false;
     const { tileGap, baseline } = this.layout.result;
     const tileSize = this.trayTileSize;
     const { wordHoldSeconds, wordSeconds, letterDelay } = this.motion;
@@ -133,7 +141,10 @@ class PuzzleView {
         .to(wordSeconds * 0.62, { x, y: baseline + 16, scale: scale * 1.12 }, { easing: 'cubicOut' })
         .to(wordSeconds * 0.38, { y: baseline, scale }, { easing: 'quadIn' });
       if (letterIndex === tiles.length - 1) {
-        tween.call(onFinished);
+        tween.call(() => {
+          this.resetButton.interactable = true;
+          onFinished();
+        });
       }
       tween.start();
     });
