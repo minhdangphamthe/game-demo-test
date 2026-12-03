@@ -202,28 +202,11 @@
     },
     "_enabled": true,
     "_id": "d7cc2Vv8zZO2YzG931b1XED",
-    "frames": [
-      {
-        "__uuid__": "5c9000c3-d322-49c2-a697-536d3432d5ac"
-      },
-      {
-        "__uuid__": "77efe7c6-14c4-4906-bec1-1d9346cfc7be"
-      },
-      {
-        "__uuid__": "22520062-dd43-4489-913f-d89996e5a28f"
-      },
-      {
-        "__uuid__": "999add37-95b2-49ff-a79a-80ac0caf471f"
-      },
-      {
-        "__uuid__": "948bea29-e9bf-4bce-b377-33c846e6b493"
-      },
-      {
-        "__uuid__": "abad5cfc-0f95-4be1-ae74-0dec36bb8089"
-      }
-    ],
     "font": {
       "__uuid__": "a534316a-e617-471d-ba7d-2a0a5a9937a5"
+    },
+    "texture": {
+      "__uuid__": "fa28c825-1ee8-5159-a41e-d27a881082e8"
     }
   }
 ]

@@ -15,18 +15,17 @@ class BoardView {
     this.columns = board.columns;
 
     const { ui } = this;
-    const { cellSize, padding, gap } = this.layout;
-    this.cellSize = cellSize;
-    this.width = this.columns * cellSize;
-    this.height = this.rows * cellSize;
+    const { cellSize, maxWidth, maxHeight, padding, gap } = this.layout;
+    this.cellSize = Math.min(cellSize, maxWidth / this.columns, maxHeight / this.rows);
+    this.width = this.columns * this.cellSize;
+    this.height = this.rows * this.cellSize;
 
     const frame = ui.panel(this.root, 'Board frame', 0, 0,
-      this.width + padding * 2, this.height + padding * 2,
-      this.colors.panel, this.colors.border);
-    const edge = cellSize - gap;
+      this.width + padding * 2, this.height + padding * 2, this.colors.panel, this.colors.border);
+    const edge = this.cellSize - gap;
     board.cells.forEach((tile, index) => {
       const { x, y } = this.positionFor(index);
-      ui.panel(frame, 'Cell well', x, y, edge, edge, this.colors.well);
+      ui.sprite(frame, 'Cell well', 'well', x, y, edge, edge, this.colors.well);
       if (tile) {
         this.createTile(tile, x, y, edge);
       }
@@ -36,8 +35,8 @@ class BoardView {
   createTile(tile, x, y, edge) {
     const { ui } = this;
     const element = ui.node(`Tile ${tile.id}`, this.root, x, y, edge, edge);
-    const shadow = ui.panel(element, 'Tile depth', 0, 0, edge, edge, this.colors.tileShadow);
-    const face = ui.panel(element, 'Tile face', 0, 2, edge, edge - 4, this.colors.tile);
+    const shadow = ui.sprite(element, 'Tile depth', 'tile-depth', 0, 0, edge, edge, this.colors.tileShadow);
+    const face = ui.sprite(element, 'Tile face', 'tile-face', 0, 2, edge, edge - 4, this.colors.tile);
     ui.text(element, 'Letter', tile.letter, 0, 2, 27, this.colors.ink);
     if (tile.word) {
       ui.text(element, 'Length', String(tile.word.text.length), edge * 0.31, -edge * 0.28,

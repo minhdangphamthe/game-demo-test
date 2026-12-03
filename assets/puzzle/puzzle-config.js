@@ -1,30 +1,7 @@
 module.exports = {
-  levels: [
-    {
-      topic: 'PETS',
-      board: [
-        ['C', null, 'T'],
-        [null, 'A', 'G'],
-        ['D', null, 'O'],
-      ],
-      words: [
-        { text: 'CAT', anchor: [0, 0], color: 'coral' },
-        { text: 'DOG', anchor: [2, 0], color: 'mint' },
-      ],
-    },
-    {
-      topic: 'SKY',
-      board: [
-        ['S', null, 'O'],
-        [null, null, 'N'],
-        ['F', 'U', 'G'],
-      ],
-      words: [
-        { text: 'SUN', anchor: [0, 0], color: 'amber' },
-        { text: 'FOG', anchor: [2, 0], color: 'blue' },
-      ],
-    },
-  ],
+  levels: require('./levels'),
+  levelVersion: 1,
+  mechanics: 0,
   reward: 10,
   layout: {
     width: 480,
@@ -32,7 +9,7 @@ module.exports = {
     stage: { x: -187, y: 375, width: 54, height: 50 },
     score: { x: 170, y: 375, width: 100, height: 42 },
     tray: { y: 251, viewportOffset: 0.35, width: 376, height: 132, topicWidth: 118 },
-    board: { y: -9, cellSize: 64, gap: 5, padding: 8 },
+    board: { y: -9, cellSize: 64, maxWidth: 376, maxHeight: 280, gap: 5, padding: 8 },
     result: { tileSize: 29, tileGap: 5, baseline: 233, rowGap: 48 },
     completion: {
       titleYRatio: 0.31,
@@ -66,6 +43,7 @@ module.exports = {
     wordSeconds: 0.34,
     letterDelay: 0.09,
     completionDelay: 1.35,
+    levelSeconds: 0.18,
     panelSeconds: 0.28,
     sparkSeconds: 1.55,
     pressSeconds: 0.24,

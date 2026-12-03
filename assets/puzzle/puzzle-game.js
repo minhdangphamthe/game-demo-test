@@ -3,12 +3,14 @@ const PuzzlePresenter = require('./puzzle-presenter');
 const PuzzleView = require('./puzzle-view');
 const PuzzleUi = require('./puzzle-ui');
 const config = require('./puzzle-config');
+const { loadLevelUpdate } = require('./level-update');
 
 module.exports = cc.Class({
   extends: cc.Component,
 
   properties: {
-    frames: [cc.SpriteFrame],
+    texture: cc.Texture2D,
+    levelUpdateUrl: '',
     font: cc.BitmapFont,
   },
 
@@ -17,7 +19,7 @@ module.exports = cc.Class({
       throw new Error('Word Puzzle requires WebGL.');
     }
 
-    const ui = new PuzzleUi(this.frames, this.font, config.motion);
+    const ui = new PuzzleUi(this.texture, this.font, config.motion);
     this.view = new PuzzleView(this.node, config, {
       reset: () => this.presenter.reset(),
       advance: () => this.presenter.advance(),
@@ -29,6 +31,17 @@ module.exports = cc.Class({
       }
       this.view.showFeedback(cue, details);
       this.audio.play(cue);
+    });
+  },
+
+  start() {
+    this.scheduleOnce(() => {
+      this.audio.warmUp();
+      loadLevelUpdate(this.levelUpdateUrl, config, (levels) => {
+        if (cc.isValid(this, true)) {
+          this.presenter.updateLevels(levels);
+        }
+      });
     });
   },
 

@@ -83,6 +83,14 @@ async function waitForButtonFlash(page, name) {
   }, name, { timeout: 4000 });
 }
 
+async function waitForLevelVisuals(page) {
+  await page.waitForFunction(() => {
+    const { cc } = window;
+    const { view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    return view.game.opacity === 255 && view.scoreBadge.scale === 1 && view.buttonFeedback.childrenCount === 0;
+  });
+}
+
 async function capture(page, name) {
   if (SCREENSHOTS) {
     mkdirSync(SCREENSHOTS, { recursive: true });
@@ -323,6 +331,11 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     await waitForPhase(page, 'rewarding');
     const rewarding = await state(page);
     assert.equal(rewarding.continueReady, false);
+    assert.equal(await page.evaluate(() => {
+      const { cc } = window;
+      const { view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      return view.completion.button.opacity;
+    }), 0);
     await touch('touchStart', 'continue');
     await touch('touchEnd');
     const blockedContinue = await state(page);
@@ -378,6 +391,7 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
       return game.view.scoreBadge.scale > 1.03;
     });
     if (saveScreenshots) {
+      await waitForLevelVisuals(page);
       await capture(page, '07-next-level');
     }
     await drag(7, 1);

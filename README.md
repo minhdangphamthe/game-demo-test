@@ -1,13 +1,35 @@
-# Mobile game developer test
+# Word Puzzle — Basic Gameplay
 
-Each playable Cocos Creator 2.4.15 demo lives on its own branch.
-Open a demo branch and see its README.txt for setup and test instructions.
+Cocos Creator 2.4.15 and JavaScript. This branch ships PETS and SKY.
+
+[Build and play](README.txt) · [Handoff](HANDOFF.md) · [Frame comparison](docs/visual-regression.md)
+
+## Level progression
+
+| Level | Skill |
+| --- | --- |
+| PETS | Introduce pins and one-cell slides. Two targets. |
+| SKY | Introduce turns and multi-cell moves. Two targets. |
 
 ## To do
 
-- [ ] Tối ưu để màn chơi sẵn sàng trong dưới 1 giây.
-- [ ] Thêm thanh tiến độ tải và logo.
-- [ ] Preload scene kế tiếp để chuyển màn mượt.
-- [ ] Gom sprite giao diện vào sprite sheet.
-- [ ] Nén texture.
-- [ ] Lazy-load asset chưa cần lúc khởi động.
+- [x] Reach a playable board in under one second on the target startup profile.
+- [x] Show a loading logo and progress bar.
+- [x] Preload the gameplay scene and upcoming level skins.
+- [x] Pack UI sprites into shared sheets.
+- [x] Compress texture downloads.
+- [x] Defer audio and challenge textures until needed.
+- [x] Fit the HUD, tray and board to mobile and desktop viewports.
+- [x] Animate the transition to the next level.
+- [x] Play the completion title, sparks and reward sequence.
+- [x] Use a difficulty curve for the shipped levels.
+- [x] Keep level data in its own file.
+- [x] Support versioned hot updates for level data.
+
+## Backlog
+
+- [ ] Booster objects
+- [ ] Breakable objects
+- [ ] Bonus objects
+- [ ] Blocker objects
+- [ ] Obstacle objects
