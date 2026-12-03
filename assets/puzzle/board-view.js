@@ -1,7 +1,6 @@
-const ui = require('./puzzle-ui');
-
 class BoardView {
-  constructor(parent, layout, colors, motion) {
+  constructor(parent, layout, colors, motion, ui) {
+    this.ui = ui;
     this.root = ui.node('Board', parent, 0, layout.y);
     this.layout = layout;
     this.colors = colors;
@@ -15,17 +14,18 @@ class BoardView {
     this.rows = board.rows;
     this.columns = board.columns;
 
-    const { cellSize, maxWidth, maxHeight, padding, radius, gap } = this.layout;
+    const { ui } = this;
+    const { cellSize, maxWidth, maxHeight, padding, gap } = this.layout;
     this.cellSize = Math.min(cellSize, maxWidth / this.columns, maxHeight / this.rows);
     this.width = this.columns * this.cellSize;
     this.height = this.rows * this.cellSize;
 
     const irregular = board.cells.some((_, index) => !board.isPlayable(index));
     const frame = irregular
-      ? ui.node('Board frame', this.root).addComponent(cc.Graphics)
+      ? ui.node('Board frame', this.root)
       : ui.panel(this.root, 'Board frame', 0, 0,
         this.width + padding * 2, this.height + padding * 2,
-        radius, this.colors.panel, this.colors.border).getComponent(cc.Graphics);
+        this.colors.panel, this.colors.border);
 
     const edge = this.cellSize - gap;
     board.cells.forEach((tile, index) => {
@@ -35,11 +35,10 @@ class BoardView {
 
       const { x, y } = this.positionFor(index);
       if (irregular) {
-        const halfCell = this.cellSize / 2;
-        ui.roundRect(frame, x - halfCell, y - halfCell, this.cellSize, this.cellSize,
-          11, this.colors.panel, this.colors.border);
+        ui.panel(frame, 'Cell outline', x, y, this.cellSize, this.cellSize,
+          this.colors.panel, this.colors.border);
       }
-      ui.roundRect(frame, x - edge / 2, y - edge / 2, edge, edge, 10, this.colors.well);
+      ui.panel(frame, 'Cell well', x, y, edge, edge, this.colors.well);
       if (tile) {
         this.createTile(tile, x, y, edge);
       }
@@ -47,8 +46,10 @@ class BoardView {
   }
 
   createTile(tile, x, y, edge) {
+    const { ui } = this;
     const element = ui.node(`Tile ${tile.id}`, this.root, x, y, edge, edge);
-    const graphics = element.addComponent(cc.Graphics);
+    const shadow = ui.panel(element, 'Tile depth', 0, 0, edge, edge, this.colors.tileShadow);
+    const face = ui.panel(element, 'Tile face', 0, 2, edge, edge - 4, this.colors.tile);
     const scale = this.cellSize / this.layout.cellSize;
     const letter = ui.text(element, 'Letter', tile.letter, 0, 2, 27 * scale, this.colors.ink);
     if (tile.word) {
@@ -59,13 +60,13 @@ class BoardView {
     const counter = tile.freeze > 0
       ? ui.text(element, 'Freeze counter', '', edge * 0.30, edge * 0.28, 15 * scale, this.colors.ink)
       : null;
-    const visual = { tile, element, graphics, letter, counter, edge };
+    const visual = { tile, element, face, shadow, letter, counter, edge };
     this.tiles.set(tile.id, visual);
     this.paint(visual);
   }
 
   paint(visual, previewColor) {
-    const { tile, edge, graphics, letter, counter } = visual;
+    const { tile, face, shadow, letter, counter } = visual;
     const colorName = previewColor || (tile.word && tile.word.color);
     if (visual.colorName === colorName && visual.freeze === tile.freeze) {
       return;
@@ -81,12 +82,8 @@ class BoardView {
     }
 
     const palette = frozen ? this.colors.ice : this.colors[colorName];
-    const half = edge / 2;
-    graphics.clear();
-    ui.roundRect(graphics, -half, -half, edge, edge, 10,
-      palette ? palette.shadow : this.colors.tileShadow);
-    ui.roundRect(graphics, -half, -half + 4, edge, edge - 4, 10,
-      palette ? palette.face : this.colors.tile);
+    this.ui.tint(shadow, palette ? palette.shadow : this.colors.tileShadow);
+    this.ui.tint(face, palette ? palette.face : this.colors.tile);
   }
 
   updateTiles(colorsByTile) {

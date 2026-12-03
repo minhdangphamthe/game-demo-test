@@ -50,7 +50,7 @@ npm run test:browser -- http://localhost:7456/
 
 Dùng Node 20.19 trở lên. URL phải phục vụ scene Cocos. Có thể chỉ định `CHROMIUM_PATH` và `GAME_SCREENSHOTS` để dùng trình duyệt có sẵn và lưu ảnh. `tests/challenge-1.test.js` bao phủ lưới khuyết, Freeze, reset và ghép sau tan băng. `tests/gameplay.browser.js` chạy cả bốn màn và kiểm SFX, điểm, thao tác touch và chuột.
 
-Ở phiên này, ESLint và **16 test Node** qua. Cocos web runtime 2.4.15 chạy cả WebGL và Canvas trên Chromium ở hai kích thước mobile giả lập và ở desktop. Xem báo cáo Challenge 1 để biết trạng thái export chính thức và ZIP nguồn.
+Bản Web Mobile do Cocos Creator 2.4.15 xuất đã qua Chromium ở cả hai viewport cảm ứng và luồng chuột/resize. Giao diện và hiệu ứng dùng PNG Sprite và BitmapFont. Trình duyệt dùng WebGL. Lượt kiểm thử này dùng Chromium giả lập kích thước màn hình, chưa dùng điện thoại vật lý.
 
 ## Nếu tiếp tục Challenge 2
 

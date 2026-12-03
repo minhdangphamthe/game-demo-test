@@ -22,6 +22,6 @@ The model keeps a playable-cell mask alongside the flat tile array. One counter 
 
 ## Test results
 
-ESLint and all 16 Node tests passed. The browser regression used Chromium with the Cocos 2.4.15 web runtime. WebGL and Canvas both passed the complete four-level touch playthrough at 390 × 844 and 320 × 568, plus the desktop mouse and resize scenario. Browser assertions cover cutouts, the frozen drag attempt, counter badges, Reset restoring ice, both sequential decrements and the final score of 40. The browser also verifies the order of SFX events and actual Web Audio buffer starts.
+ESLint and all 16 Node tests passed. The browser regression used the Cocos Creator 2.4.15 release Web Mobile export in Chromium. WebGL passed the complete four-level touch playthrough at 390 × 844 and 320 × 568, plus the desktop mouse and resize scenario. Browser assertions cover cutouts, the frozen drag attempt, counter badges, Reset restoring ice, both sequential decrements and the final score of 40. The browser also verifies the order of SFX events and actual Web Audio buffer starts.
 
 [Irregular board with ice](screenshots/challenge-1/08-trees-frozen.png) · [Thawed I stays in place](screenshots/challenge-1/09-trees-thawed.png) · [Both SPACE counters](screenshots/challenge-1/10-space-frozen.png) · [One counter left](screenshots/challenge-1/11-space-one-turn-left.png) · [Both letters available](screenshots/challenge-1/12-space-thawed.png) · [Completion](screenshots/challenge-1/13-challenge-complete.png)

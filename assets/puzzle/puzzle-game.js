@@ -1,16 +1,27 @@
 const PuzzleAudio = require('./puzzle-audio');
 const PuzzlePresenter = require('./puzzle-presenter');
 const PuzzleView = require('./puzzle-view');
+const PuzzleUi = require('./puzzle-ui');
 const config = require('./puzzle-config');
 
 module.exports = cc.Class({
   extends: cc.Component,
 
+  properties: {
+    frames: [cc.SpriteFrame],
+    font: cc.BitmapFont,
+  },
+
   onLoad() {
+    if (cc.game.renderType === cc.game.RENDER_TYPE_CANVAS) {
+      throw new Error('Word Puzzle requires WebGL.');
+    }
+
+    const ui = new PuzzleUi(this.frames, this.font);
     this.view = new PuzzleView(this.node, config, {
       reset: () => this.presenter.reset(),
       advance: () => this.presenter.advance(),
-    });
+    }, ui);
     this.audio = new PuzzleAudio(config.sounds);
     this.presenter = new PuzzlePresenter(config, this.view, this.audio);
   },
