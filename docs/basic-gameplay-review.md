@@ -24,9 +24,9 @@ The demo uses its own artwork and the two authored levels PETS and SKY. The sour
 
 ## Verification
 
-ESLint and 12 Node tests passed. The browser suite used the release Web Mobile export built by Cocos Creator 2.4.15. The WebGL build passed two complete touch playthroughs at 390 × 844 and 320 × 568, plus desktop mouse and viewport resize at 1000 × 700. The suite covers blocked and pinned tiles, fast turns, cancelled drags, a second finger, Reset, staggered flight, tray reflow, reward timing, score carry and actual Web Audio buffer starts. On Chromium the engine logs one diagnostic when it tries to cancel a native non-cancelable touchcancel event. The test still verifies rollback and silence.
+In the original Basic review, ESLint and 12 Node tests passed. The browser suite used the release Web Mobile export built by Cocos Creator 2.4.15. The WebGL build passed two complete touch playthroughs at 390 × 844 and 320 × 568, plus desktop mouse and viewport resize at 1000 × 700. The suite covers blocked and pinned tiles, fast turns, cancelled drags, a second finger, Reset, staggered flight, tray reflow, reward timing, score carry and actual Web Audio buffer starts. On Chromium the engine logs one diagnostic when it tries to cancel a native non-cancelable touchcancel event. The test still verifies rollback and silence.
 
-The Creator desktop editor's Web Mobile export and testing on physical mobile devices remain unverified.
+The Web Mobile export was built with Creator 2.4.15. Physical mobile devices remain unverified.
 
 ## PDF completion score
 

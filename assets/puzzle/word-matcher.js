@@ -29,7 +29,7 @@ class WordMatcher {
 
   findPrefix(cells, word) {
     const anchor = cells[word.anchorIndex];
-    if (!anchor || anchor.freeze > 0) {
+    if (!anchor || anchor.freeze > 0 || anchor.letter !== word.text[0]) {
       return [];
     }
 

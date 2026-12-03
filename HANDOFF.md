@@ -9,7 +9,7 @@
 
 ## Tư liệu và toàn bộ frame
 
-Tư liệu ở commit `eea4174` trên nhánh cục bộ `reference/athena-materials`, trong `test-materials/`. Nhánh này được đóng trong `athena-test-materials.bundle`. Tải bundle từ đường dẫn bàn giao trong cuộc trò chuyện và gửi kèm khi chuyển phiên.
+Tư liệu ở commit `a53dd8b` trên nhánh cục bộ `reference/athena-materials`, trong `test-materials/`. Nhánh này được đóng trong `athena-test-materials.bundle`. Tải bundle từ đường dẫn bàn giao trong cuộc trò chuyện và gửi kèm khi chuyển phiên.
 
 ```sh
 git fetch /path/to/athena-test-materials.bundle refs/heads/reference/athena-materials:refs/heads/reference/athena-materials
@@ -55,3 +55,9 @@ Bản Web Mobile do Cocos Creator 2.4.15 xuất đã qua Chromium ở cả hai v
 ## Nếu tiếp tục Challenge 2
 
 Challenge 2 yêu cầu 2–3 chữ giữ hình khi di chuyển và hỗ trợ Freeze cho cả cụm. Đối chiếu cụm dọc OW, cụm chữ L INK và file `frames/challenge-2/index.csv` trước khi chọn biểu diễn dữ liệu. Quy tắc xóa một phần cụm cần được xác định và ghi trong README. [Challenge 2](https://drive.google.com/file/d/12XdY2oEmwQn6r_JF1wEqfl7gtq8eCvw2/view)
+
+## Feedback và kiểm thử mở rộng
+
+Nhánh này có 4 màn và 18 test Node. Presenter phát cue từ kết quả của model qua callback trong `puzzle-game.js`. View dùng `PuzzleEffects` cho các tween sprite và bitmap font. `PuzzleAudio` dùng bảng `sounds` trong cấu hình, thêm cue `combo` và nhạc nền loop 0.12. Callback này là điểm gắn thêm hiệu ứng, screen shake hoặc haptic adapter theo nền tảng. [Bảng cue và cách mở rộng](docs/feedback-review.md)
+
+Ảnh gameplay và audio mới đã được kiểm trên bản Netlify. Bộ so sánh với frame nguồn ở `test-materials/review/feedback/` trong bundle tư liệu.

@@ -73,8 +73,9 @@ test('word search backtracks through repeated letters and accepts turns', () => 
   assert.deepEqual(board.findMatch().path, [0, 3, 6, 7]);
 });
 
-test('word search cannot reuse a cell, cross a gap or borrow another pin', () => {
+test('word search requires correct letters, adjacency and a unique cell per letter', () => {
   assert.equal(makeBoard([['A', 'B']], 'ABA').findMatch(), null);
+  assert.equal(makeBoard([['X', 'A', 'T']], 'CAT').findMatch(), null);
   assert.equal(makeBoard([['A', null, 'B']], 'AB').findMatch(), null);
   assert.equal(makeBoard([['A', 'B']], 'AB', [
     { text: 'BE', anchor: [0, 1], color: 'mint' },
