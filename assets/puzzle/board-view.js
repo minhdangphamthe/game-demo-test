@@ -1,7 +1,6 @@
-const ui = require('./puzzle-ui');
-
 class BoardView {
-  constructor(parent, layout, colors, motion) {
+  constructor(parent, layout, colors, motion, ui) {
+    this.ui = ui;
     this.root = ui.node('Board', parent, 0, layout.y);
     this.layout = layout;
     this.colors = colors;
@@ -15,18 +14,19 @@ class BoardView {
     this.rows = board.rows;
     this.columns = board.columns;
 
-    const { cellSize, padding, radius, gap } = this.layout;
+    const { ui } = this;
+    const { cellSize, padding, gap } = this.layout;
+    this.cellSize = cellSize;
     this.width = this.columns * cellSize;
     this.height = this.rows * cellSize;
-    const background = ui.panel(this.root, 'Board frame', 0, 0,
-      this.width + padding * 2, this.height + padding * 2,
-      radius, this.colors.panel, this.colors.border);
 
-    const wells = background.getComponent(cc.Graphics);
+    const frame = ui.panel(this.root, 'Board frame', 0, 0,
+      this.width + padding * 2, this.height + padding * 2,
+      this.colors.panel, this.colors.border);
     const edge = cellSize - gap;
     board.cells.forEach((tile, index) => {
       const { x, y } = this.positionFor(index);
-      ui.roundRect(wells, x - edge / 2, y - edge / 2, edge, edge, 10, this.colors.well);
+      ui.panel(frame, 'Cell well', x, y, edge, edge, this.colors.well);
       if (tile) {
         this.createTile(tile, x, y, edge);
       }
@@ -34,43 +34,42 @@ class BoardView {
   }
 
   createTile(tile, x, y, edge) {
+    const { ui } = this;
     const element = ui.node(`Tile ${tile.id}`, this.root, x, y, edge, edge);
-    const graphics = element.addComponent(cc.Graphics);
+    const shadow = ui.panel(element, 'Tile depth', 0, 0, edge, edge, this.colors.tileShadow);
+    const face = ui.panel(element, 'Tile face', 0, 2, edge, edge - 4, this.colors.tile);
     ui.text(element, 'Letter', tile.letter, 0, 2, 27, this.colors.ink);
     if (tile.word) {
       ui.text(element, 'Length', String(tile.word.text.length), edge * 0.31, -edge * 0.28,
         12, this.colors.ink);
     }
 
-    const visual = { element, graphics, edge, colorName: undefined };
+    const visual = { tile, element, face, shadow, edge };
     this.tiles.set(tile.id, visual);
-    this.paint(visual, tile.word && tile.word.color);
+    this.paint(visual);
   }
 
-  paint(visual, colorName) {
+  paint(visual, previewColor) {
+    const { tile, face, shadow } = visual;
+    const colorName = previewColor || (tile.word && tile.word.color);
     if (visual.colorName === colorName) {
       return;
     }
 
     visual.colorName = colorName;
-    const { edge, graphics } = visual;
     const palette = this.colors[colorName];
-    const half = edge / 2;
-    graphics.clear();
-    ui.roundRect(graphics, -half, -half, edge, edge, 10,
-      palette ? palette.shadow : this.colors.tileShadow);
-    ui.roundRect(graphics, -half, -half + 4, edge, edge - 4, 10,
-      palette ? palette.face : this.colors.tile);
+    this.ui.tint(shadow, palette ? palette.shadow : this.colors.tileShadow);
+    this.ui.tint(face, palette ? palette.face : this.colors.tile);
   }
 
-  applyColors(colorsByTile) {
+  updateTiles(colorsByTile) {
     this.tiles.forEach((visual, tileId) => this.paint(visual, colorsByTile.get(tileId)));
   }
 
   indexAt(point) {
     const local = this.root.convertToNodeSpaceAR(point);
-    const column = Math.floor((local.x + this.width / 2) / this.layout.cellSize);
-    const row = Math.floor((this.height / 2 - local.y) / this.layout.cellSize);
+    const column = Math.floor((local.x + this.width / 2) / this.cellSize);
+    const row = Math.floor((this.height / 2 - local.y) / this.cellSize);
 
     if (row < 0 || row >= this.rows || column < 0 || column >= this.columns) {
       return -1;
@@ -79,7 +78,7 @@ class BoardView {
   }
 
   positionFor(index) {
-    const { cellSize } = this.layout;
+    const { cellSize } = this;
     const column = index % this.columns;
     const row = Math.floor(index / this.columns);
     return cc.v2((column + 0.5) * cellSize - this.width / 2,

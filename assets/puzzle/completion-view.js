@@ -1,32 +1,28 @@
-const ui = require('./puzzle-ui');
-
 const SPARK_COUNT = 22;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 
 class CompletionView {
-  constructor(parent, layout, colors, motion, onContinue) {
+  constructor(parent, layout, colors, motion, onContinue, ui) {
+    this.ui = ui;
     this.root = ui.node('Completion', parent);
     this.root.active = false;
     this.layout = layout.completion;
     this.motion = motion;
     this.colors = colors;
 
-    ui.panel(this.root, 'Backdrop', 0, 0, layout.width, layout.height,
-      0, colors.background);
     this.sparks = ui.node('Completion sparks', this.root);
     const { cardWidth, cardHeight } = this.layout;
     this.title = ui.text(this.root, 'Completion title', 'LEVEL COMPLETE', 0, 0,
       33, colors.white).node;
     this.card = ui.panel(this.root, 'Reward card', 0, 0, cardWidth, cardHeight,
-      22, colors.panel, colors.border);
+      colors.panel, colors.border);
     ui.text(this.card, 'Reward label', 'REWARD', 0, 71, 18, colors.subdued);
 
-    const badge = ui.panel(this.card, 'Reward badge', 0, 3, 70, 70, 22,
-      colors.well, colors.border);
-    ui.diamond(badge.getComponent(cc.Graphics), 0, 0, 23, colors.amber.face);
+    const badge = ui.panel(this.card, 'Reward badge', 0, 3, 70, 70, colors.well, colors.border);
+    ui.sprite(badge, 'Reward icon', 'diamond', 0, 0, 33.12, 46, colors.amber.face);
     this.reward = ui.text(this.card, 'Awarded points', '', 0, -64, 29, colors.amber.face);
 
-    this.button = ui.panel(this.root, 'Continue', 0, 0, 260, 62, 16, colors.mint.face);
+    this.button = ui.panel(this.root, 'Continue', 0, 0, 260, 62, colors.mint.face);
     ui.text(this.button, 'Continue label', 'CONTINUE', 0, 0, 21, colors.ink);
     this.continueButton = ui.action(this.button, onContinue);
   }
@@ -70,8 +66,8 @@ class CompletionView {
   emitSparks() {
     const palette = [this.colors.amber.face, this.colors.mint.face, this.colors.coral.face];
     for (let index = 0; index < SPARK_COUNT; index += 1) {
-      const spark = ui.node('Spark', this.sparks, 0, 70);
-      ui.diamond(spark.addComponent(cc.Graphics), 0, 0, 3 + index % 5,
+      const size = (3 + index % 5) * 2;
+      const spark = this.ui.sprite(this.sparks, 'Spark', 'diamond', 0, 70, size * 0.72, size,
         palette[index % palette.length]);
       const angle = index * GOLDEN_ANGLE;
       const distance = 80 + index * 7;

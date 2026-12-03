@@ -12,7 +12,7 @@ function setup() {
       lift: () => {},
       move: () => {},
       settle: () => {},
-      applyColors: () => {},
+      updateTiles: () => {},
     },
     showLevel: (level, index, board, score) => calls.push(['level', index, score]),
     animateWord: (tiles, finish) => {

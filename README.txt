@@ -61,3 +61,5 @@ are outside this branch.
 Audio uses the Kenney Interface Sounds pack (CC0), converted to MP3.
 https://kenney.nl/assets/interface-sounds
 See docs/kenney-interface-sounds-license.txt.
+
+Rendering uses PNG sprites and a bitmap font. Web Mobile runs with WebGL.

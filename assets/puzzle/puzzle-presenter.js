@@ -37,7 +37,7 @@ class PuzzlePresenter {
     const movement = this.board.moveDrag(this.view.board.indexAt(point));
     if (movement) {
       this.view.board.move(movement);
-      this.view.board.applyColors(this.board.previewColors());
+      this.view.board.updateTiles(this.board.previewColors());
     }
   }
 
@@ -49,7 +49,7 @@ class PuzzlePresenter {
     this.pointerId = null;
     const { tileId, index, changed } = this.board.endDrag(cancelled);
     this.view.board.settle(tileId, index, cancelled);
-    this.view.board.applyColors(this.board.previewColors());
+    this.view.board.updateTiles(this.board.previewColors());
     if (changed && !this.resolveNextWord()) {
       this.audio.play('place');
     }
@@ -73,7 +73,7 @@ class PuzzlePresenter {
       if (this.board.complete) {
         this.showCompletion();
       } else if (!this.resolveNextWord()) {
-        this.view.board.applyColors(this.board.previewColors());
+        this.view.board.updateTiles(this.board.previewColors());
       }
     });
     return true;

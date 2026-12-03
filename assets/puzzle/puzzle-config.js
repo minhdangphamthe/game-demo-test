@@ -32,7 +32,7 @@ module.exports = {
     stage: { x: -187, y: 375, width: 54, height: 50 },
     score: { x: 170, y: 375, width: 100, height: 42 },
     tray: { y: 251, viewportOffset: 0.35, width: 376, height: 132, topicWidth: 118 },
-    board: { y: -9, cellSize: 64, gap: 5, padding: 8, radius: 18 },
+    board: { y: -9, cellSize: 64, gap: 5, padding: 8 },
     result: { tileSize: 29, tileGap: 5, baseline: 233, rowGap: 48 },
     completion: {
       titleYRatio: 0.31,

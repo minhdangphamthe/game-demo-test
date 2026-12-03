@@ -50,7 +50,7 @@ npm run test:browser -- http://localhost:7456/
 
 Dùng Node 20.19 trở lên theo README. Với lệnh browser, trước tiên mở project bằng Creator 2.4.15 và chạy Preview, hoặc phục vụ Web Mobile build qua HTTP. Thay URL bằng URL đang phục vụ scene. Có thể đặt `CHROMIUM_PATH` để dùng Chromium có sẵn và `GAME_SCREENSHOTS` để lưu ảnh kiểm thử.
 
-Kết quả đã xác minh ở commit review là ESLint sạch, 12 test Node qua, browser WebGL và Canvas qua trọn hai level ở viewport touch 390 × 844 và 320 × 568, cùng thao tác chuột và resize ở desktop. Browser test kiểm tra cả việc Web Audio thực sự bắt đầu phát clip. Phiên này dùng runtime Cocos 2.4.15 trong Chromium trên Linux. Export Web Mobile trực tiếp từ Creator Editor và chạy trên điện thoại vật lý vẫn chưa được xác minh.
+Bản Web Mobile do Cocos Creator 2.4.15 xuất đã qua Chromium ở cả hai viewport cảm ứng và luồng chuột/resize. Giao diện và hiệu ứng dùng PNG Sprite và BitmapFont. Trình duyệt dùng WebGL. Lượt kiểm thử này dùng Chromium giả lập kích thước màn hình, chưa dùng điện thoại vật lý.
 
 ## Căn cứ cho các bước sau
 

@@ -8,7 +8,7 @@ const SCREENSHOTS = process.env.GAME_SCREENSHOTS;
 
 async function state(page) {
   return page.evaluate(() => {
-    const canvas = window.cc.director.getScene().getChildByName('Canvas');
+    const canvas = window.cc.director.getScene().getChildByName('Game');
     const { presenter } = canvas.getComponent('puzzle-game');
     return {
       phase: presenter.phase,
@@ -28,7 +28,7 @@ async function state(page) {
 async function screenPoint(page, target) {
   return page.evaluate((item) => {
     const { cc, document } = window;
-    const canvas = cc.director.getScene().getChildByName('Canvas');
+    const canvas = cc.director.getScene().getChildByName('Game');
     const { view } = canvas.getComponent('puzzle-game').presenter;
     const point = typeof item === 'number'
       ? view.board.root.convertToWorldSpaceAR(view.board.positionFor(item))
@@ -48,7 +48,7 @@ async function screenPoint(page, target) {
 
 async function waitForPhase(page, phase) {
   await page.waitForFunction((expected) => {
-    const canvas = window.cc?.director?.getScene()?.getChildByName('Canvas');
+    const canvas = window.cc?.director?.getScene()?.getChildByName('Game');
     return canvas?.getComponent('puzzle-game')?.presenter.phase === expected;
   }, phase);
 }
@@ -80,13 +80,21 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
   try {
     await page.goto(URL);
     await page.waitForFunction(() => {
-      const canvas = window.cc?.director?.getScene()?.getChildByName('Canvas');
+      const canvas = window.cc?.director?.getScene()?.getChildByName('Game');
       return canvas?.getComponent('puzzle-game')?.audio.clips.size === 4;
     });
     await page.evaluate(() => {
       const { cc } = window;
-      const clips = cc.director.getScene().getChildByName('Canvas')
-        .getComponent('puzzle-game').audio.clips;
+      if (cc.game.renderType !== cc.game.RENDER_TYPE_WEBGL) {
+        throw new Error('Expected a WebGL build.');
+      }
+      const scene = cc.director.getScene();
+      if (scene.getComponentsInChildren(cc.Graphics).length ||
+          scene.getComponentsInChildren(cc.Canvas).length ||
+          scene.getComponentsInChildren(cc.Label).some((label) => !(label.font instanceof cc.BitmapFont))) {
+        throw new Error('Expected sprites and bitmap labels with no Graphics or Canvas components.');
+      }
+      const { clips } = scene.getChildByName('Game').getComponent('puzzle-game').audio;
       const ids = new Map(Array.from(clips, ([name, clip]) => [clip, name]));
       const originalPlay = cc.audioEngine.play;
       window.effectSequence = [];
@@ -144,7 +152,7 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     assert.deepEqual(preview.solved, []);
     if (saveScreenshots) {
       await page.waitForFunction(() => {
-        const canvas = window.cc.director.getScene().getChildByName('Canvas');
+        const canvas = window.cc.director.getScene().getChildByName('Game');
         const { board } = canvas.getComponent('puzzle-game').view;
         const { element } = board.tiles.get(4);
         const { x, y } = board.positionFor(1);
@@ -153,6 +161,10 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
       await capture(page, '02-word-preview');
     }
     await touch('touchCancel');
+    await page.waitForFunction(() => {
+      const game = window.cc.director.getScene().getChildByName('Game');
+      return game.getComponent('puzzle-game').presenter.pointerId === null;
+    });
     assert.deepEqual((await state(page)).tiles, initial.tiles);
     assert.deepEqual((await state(page)).sounds, []);
 
@@ -161,7 +173,7 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     await touch('touchMove', 1);
     await touch('touchMove', 4);
     const turn = await page.evaluate(() => {
-      const canvas = window.cc.director.getScene().getChildByName('Canvas');
+      const canvas = window.cc.director.getScene().getChildByName('Game');
       const { view, board } = canvas.getComponent('puzzle-game').presenter;
       const { element } = view.board.tiles.get(2);
       return { x: element.x, cornerX: view.board.positionFor(1).x, cell: board.drag.index };
@@ -170,8 +182,12 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     assert.equal(turn.x, turn.cornerX, 'A vertical segment must stay in the destination column');
 
     await touch('touchCancel');
+    await page.waitForFunction(() => {
+      const game = window.cc.director.getScene().getChildByName('Game');
+      return game.getComponent('puzzle-game').presenter.pointerId === null;
+    });
     const rollback = await page.evaluate(() => {
-      const canvas = window.cc.director.getScene().getChildByName('Canvas');
+      const canvas = window.cc.director.getScene().getChildByName('Game');
       const { view, board } = canvas.getComponent('puzzle-game').presenter;
       const { element } = view.board.tiles.get(2);
       const { x, y } = view.board.positionFor(2);
@@ -189,7 +205,7 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     assert.equal(flight.flights.length, 3);
     if (saveScreenshots) {
       await page.waitForFunction((firstY) => {
-        const canvas = window.cc.director.getScene().getChildByName('Canvas');
+        const canvas = window.cc.director.getScene().getChildByName('Game');
         return canvas.getComponent('puzzle-game').presenter.view.flying.children[0].y > firstY + 10;
       }, flight.flights[0]);
       await capture(page, '03-letter-flight');
@@ -216,12 +232,12 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     assert.ok(rewarding.flights[0] > trayBaseline);
     assert.equal(rewarding.flights[3], trayBaseline);
     await page.waitForFunction(() => {
-      const canvas = window.cc.director.getScene().getChildByName('Canvas');
+      const canvas = window.cc.director.getScene().getChildByName('Game');
       return canvas.getComponent('puzzle-game').presenter.view.completion.sparks.childrenCount > 0;
     });
     if (saveScreenshots) {
       await page.waitForFunction(() => {
-        const canvas = window.cc.director.getScene().getChildByName('Canvas');
+        const canvas = window.cc.director.getScene().getChildByName('Game');
         const sparks = canvas.getComponent('puzzle-game').presenter.view.completion.sparks;
         return sparks.children.filter((spark) => Math.abs(spark.x) > 176 || Math.abs(spark.y) > 118).length >= 3;
       });
@@ -230,7 +246,7 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     await waitForPhase(page, 'complete');
     assert.equal((await state(page)).score, 0);
     await page.waitForFunction(() => {
-      const canvas = window.cc.director.getScene().getChildByName('Canvas');
+      const canvas = window.cc.director.getScene().getChildByName('Game');
       return canvas.getComponent('puzzle-game').presenter.view.completion.continueButton.interactable;
     });
     if (saveScreenshots) {
@@ -280,19 +296,19 @@ async function verifyMouse(browser) {
     await page.mouse.up();
     await waitForPhase(page, 'playing');
     assert.deepEqual(await page.evaluate(() => {
-      const canvas = window.cc.director.getScene().getChildByName('Canvas');
+      const canvas = window.cc.director.getScene().getChildByName('Game');
       return canvas.getComponent('puzzle-game').presenter.board.solvedWords.map((word) => word.text);
     }), ['CAT']);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForFunction(() => {
-      const canvas = window.cc.director.getScene().getChildByName('Canvas');
+      const canvas = window.cc.director.getScene().getChildByName('Game');
       return canvas.height > 1000;
     });
     const reset = await screenPoint(page, 'reset');
     assert.ok(reset.y < 65);
     const centers = await page.evaluate(() => {
       const { cc } = window;
-      const canvas = cc.director.getScene().getChildByName('Canvas');
+      const canvas = cc.director.getScene().getChildByName('Game');
       const { view } = canvas.getComponent('puzzle-game').presenter;
       const first = view.flying.children[0];
       return {
