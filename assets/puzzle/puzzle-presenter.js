@@ -1,0 +1,105 @@
+const PuzzleBoard = require('./puzzle-board');
+
+class PuzzlePresenter {
+  constructor(config, view, audio) {
+    this.config = config;
+    this.view = view;
+    this.audio = audio;
+    this.score = 0;
+    this.loadLevel(0);
+  }
+
+  loadLevel(index) {
+    this.levelIndex = index;
+    this.board = new PuzzleBoard(this.config.levels[index]);
+    this.pointerId = null;
+    this.phase = 'playing';
+    this.view.showLevel(this.config.levels[index], index, this.board, this.score);
+  }
+
+  beginDrag(pointerId, point) {
+    if (this.phase !== 'playing' || this.pointerId !== null) {
+      return;
+    }
+
+    const index = this.view.board.indexAt(point);
+    if (this.board.beginDrag(index)) {
+      this.pointerId = pointerId;
+      this.view.board.lift(this.board.tileAt(index).id);
+    }
+  }
+
+  moveDrag(pointerId, point) {
+    if (this.pointerId !== pointerId) {
+      return;
+    }
+
+    const index = this.board.moveDrag(this.view.board.indexAt(point));
+    if (index !== null) {
+      this.view.board.move(this.board.tileAt(index).id, index);
+      this.view.board.applyColors(this.board.previewColors());
+    }
+  }
+
+  endDrag(pointerId, cancelled = false) {
+    if (this.pointerId !== pointerId || pointerId === null) {
+      return;
+    }
+
+    this.pointerId = null;
+    const { tileId, index, changed } = this.board.endDrag(cancelled);
+    this.view.board.settle(tileId, index);
+    this.view.board.applyColors(this.board.previewColors());
+    if (changed && !this.resolveNextWord()) {
+      this.audio.play('place');
+    }
+  }
+
+  resolveNextWord() {
+    const match = this.board.findMatch();
+    if (!match) {
+      this.phase = 'playing';
+      return false;
+    }
+
+    this.phase = 'resolving';
+    const row = this.board.solvedWords.length;
+    const tiles = this.board.clearMatch(match);
+    this.audio.play('word');
+    this.view.animateWord(tiles, row, () => {
+      if (this.board.complete) {
+        this.showCompletion();
+      } else if (!this.resolveNextWord()) {
+        this.view.board.applyColors(this.board.previewColors());
+      }
+    });
+    return true;
+  }
+
+  showCompletion() {
+    this.phase = 'rewarding';
+    const { reward, levels } = this.config;
+    this.audio.play('complete');
+    this.view.showCompletion(reward, this.levelIndex + 1 < levels.length, () => {
+      this.score += reward;
+      this.view.setScore(this.score);
+      this.phase = 'complete';
+    });
+  }
+
+  reset() {
+    if (this.phase === 'playing' && this.pointerId === null) {
+      this.audio.play('button');
+      this.loadLevel(this.levelIndex);
+    }
+  }
+
+  advance() {
+    if (this.phase === 'complete' && this.levelIndex + 1 < this.config.levels.length) {
+      this.audio.play('button');
+      this.loadLevel(this.levelIndex + 1);
+    }
+  }
+}
+
+module.exports = PuzzlePresenter;

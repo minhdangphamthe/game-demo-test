@@ -1,0 +1,10 @@
+{
+  "design-resolution-width": 480,
+  "design-resolution-height": 856,
+  "fit-width": true,
+  "fit-height": true,
+  "group-list": ["default"],
+  "collision-matrix": [[false]],
+  "start-scene": "current",
+  "excluded-modules": []
+}

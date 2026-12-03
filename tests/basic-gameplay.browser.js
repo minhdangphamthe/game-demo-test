@@ -1,0 +1,285 @@
+const assert = require('node:assert/strict');
+const { mkdirSync } = require('node:fs');
+const { join } = require('node:path');
+const { chromium } = require('playwright');
+
+const URL = process.env.GAME_URL || process.argv[2] || 'http://127.0.0.1:3000/';
+const SCREENSHOTS = process.env.GAME_SCREENSHOTS;
+
+async function state(page) {
+  return page.evaluate(() => {
+    const canvas = window.cc.director.getScene().getChildByName('Canvas');
+    const { presenter } = canvas.getComponent('puzzle-game');
+    return {
+      phase: presenter.phase,
+      level: presenter.levelIndex,
+      score: presenter.score,
+      tiles: presenter.board.cells.map((tile) => tile && tile.letter),
+      solved: presenter.board.solvedWords.map((word) => word.text),
+      sparks: presenter.view.completion.sparks.childrenCount,
+      flights: presenter.view.flying.children.map((node) => node.y),
+      continueReady: presenter.view.completion.continueButton.interactable,
+      continueVisible: presenter.view.completion.button.active,
+      sounds: window.effectSequence.slice(),
+    };
+  });
+}
+
+async function screenPoint(page, target) {
+  return page.evaluate((item) => {
+    const { cc, document } = window;
+    const canvas = cc.director.getScene().getChildByName('Canvas');
+    const { view } = canvas.getComponent('puzzle-game').presenter;
+    const point = typeof item === 'number'
+      ? view.board.root.convertToWorldSpaceAR(view.board.positionFor(item))
+      : item === 'reset'
+        ? view.game.getChildByName('Reset').convertToWorldSpaceAR(cc.v2())
+        : view.completion.button.convertToWorldSpaceAR(cc.v2());
+
+    const element = document.querySelector('canvas');
+    const rect = element.getBoundingClientRect();
+    const viewport = cc.view.getViewportRect();
+    return {
+      x: rect.left + (viewport.x + point.x * cc.view.getScaleX()) * rect.width / element.width,
+      y: rect.bottom - (viewport.y + point.y * cc.view.getScaleY()) * rect.height / element.height,
+    };
+  }, target);
+}
+
+async function waitForPhase(page, phase) {
+  await page.waitForFunction((expected) => {
+    const canvas = window.cc?.director?.getScene()?.getChildByName('Canvas');
+    return canvas?.getComponent('puzzle-game')?.presenter.phase === expected;
+  }, phase);
+}
+
+async function capture(page, name) {
+  if (SCREENSHOTS) {
+    mkdirSync(SCREENSHOTS, { recursive: true });
+    await page.screenshot({ path: join(SCREENSHOTS, `${name}.png`) });
+  }
+}
+
+async function verifyTouch(browser, viewport, saveScreenshots) {
+  const page = await browser.newPage({ viewport, isMobile: true, hasTouch: true });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    const text = message.text();
+    const engineTouchCancel = text.startsWith('Ignored attempt to cancel a touchcancel event with cancelable=false');
+    if (message.type() === 'error' && !engineTouchCancel) {
+      errors.push(text);
+    }
+  });
+  page.on('response', (response) => {
+    if (response.status() >= 400) {
+      errors.push(`${response.status()} ${response.url()}`);
+    }
+  });
+
+  try {
+    await page.goto(URL);
+    await page.waitForFunction(() => {
+      const canvas = window.cc?.director?.getScene()?.getChildByName('Canvas');
+      return canvas?.getComponent('puzzle-game')?.audio.clips.size === 4;
+    });
+    await page.evaluate(() => {
+      const { cc } = window;
+      const clips = cc.director.getScene().getChildByName('Canvas')
+        .getComponent('puzzle-game').audio.clips;
+      const ids = new Map(Array.from(clips, ([name, clip]) => [clip, name]));
+      const originalPlay = cc.audioEngine.play;
+      window.effectSequence = [];
+      window.audioStarts = [];
+      const decoded = new Map(Array.from(clips, ([name, clip]) => [clip._nativeAsset, name]));
+      const prototype = window.AudioBufferSourceNode.prototype;
+      const start = prototype.start;
+      prototype.start = function (...args) {
+        const result = start.apply(this, args);
+        if (decoded.has(this.buffer)) {
+          window.audioStarts.push(decoded.get(this.buffer));
+        }
+        return result;
+      };
+      cc.audioEngine.play = function (clip, ...args) {
+        const id = originalPlay.call(this, clip, ...args);
+        if (ids.has(clip) && id >= 0) {
+          window.effectSequence.push(ids.get(clip));
+        }
+        return id;
+      };
+    });
+
+    const client = await page.context().newCDPSession(page);
+    const touch = async (type, ...targets) => {
+      const touchPoints = await Promise.all(targets.map(async (target, id) => ({
+        ...await screenPoint(page, target),
+        id,
+      })));
+      await client.send('Input.dispatchTouchEvent', { type, touchPoints });
+    };
+
+    const drag = async (from, ...path) => {
+      await touch('touchStart', from);
+      for (const stop of path) {
+        await touch('touchMove', stop);
+      }
+      await touch('touchEnd');
+    };
+
+    if (saveScreenshots) {
+      await capture(page, '01-board');
+    }
+    const initial = await state(page);
+    await drag(0, 1);
+    await drag(4, 5);
+    assert.deepEqual((await state(page)).tiles, initial.tiles);
+
+    await touch('touchStart', 4);
+    await touch('touchStart', 4, 8);
+    await touch('touchMove', 1, 7);
+    const preview = await state(page);
+    assert.equal(preview.tiles[1], 'A');
+    assert.equal(preview.tiles[8], 'O');
+    assert.deepEqual(preview.solved, []);
+    if (saveScreenshots) {
+      await capture(page, '02-word-preview');
+    }
+    await touch('touchCancel');
+    assert.deepEqual((await state(page)).tiles, initial.tiles);
+    assert.deepEqual((await state(page)).sounds, []);
+
+    await drag(4, 1);
+    const flight = await state(page);
+    assert.equal(flight.phase, 'resolving');
+    assert.equal(flight.flights.length, 3);
+    if (saveScreenshots) {
+      await page.waitForFunction((firstY) => {
+        const canvas = window.cc.director.getScene().getChildByName('Canvas');
+        return canvas.getComponent('puzzle-game').presenter.view.flying.children[0].y > firstY + 10;
+      }, flight.flights[0]);
+      await capture(page, '03-letter-flight');
+    }
+    await waitForPhase(page, 'playing');
+    assert.deepEqual((await state(page)).solved, ['CAT']);
+    if (saveScreenshots) {
+      await capture(page, '04-solved-word');
+    }
+
+    let button = await screenPoint(page, 'reset');
+    await page.touchscreen.tap(button.x, button.y);
+    assert.deepEqual((await state(page)).tiles, initial.tiles);
+
+    await drag(4, 1);
+    await waitForPhase(page, 'playing');
+    await drag(8, 7);
+    await drag(5, 8);
+    await waitForPhase(page, 'rewarding');
+    assert.ok((await state(page)).sparks > 0);
+    if (saveScreenshots) {
+      await page.waitForFunction(() => {
+        const canvas = window.cc.director.getScene().getChildByName('Canvas');
+        const sparks = canvas.getComponent('puzzle-game').presenter.view.completion.sparks;
+        return sparks.children.filter((spark) => Math.abs(spark.x) > 176 || Math.abs(spark.y) > 118).length >= 3;
+      });
+      await capture(page, '05-completion-sparks');
+    }
+    await waitForPhase(page, 'complete');
+    assert.equal((await state(page)).score, 10);
+    await page.waitForFunction(() => {
+      const canvas = window.cc.director.getScene().getChildByName('Canvas');
+      return canvas.getComponent('puzzle-game').presenter.view.completion.continueButton.interactable;
+    });
+    if (saveScreenshots) {
+      await capture(page, '06-reward');
+    }
+
+    button = await screenPoint(page, 'continue');
+    await page.touchscreen.tap(button.x, button.y);
+    assert.equal((await state(page)).level, 1);
+    assert.equal((await state(page)).score, 10);
+    if (saveScreenshots) {
+      await capture(page, '07-next-level');
+    }
+    await drag(7, 1);
+    await drag(5, 4);
+    await waitForPhase(page, 'playing');
+    assert.deepEqual((await state(page)).solved, ['SUN']);
+
+    await drag(2, 1, 7);
+    await waitForPhase(page, 'complete');
+    const completed = await state(page);
+    assert.equal(completed.score, 20);
+    assert.equal(completed.continueVisible, false);
+    assert.deepEqual(completed.sounds, [
+      'word', 'button', 'word', 'place', 'word', 'complete',
+      'button', 'place', 'word', 'word', 'complete',
+    ]);
+    await page.waitForFunction((expected) => window.audioStarts.length >= expected, completed.sounds.length);
+    assert.deepEqual(await page.evaluate(() => window.audioStarts), completed.sounds);
+    assert.deepEqual(errors, []);
+    console.log(`Touch, animation, reward and audio passed at ${viewport.width}×${viewport.height}`);
+  } finally {
+    await page.close();
+  }
+}
+
+async function verifyMouse(browser) {
+  const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
+  try {
+    await page.goto(URL);
+    await waitForPhase(page, 'playing');
+    const from = await screenPoint(page, 4);
+    const to = await screenPoint(page, 1);
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y, { steps: 9 });
+    await page.mouse.up();
+    await waitForPhase(page, 'playing');
+    assert.deepEqual(await page.evaluate(() => {
+      const canvas = window.cc.director.getScene().getChildByName('Canvas');
+      return canvas.getComponent('puzzle-game').presenter.board.solvedWords.map((word) => word.text);
+    }), ['CAT']);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForFunction(() => {
+      const canvas = window.cc.director.getScene().getChildByName('Canvas');
+      return canvas.height > 1000;
+    });
+    const reset = await screenPoint(page, 'reset');
+    assert.ok(reset.y < 65);
+    const centers = await page.evaluate(() => {
+      const { cc } = window;
+      const canvas = cc.director.getScene().getChildByName('Canvas');
+      const { view } = canvas.getComponent('puzzle-game').presenter;
+      const first = view.flying.children[0];
+      return {
+        tileY: view.flying.convertToWorldSpaceAR(first.position).y,
+        trayY: view.tray.convertToWorldSpaceAR(cc.v2()).y,
+      };
+    });
+    assert.ok(Math.abs(centers.tileY - centers.trayY) < 65);
+    console.log('Mouse drag and viewport resize passed');
+  } finally {
+    await page.close();
+  }
+}
+
+async function main() {
+  const executablePath = process.env.CHROMIUM_PATH;
+  const args = process.env.CHROMIUM_SOFTWARE_GL
+    ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+    : [];
+  const browser = await chromium.launch({ executablePath, args });
+  try {
+    await verifyTouch(browser, { width: 390, height: 844 }, true);
+    await verifyTouch(browser, { width: 320, height: 568 }, false);
+    await verifyMouse(browser);
+  } finally {
+    await browser.close();
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

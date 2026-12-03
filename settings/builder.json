@@ -1,0 +1,15 @@
+{
+  "title": "Word Puzzle",
+  "packageName": "com.gamedemotest.wordpuzzle",
+  "startScene": "42e9297c-b1f4-4f97-b75b-de484ebbcad2",
+  "platform": "web-mobile",
+  "webOrientation": "portrait",
+  "excludeScenes": [],
+  "orientation": {
+    "landscapeLeft": false,
+    "landscapeRight": false,
+    "portrait": true,
+    "upsideDown": false
+  },
+  "md5Cache": false
+}
