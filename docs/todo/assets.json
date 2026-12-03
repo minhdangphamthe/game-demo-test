@@ -1,0 +1,15 @@
+{
+  "formerUiBytes": 406224,
+  "unusedGalaxyRemoved": false,
+  "exports": [
+    {
+      "file": "assets/ui/puzzle-ui.png",
+      "native": "build/web-mobile/assets/main/native/fa/fa28c825-1ee8-5159-a41e-d27a881082e8.png",
+      "width": 1024,
+      "height": 896,
+      "bytes": 406224,
+      "nativeSha256": "798b20b5469c539deb1aa180c4caedc02f265c550a85e1ec9dcffc45b4ad8298",
+      "sameDecodedPixels": true
+    }
+  ]
+}

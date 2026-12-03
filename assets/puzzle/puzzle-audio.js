@@ -10,50 +10,61 @@ class PuzzleAudio {
     this.disposed = false;
   }
 
-  warmUp() {
-    Object.entries({ ...this.sounds, music: this.music }).forEach(([key, sound]) => {
-      cc.resources.load(sound.asset, cc.AudioClip, (error, clip) => {
-        if (!error && !this.disposed) {
-          this.clips.set(key, clip);
-          if (key === 'music' && this.musicRequested) {
-            this.startMusic();
-          }
+  loadClip(key, sound) {
+    if (!this.clips.has(key)) {
+      const request = new Promise((resolve) => {
+        cc.resources.load(sound.asset, cc.AudioClip, (error, clip) => resolve(error ? null : clip));
+      }).then((clip) => {
+        if (!clip || this.disposed) {
+          this.clips.delete(key);
+          return null;
         }
+        return clip;
       });
-    });
+      this.clips.set(key, request);
+    }
+    return this.clips.get(key);
   }
 
   play(key) {
-    const clip = this.clips.get(key);
     const sound = this.sounds[key];
-    if (this.muted || !clip || !sound) {
+    if (this.disposed || this.muted || !sound) {
       return;
     }
-
-    const id = cc.audioEngine.play(clip, false, sound.volume);
-    if (id >= 0) {
-      this.playingEffects.add(id);
-      cc.audioEngine.setFinishCallback(id, () => this.playingEffects.delete(id));
-    }
+    this.loadClip(key, sound).then((clip) => {
+      if (!clip || this.disposed || this.muted) {
+        return;
+      }
+      const id = cc.audioEngine.play(clip, false, sound.volume);
+      if (id >= 0) {
+        this.playingEffects.add(id);
+        cc.audioEngine.setFinishCallback(id, () => this.playingEffects.delete(id));
+      }
+    });
   }
 
   startMusic() {
     this.musicRequested = true;
-    const clip = this.clips.get('music');
-    if (this.disposed || !clip || this.musicId !== null) {
+    if (this.disposed || this.muted || this.musicId !== null) {
       return;
     }
-
-    const id = cc.audioEngine.play(clip, true, this.muted ? 0 : this.music.volume);
-    if (id >= 0) {
-      this.musicId = id;
-    }
+    this.loadClip('music', this.music).then((clip) => {
+      if (!clip || this.disposed || this.muted || this.musicId !== null) {
+        return;
+      }
+      const id = cc.audioEngine.play(clip, true, this.music.volume);
+      if (id >= 0) {
+        this.musicId = id;
+      }
+    });
   }
 
   toggle() {
     this.muted = !this.muted;
     if (this.musicId !== null) {
       cc.audioEngine.setVolume(this.musicId, this.muted ? 0 : this.music.volume);
+    } else if (this.musicRequested && !this.muted) {
+      this.startMusic();
     }
     return !this.muted;
   }

@@ -2,6 +2,9 @@ const BoardView = require('./board-view');
 const CompletionView = require('./completion-view');
 const PuzzleEffects = require('./puzzle-effects');
 
+const CONTROL_GAP_PX = 4;
+const MAX_CONTROL_GAP = 15;
+
 class PuzzleView {
   constructor(root, config, actions, ui) {
     const { layout, colors, motion } = config;
@@ -75,6 +78,9 @@ class PuzzleView {
     const hudOffset = extraHeight / 2;
     this.settings.y = stage.y + hudOffset;
     this.reset.y = stage.y + hudOffset;
+    const scale = Math.min(frame.width / width, frame.height / height);
+    const gap = Math.min(MAX_CONTROL_GAP, CONTROL_GAP_PX / scale);
+    this.reset.x = Math.max(stage.x, stage.settingsX + stage.width + gap);
     this.stageBadge.y = stage.y + hudOffset;
     this.scoreBadge.y = score.y + hudOffset;
     const trayOffset = Math.min(extraHeight * tray.viewportOffset, height / 3);
@@ -153,15 +159,7 @@ class PuzzleView {
   }
 
   preloadLevel(level) {
-    if (!level) {
-      return;
-    }
-    if (level.board.some((row) => row.some((cell) => cell === '#' || (cell && cell.freeze > 0)))) {
-      this.ui.preloadSkin('ice');
-    }
-    if (level.blocks && level.blocks.length) {
-      this.ui.preloadSkin('blocks');
-    }
+    this.ui.preloadLevel(level);
   }
 
   setScore(score) {
@@ -180,13 +178,9 @@ class PuzzleView {
       case 'snap':
         this.effects.pulseCell(this.boardPosition(details.index), this.board.cellSize, cue);
         break;
-      case 'word':
       case 'combo': {
         const points = details.tiles.map(({ index }) => this.boardPosition(index));
-        this.effects.match(points, this.colors[details.color].face);
-        if (cue === 'combo') {
-          this.effects.combo(details.combo, this.board.root.y - this.board.height / 2 - 35);
-        }
+        this.effects.combo(points, this.board.cellSize, this.colors[details.color].face);
         break;
       }
       case 'button': {
@@ -194,9 +188,14 @@ class PuzzleView {
         this.ui.flashButton(button, this.buttonFeedback, this.colors.white);
         break;
       }
-      case 'reward':
-        this.ui.pulse(this.scoreBadge, this.motion.rewardPulseSeconds, 1.18);
+      case 'reward': {
+        const label = this.score.node;
+        cc.Tween.stopAllByTarget(label);
+        const duration = this.motion.rewardPulseSeconds;
+        cc.tween(label).to(duration * 0.24, { opacity: 180 }, { easing: 'quadOut' })
+          .to(duration * 0.76, { opacity: 255 }, { easing: 'quadOut' }).start();
         break;
+      }
       default:
         break;
     }
@@ -212,13 +211,17 @@ class PuzzleView {
         .to(wordSeconds, { y: letter.y + this.trayRowGap }, { easing: 'cubicOut' }).start();
     }
 
+    const anticipation = Math.min(0.09, wordHoldSeconds);
     tiles.forEach(({ tile, index }, letterIndex) => {
       const { element, edge } = this.board.takeTile(tile.id, index, this.flying);
       const x = this.resultX(letterIndex, tiles.length);
       const scale = tileSize / edge;
-      const tween = cc.tween(element).delay(wordHoldSeconds + letterIndex * letterDelay)
-        .to(wordSeconds * 0.62, { x, y: baseline + 16, scale: scale * 1.12 }, { easing: 'cubicOut' })
-        .to(wordSeconds * 0.38, { y: baseline, scale }, { easing: 'quadIn' })
+      const tween = cc.tween(element)
+        .to(anticipation * 0.45, { scale: tile.block ? 1 : 1.06 }, { easing: 'quadOut' })
+        .to(anticipation * 0.55, { scale: 1 }, { easing: 'quadIn' })
+        .delay(wordHoldSeconds - anticipation + letterIndex * letterDelay)
+        .to(wordSeconds * 0.62, { x, y: baseline + 16, scale: scale * 1.08 }, { easing: 'cubicOut' })
+        .to(wordSeconds * 0.38, { y: baseline, scale }, { easing: 'quadOut' })
         .call(() => {
           element.parent = this.trayTiles;
           element.setPosition(x, this.resultY());

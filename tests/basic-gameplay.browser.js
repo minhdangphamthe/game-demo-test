@@ -151,20 +151,97 @@ async function getState(page) {
   });
 }
 
-async function finishMusic(page, touch, points) {
-  for (const [from, to, solved] of [[4, 1, 'POP'], [7, 4, 'RAP']]) {
-    await enter(page, touch, points, 'press', from);
-    await enter(page, touch, points, 'move', to);
-    await enter(page, touch, points, 'release');
-    await page.waitForFunction((word) => {
-      const { presenter } = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
-      return presenter.phase !== 'resolving' && presenter.board.solvedWords.some(({ text }) => text === word);
-    }, solved);
-  }
-  await page.waitForFunction(() => {
-    const { presenter } = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
-    return presenter.phase === 'complete' && presenter.score === 450;
+async function checkLayout(page, viewport) {
+  await page.waitForFunction(({ width, height }) => {
+    const f = window.cc.view.getFrameSize();
+    return Math.abs(f.width - width) < 2 && Math.abs(f.height - height) < 2;
+  }, viewport);
+  await page.evaluate(() => new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve))));
+  const boxes = await page.evaluate(() => {
+    const { cc, document } = window;
+    const { view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const canvas = document.querySelector('canvas');
+    const screen = canvas.getBoundingClientRect();
+    const v = cc.view.getViewportRect();
+    const x = (value) => screen.left + (v.x + value * cc.view.getScaleX()) * screen.width / canvas.width;
+    const y = (value) => screen.bottom - (v.y + value * cc.view.getScaleY()) * screen.height / canvas.height;
+    const toBox = ({ xMin, xMax, yMin, yMax }) => [x(xMin), y(yMax), x(xMax), y(yMin)].map(Math.round);
+    const { board } = view;
+    const lower = board.root.convertToWorldSpaceAR(cc.v2(-board.width / 2, -board.height / 2));
+    const upper = board.root.convertToWorldSpaceAR(cc.v2(board.width / 2, board.height / 2));
+    return {
+      settings: toBox(view.settings.getBoundingBoxToWorld()),
+      reset: toBox(view.reset.getBoundingBoxToWorld()),
+      level: toBox(view.stageBadge.getBoundingBoxToWorld()),
+      score: toBox(view.scoreBadge.getBoundingBoxToWorld()),
+      tray: toBox(view.tray.getBoundingBoxToWorld()),
+      board: toBox({ xMin: lower.x, xMax: upper.x, yMin: lower.y, yMax: upper.y }),
+    };
   });
+  for (const [name, [left, top, right, bottom]] of Object.entries(boxes)) {
+    assert.ok(left >= -2 && top >= -2 && right <= viewport.width + 2 && bottom <= viewport.height + 2,
+      name + ' outside viewport ' + JSON.stringify(boxes[name]));
+  }
+  assert.ok(Math.max(boxes.settings[3], boxes.reset[3], boxes.level[3], boxes.score[3]) < boxes.tray[1]);
+  assert.ok(boxes.tray[3] < boxes.board[1]);
+  return { viewport, boxes };
+}
+
+async function observeSequences(page) {
+  await page.evaluate(() => {
+    const { cc } = window;
+    const history = window.sequenceEvidence = {};
+    cc.director.on(cc.Director.EVENT_AFTER_DRAW, () => {
+      const game = cc.director.getScene().getChildByName('Game')?.getComponent('puzzle-game');
+      if (!game) {
+        return;
+      }
+      const level = game.presenter.levelIndex;
+      const entry = history[level] || (history[level] = {});
+      const { completion } = game.view;
+      if (game.view.game.active && game.view.game.opacity < 255) {
+        entry.transition = true;
+      }
+      if (!completion.root.active) {
+        return;
+      }
+      const now = performance.now();
+      if (entry.title === undefined && completion.title.opacity > 0) {
+        entry.title = now;
+      }
+      if (entry.sparks === undefined && completion.sparks.children.some((spark) =>
+        spark.opacity > 0 && spark.y + spark.height / 2 > -completion.shade.height / 2)) {
+        entry.sparks = now;
+      }
+      if (entry.reward === undefined && completion.card.opacity > 0) {
+        entry.reward = now;
+      }
+    });
+  });
+}
+
+async function clearMoves(page, touch, moves) {
+  const points = await screenPoints(page);
+  for (const [[from, ...targets], word] of moves) {
+    await enter(page, touch, points, 'press', from);
+    for (const target of targets) {
+      await enter(page, touch, points, 'move', target);
+    }
+    await enter(page, touch, points, 'release');
+    if (word) {
+      await page.waitForFunction((text) => {
+        const { presenter } = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+        return presenter.phase !== 'resolving' && presenter.board.solvedWords.some((item) => item.text === text);
+      }, word);
+    }
+  }
+}
+
+async function waitForBoard(page, level, score, phase) {
+  await page.waitForFunction(([index, total, expected]) => {
+    const { presenter } = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    return presenter.levelIndex === index && presenter.score === total && presenter.phase === expected;
+  }, [level, score, phase], { timeout: 10000 });
 }
 
 async function run() {
@@ -193,6 +270,15 @@ async function run() {
       return frames.has(mode === 'basic' ? 'galaxy' : 'ice') && (mode !== 'blocks' || frames.has('block-pairV-0'));
     }, demo);
 
+    const layouts = [await checkLayout(page, viewport)];
+    if (!output) {
+      const desktop = { width: 1280, height: 720 };
+      await page.setViewportSize(desktop);
+      layouts.push(await checkLayout(page, desktop));
+      await page.setViewportSize(viewport);
+      await checkLayout(page, viewport);
+    }
+    await observeSequences(page);
     const points = await screenPoints(page);
     const lead = 500;
     if (output) {
@@ -200,7 +286,13 @@ async function run() {
     }
     const start = performance.now() + lead;
     for (const [seconds, action, target] of route) {
-      await wait(Math.max(0, start + seconds * 1000 - performance.now()));
+      if (output) {
+        await wait(Math.max(0, start + seconds * 1000 - performance.now()));
+      } else if (action === 'press' || action === 'continue') {
+        const phase = action === 'press' ? 'playing' : 'complete';
+        await page.waitForFunction((expected) => window.cc.director.getScene().getChildByName('Game')
+          .getComponent('puzzle-game').presenter.phase === expected, phase);
+      }
       await enter(page, touch, points, action, target);
     }
     if (output) {
@@ -208,12 +300,25 @@ async function run() {
     }
     const checkpoint = await getState(page);
     assert.deepEqual(checkpoint, { phase: 'playing', level: 2, score: 440, solved: [] });
-    await finishMusic(page, touch, points);
+    await clearMoves(page, touch, [[[4, 1], 'POP'], [[7, 4], 'RAP']]);
+    await waitForBoard(page, 2, 440, 'complete');
+    await enter(page, touch, await screenPoints(page), 'continue');
+    await waitForBoard(page, 3, 450, 'playing');
+    await clearMoves(page, touch, [[[5, 2]], [[4, 5], 'CAKE'], [[7, 4]], [[8, 7], 'RICE']]);
+    await waitForBoard(page, 3, 460, 'complete');
     assert.deepEqual(errors, []);
     const final = await getState(page);
     const engine = await page.evaluate(() => window.cc.ENGINE_VERSION);
     assert.equal(engine, '2.4.15');
-    const proof = { engine, input: isTouch ? 'touch' : 'mouse', viewport, checkpoint, final };
+    const sequences = await page.evaluate(() => window.sequenceEvidence);
+    for (let level = 0; level < 4; level += 1) {
+      const entry = sequences[level];
+      assert.ok(entry?.title <= entry?.sparks && entry?.sparks < entry?.reward, JSON.stringify(sequences));
+      if (level) {
+        assert.equal(entry?.transition, true);
+      }
+    }
+    const proof = { engine, input: isTouch ? 'touch' : 'mouse', viewport, layouts, sequences, checkpoint, final };
     console.log(demo, JSON.stringify(proof));
     if (output) {
       writeFileSync(join(output, 'completion.json'), JSON.stringify(proof, null, 2) + '\n');

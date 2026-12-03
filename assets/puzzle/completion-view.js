@@ -32,7 +32,7 @@ class CompletionView {
       this.daylight ? 240 : 294, 62, colors.white);
     ui.text(this.card, 'Reward label', 'YOU EARNED', 0, cardHeight / 2, 29, colors.white);
     if (!this.daylight) {
-      ui.sprite(this.card, 'Reward glow', 'reward-light', 0, 20, 390, 299, colors.white);
+      this.rewardLight = ui.sprite(this.card, 'Reward glow', 'reward-light', 0, 20, 390, 299, colors.white);
     }
     this.badge = ui.node('Reward badge', this.card, 0, 10);
     for (const [x, y, size] of [[-17, -13, 38], [13, 16, 44], [21, -19, 34], [-22, 16, 43]]) {
@@ -73,9 +73,14 @@ class CompletionView {
 
     cc.tween(this.title).to(panelSeconds, { opacity: 255, scale: 1 }, { easing: 'backOut' }).start();
     this.emitSparks(levelIndex);
+    if (this.rewardLight) {
+      this.rewardLight.opacity = 0;
+      cc.tween(this.rewardLight).delay(completionDelay)
+        .to(panelSeconds, { opacity: 255 }, { easing: 'cubicOut' }).start();
+    }
     const rewardSequence = cc.tween(this.card).delay(completionDelay)
       .to(panelSeconds, { opacity: 255, scale: 1 }, { easing: 'cubicOut' })
-      .call(() => this.ui.pulse(this.badge, this.motion.rewardPulseSeconds, 1.18));
+      .call(() => this.ui.pulse(this.badge, this.motion.rewardPulseSeconds, 1.12));
 
     if (hasNext) {
       rewardSequence.delay(continueRevealDelay).call(() => {
@@ -94,6 +99,12 @@ class CompletionView {
 
   hide() {
     this.root.active = false;
+    for (const node of [this.title, this.card, this.badge, this.button, this.rewardLight]) {
+      if (node) {
+        cc.Tween.stopAllByTarget(node);
+      }
+    }
+    this.sparks.children.forEach((spark) => cc.Tween.stopAllByTarget(spark));
     this.sparks.destroyAllChildren();
   }
 
@@ -111,8 +122,11 @@ class CompletionView {
         const drift = (index % 2 === 0 ? -1 : 1) * travel * 31;
         const shape = color === 'white' && size <= 25 ? 'glint' : 'star';
         const star = this.ui.sprite(this.sparks, 'Spark', shape, targetX - drift, originY, size, size, palette[color]);
-        cc.tween(star).delay(delay).to(travel, { x: targetX, y: targetY, angle: 15 - index % 7 * 5 })
-          .delay(hold).to(0.17, { y: targetY + 58, opacity: 0 })
+        star.opacity = 0;
+        const flight = cc.tween().to(travel, { x: targetX, y: targetY, angle: 15 - index % 7 * 5 });
+        const fadeIn = cc.tween().to(Math.min(travel, 0.07), { opacity: 255 });
+        cc.tween(star).delay(delay).parallel(flight, fadeIn)
+          .delay(hold).to(0.17, { y: targetY + 58, scale: 0.68, opacity: 0 }, { easing: 'quadIn' })
           .call(() => star.destroy()).start();
       });
     }

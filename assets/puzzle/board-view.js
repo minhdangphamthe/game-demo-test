@@ -83,14 +83,17 @@ class BoardView {
   }
 
   lift(tileId) {
-    const { element } = this.tiles.get(tileId);
-    cc.Tween.stopAllByTarget(element);
+    const { tile, element } = this.tiles.get(tileId);
     element.setSiblingIndex(this.root.childrenCount - 1);
-    element.scale = this.motion.tileLift;
+    this.slideTo(element, element, this.motion.slideSeconds, this.liftScale(tile));
+  }
+
+  liftScale(tile) {
+    return tile.block ? 1 : this.motion.tileLift;
   }
 
   move({ tileId, fromIndex, toIndex }) {
-    const { element } = this.tiles.get(tileId);
+    const { tile, element } = this.tiles.get(tileId);
     const from = this.positionFor(fromIndex);
     const to = this.positionFor(toIndex);
     if (from.x === to.x) {
@@ -99,7 +102,7 @@ class BoardView {
       element.y = from.y;
     }
 
-    this.slideTo(element, to, this.motion.slideSeconds, this.motion.tileLift);
+    this.slideTo(element, to, this.motion.slideSeconds, this.liftScale(tile));
   }
 
   follow(board, point) {
@@ -122,7 +125,7 @@ class BoardView {
       const position = this.positionFor(index + drag.index - drag.start);
       position.x += open && horizontal ? dx : 0;
       position.y += open && !horizontal ? dy : 0;
-      this.slideTo(this.tiles.get(tile.id).element, position, this.motion.slideSeconds, this.motion.tileLift);
+      this.slideTo(this.tiles.get(tile.id).element, position, this.motion.slideSeconds, this.liftScale(tile));
     }
   }
 
@@ -136,7 +139,12 @@ class BoardView {
       return;
     }
 
-    this.slideTo(element, position, this.motion.snapSeconds, 1);
+    cc.Tween.stopAllByTarget(element);
+    const { x, y } = position;
+    const { snapSeconds } = this.motion;
+    const scale = 1 + Math.max(0, element.scale - 1) * 0.16;
+    cc.tween(element).to(snapSeconds * 0.72, { x, y, scale }, { easing: 'quadOut' })
+      .to(snapSeconds * 0.28, { scale: 1 }, { easing: 'quadOut' }).start();
   }
 
   slideTo(element, { x, y }, duration, scale) {

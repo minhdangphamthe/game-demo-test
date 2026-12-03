@@ -37,10 +37,9 @@ module.exports = cc.Class({
 
   start() {
     this.scheduleOnce(() => {
-      this.audio.warmUp();
-      loadLevelUpdate(this.levelUpdateUrl, config, (levels) => {
+      loadLevelUpdate(this.levelUpdateUrl, config, (levels, version) => {
         if (cc.isValid(this, true)) {
-          this.presenter.updateLevels(levels);
+          this.presenter.updateLevels(levels, version);
         }
       });
     });

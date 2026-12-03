@@ -40,13 +40,34 @@ class PuzzleUi {
     }
   }
 
+  static levelSkins(level) {
+    const result = [];
+    if (level && regions.ice && level.board.some((row) => row.some((cell) => cell === '#' || (cell && cell.freeze)))) {
+      result.push('ice');
+    }
+    if (level && regions.blocks && level.blocks && level.blocks.length) {
+      result.push('blocks');
+    }
+    return result;
+  }
+
+  preloadLevel(level) {
+    PuzzleUi.levelSkins(level).forEach((name) => this.preloadSkin(name));
+  }
+
   preloadSkin(name) {
     if (this.loading.has(name) || !regions[name]) {
       return;
     }
 
     this.loading.add(name);
-    cc.resources.load('skins/' + name, cc.Texture2D, (error, texture) => {
+    const path = 'skins/' + name;
+    const cached = cc.resources.get(path, cc.Texture2D);
+    if (cached) {
+      this.addSheet(cached, regions[name]);
+      return;
+    }
+    cc.resources.load(path, cc.Texture2D, (error, texture) => {
       if (error) {
         this.loading.delete(name);
         return;

@@ -39,6 +39,21 @@ test('catalog updates preserve the active board and apply to future levels', () 
   assert.equal(presenter.score, config.reward);
 });
 
+test('an older response cannot replace an already-applied catalog', () => {
+  const presenter = new PuzzlePresenter(config, { showLevel: () => {} }, () => {});
+  const newest = catalog();
+  newest.version += 1;
+  newest.levels[1].topic = 'WEATHER';
+  const delayed = catalog();
+  delayed.levels[1].topic = 'PLANTS';
+
+  assert.equal(presenter.updateLevels(getUpdatedLevels(newest, config), newest.version), true);
+  assert.equal(presenter.updateLevels(getUpdatedLevels(delayed, config), delayed.version), false);
+  assert.equal(presenter.updateLevels(getUpdatedLevels(newest, config), newest.version), false);
+  assert.equal(presenter.levels[1].topic, 'WEATHER');
+  assert.equal(presenter.levelVersion, newest.version);
+});
+
 test('a catalog arriving after the final reward cannot reopen the game', () => {
   const presenter = new PuzzlePresenter(config, { showLevel: () => {} }, () => {});
   presenter.loadLevel(config.levels.length - 1);

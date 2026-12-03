@@ -6,7 +6,7 @@ import math
 import subprocess
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 
 def read(path):
@@ -144,6 +144,12 @@ def draw_icons(sheet, regions):
             d.polygon(points, fill="white")
             if name == "gear":
                 d.ellipse((45, 45, 82, 82), fill=(0, 0, 0, 0))
+        if name in ("star", "glint"):
+            halo = Image.new("RGBA", icon.size, "white")
+            alpha = icon.getchannel("A").filter(ImageFilter.GaussianBlur(7))
+            halo.putalpha(alpha.point(lambda value: round(value * 0.46)))
+            halo.alpha_composite(icon)
+            icon = halo
         place_art(sheet, regions[name], icon)
 
 
@@ -183,16 +189,17 @@ def draw_controls(sheet, regions, button):
 
 
 def pack_ui(textures, destination, regions):
-    sheet = Image.new("RGBA", (1024, 896))
+    sheet = Image.new("RGBA", (1024 if "galaxy" in regions else 512, 896))
     old = read(destination)
     for name in ("pixel", "rounded", "diamond", "pulse"):
         x, y, width, height = regions[name]
         sheet.paste(old.crop((x, y, x + width, y + height)), (x, y))
     core = textures
     block = read(core / "Block.png")
-    background = read(core / "Background.png")
-    crop = background.crop((141, 4, 943, 1920)).convert("RGB")
-    place_art(sheet, regions["galaxy"], crop.convert("RGBA"))
+    if "galaxy" in regions:
+        background = read(core / "Background.png")
+        crop = background.crop((141, 4, 943, 1920)).convert("RGB")
+        place_art(sheet, regions["galaxy"], crop.convert("RGBA"))
     place_gradient(sheet, regions["sky"], [
         (0, (230, 243, 253)), (.45, (211, 235, 251)), (.69, (199, 230, 249)),
         (1, (169, 217, 248)),
@@ -215,9 +222,23 @@ def pack_ui(textures, destination, regions):
 def pack_ice(textures, destination, regions):
     sheet = Image.new("RGBA", read(destination).size)
     art = textures / "Challenge1"
-    place_art(sheet, regions["ice"], read(art / "Block_1Cell_Frozen.png"))
+    ice = read(art / "Block_1Cell_Frozen.png")
+    place_art(sheet, regions["ice"], ice)
+    facets = (
+        [(7, 4), (27, 13), (16, 30)],
+        [(4, 8), (26, 3), (29, 16), (14, 29)],
+        [(4, 17), (29, 5), (19, 28)],
+    )
     for name, rect in regions.items():
-        if name != "ice":
+        if name.startswith("ice-shard-"):
+            points = facets[int(name.rsplit("-", 1)[-1])]
+            fragment = ImageOps.fit(ice, (32, 32))
+            mask = Image.new("L", (64, 64))
+            ImageDraw.Draw(mask).polygon([(x * 2, y * 2) for x, y in points], fill=255)
+            alpha = mask.resize(fragment.size, Image.Resampling.LANCZOS)
+            fragment.putalpha(ImageChops.multiply(fragment.getchannel("A"), alpha))
+            place_art(sheet, rect, fragment)
+        elif name != "ice":
             item = read(art / f"{name}.png")
             _, _, blue, alpha = item.split()
             base = [(194, 122, 62), (255, 212, 133)]

@@ -5,6 +5,7 @@ class PuzzlePresenter {
     this.config = config;
     this.view = view;
     this.levels = config.levels;
+    this.levelVersion = config.levelVersion;
     this.notify = notify;
     this.score = this.levels[0].startingScore || 0;
     this.loadLevel(0);
@@ -22,15 +23,22 @@ class PuzzlePresenter {
     }
   }
 
-  updateLevels(levels) {
+  updateLevels(levels, version) {
+    if (version !== undefined && (!Number.isInteger(version) || version <= this.levelVersion)) {
+      return false;
+    }
     const next = this.levelIndex + 1;
     if (levels.length <= next || (!this.hasNextLevel && this.phase !== 'playing')) {
-      return;
+      return false;
     }
     this.levels = this.levels.slice(0, next).concat(levels.slice(next));
+    if (version !== undefined) {
+      this.levelVersion = version;
+    }
     if (this.view.preloadLevel) {
       this.view.preloadLevel(this.levels[next]);
     }
+    return true;
   }
 
   beginDrag(pointerId, point) {

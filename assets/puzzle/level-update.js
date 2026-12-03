@@ -104,9 +104,10 @@ function loadLevelUpdate(url, config, onUpdate) {
   }
 
   cc.assetManager.loadRemote(url, { ext: '.json', cacheAsset: false, maxRetryCount: 0 }, (error, asset) => {
-    const levels = !error && asset && getUpdatedLevels(asset.json || asset, config);
+    const data = !error && asset && (asset.json || asset);
+    const levels = data && getUpdatedLevels(data, config);
     if (levels) {
-      onUpdate(levels);
+      onUpdate(levels, data.version);
     }
   });
 }

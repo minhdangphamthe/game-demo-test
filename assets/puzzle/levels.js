@@ -39,4 +39,17 @@ module.exports = [
       { text: 'RAP', anchor: [1, 0], color: 'pink' },
     ],
   },
+  {
+    number: 7,
+    topic: 'FOOD',
+    board: [
+      ['C', 'A', null],
+      ['R', 'E', 'K'],
+      ['I', 'E', 'C'],
+    ],
+    words: [
+      { text: 'CAKE', anchor: [0, 0], color: 'pink' },
+      { text: 'RICE', anchor: [1, 0], color: 'teal' },
+    ],
+  },
 ];

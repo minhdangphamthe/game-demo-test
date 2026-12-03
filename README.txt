@@ -1,6 +1,6 @@
 WORD PUZZLE — DEMO
-NUMBER, FARM, and MUSIC (levels 4–6).
-Start at 420 points and finish at 450. The video reaches MUSIC after the second reward.
+NUMBER, FARM, and MUSIC (levels 4–6), then FOOD (level 7).
+Start at 420 points and finish at 460. The video reaches MUSIC after the second reward. FOOD follows the video sequence and uses two four-letter words with only one empty cell.
 
 Build and run
 =============
@@ -17,7 +17,12 @@ Use Node 20.19 or later. Run npm ci, npm run lint, and npm test. Install
 Chromium with npx playwright install chromium if you do not use an existing
 Chrome executable. Run the browser gameplay test against a running export.
 
+  npm run test:readiness -- http://localhost:7456/
   npm run test:browser -- http://localhost:7456/
+
+The readiness test measures the first interactive, fully skinned board under
+Windows Chrome with SwiftShader at 390 by 844 over loopback. This script also
+checks the loader, audio deferral and versioned update.
 
 Set CHROMIUM_PATH to use an existing browser. Set GAME_TOUCH=1 to run at
 320 × 568 with touch input. Set GAME_SCREENSHOTS to an empty directory to
@@ -39,7 +44,8 @@ Athena art. With the Drive Textures folder downloaded, run the packer with Pillo
 The map, words, and optional ice or groups live in assets/puzzle/levels.js.
 You can set Level Update Url on Puzzle Game to an HTTPS URL that returns a
 versioned full catalog with CORS enabled. A newer valid response updates
-upcoming levels while preserving the active board and score.
+upcoming levels while preserving the active board and score. An older response
+cannot replace an already-applied catalog.
 
 Audio cues use Kenney Interface Sounds (CC0). The wordmark, score and puzzle
 letters use the bitmap font documented in docs/puzzle-sans-license.txt.
