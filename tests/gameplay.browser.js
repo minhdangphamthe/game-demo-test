@@ -72,6 +72,23 @@ async function waitForEffect(page, name, { labelText, minScale = 0 } = {}) {
   }, { name, labelText, minScale }, { timeout: 5000 });
 }
 
+async function waitForButtonColor(page, target, color) {
+  await page.waitForFunction(({ target, color }) => {
+    const { cc } = window;
+    const { view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const button = target === 'reset' ? view.resetButton : view.completion.continueButton;
+    return button.target.color.equals(button[color + 'Color']);
+  }, { target, color }, { timeout: 4000 });
+}
+
+async function waitForButtonFlash(page, name) {
+  await page.waitForFunction((name) => {
+    const { cc } = window;
+    const { view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    return !!view.buttonFeedback.getChildByName(name + ' confirmation')?.getComponent(cc.Sprite)?.spriteFrame;
+  }, name, { timeout: 4000 });
+}
+
 async function capture(page, name) {
   if (SCREENSHOTS) {
     mkdirSync(SCREENSHOTS, { recursive: true });
@@ -294,6 +311,14 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     }
     const initial = await state(page);
     assert.equal(await page.evaluate(() => window.musicStarts), 0);
+    await touch('touchStart', 'reset');
+    await waitForButtonColor(page, 'reset', 'pressed');
+    if (saveScreenshots) {
+      await capture(page, 'button-reset-pressed');
+    }
+    await touch('touchCancel');
+    await waitForButtonColor(page, 'reset', 'normal');
+    assert.deepEqual((await state(page)).sounds, initial.sounds);
     await touch('touchStart', 0);
     await waitForEffect(page, 'Blocked pulse', { minScale: saveScreenshots ? 1.11 : 0 });
     if (saveScreenshots) {
@@ -365,14 +390,20 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     });
     assert.deepEqual(rollback, { restored: true, tile: 'T' });
     assert.deepEqual((await state(page)).sounds, ['place']);
-    const resetButton = await screenPoint(page, 'reset');
-    await page.touchscreen.tap(resetButton.x, resetButton.y);
+    await touch('touchStart', 'reset');
+    await waitForButtonColor(page, 'reset', 'pressed');
+    assert.notDeepEqual((await state(page)).tiles, initial.tiles);
+    await touch('touchEnd');
+    await waitForButtonFlash(page, 'Reset');
+    await waitForButtonColor(page, 'reset', 'normal');
     assert.deepEqual((await state(page)).tiles, initial.tiles);
+    assert.deepEqual((await state(page)).sounds, ['place', 'button']);
 
     await drag(4, 1);
     await waitForEffect(page, 'Match spark');
     const flight = await state(page);
     assert.equal(flight.phase, 'resolving');
+    await waitForButtonColor(page, 'reset', 'disabled');
     assert.equal(flight.flights.length, 3);
     if (saveScreenshots) {
       await page.waitForFunction((firstY) => {
@@ -389,7 +420,7 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
       await capture(page, '04-solved-word');
     }
 
-    let button = await screenPoint(page, 'reset');
+    const button = await screenPoint(page, 'reset');
     await page.touchscreen.tap(button.x, button.y);
     assert.deepEqual((await state(page)).tiles, initial.tiles);
 
@@ -400,6 +431,11 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     await waitForPhase(page, 'rewarding');
     const rewarding = await state(page);
     assert.equal(rewarding.continueReady, false);
+    await touch('touchStart', 'continue');
+    await touch('touchEnd');
+    const blockedContinue = await state(page);
+    assert.equal(blockedContinue.level, rewarding.level);
+    assert.deepEqual(blockedContinue.sounds, rewarding.sounds);
     assert.ok(rewarding.flights[0] > trayBaseline);
     assert.equal(rewarding.flights[3], trayBaseline);
     await page.waitForFunction(() => {
@@ -431,11 +467,18 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
       return canvas.getComponent('puzzle-game').presenter.view.completion.continueButton.interactable;
     });
     if (saveScreenshots) {
+      await waitForButtonColor(page, 'continue', 'normal');
       await capture(page, '06-reward');
     }
 
-    button = await screenPoint(page, 'continue');
-    await page.touchscreen.tap(button.x, button.y);
+    await touch('touchStart', 'continue');
+    await waitForButtonColor(page, 'continue', 'pressed');
+    assert.equal((await state(page)).level, 0);
+    if (saveScreenshots) {
+      await capture(page, 'button-continue-pressed');
+    }
+    await touch('touchEnd');
+    await waitForButtonFlash(page, 'Continue');
     assert.equal((await state(page)).level, 1);
     assert.equal((await state(page)).score, 10);
     await page.waitForFunction(() => {
@@ -528,7 +571,18 @@ async function verifyMouse(browser) {
       };
     });
     assert.ok(Math.abs(centers.tileY - centers.trayY) < 65);
-    console.log('Mouse drag and viewport resize passed');
+    await page.mouse.move(reset.x, reset.y);
+    await waitForButtonColor(page, 'reset', 'hover');
+    await page.mouse.down();
+    await waitForButtonColor(page, 'reset', 'pressed');
+    await page.mouse.up();
+    await waitForButtonFlash(page, 'Reset');
+    assert.equal(await page.evaluate(() => {
+      const { cc } = window;
+      const { presenter } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      return presenter.board.solvedWords.length;
+    }), 0);
+    console.log('Mouse drag, button feedback and viewport resize passed');
   } finally {
     await page.close();
   }

@@ -101,6 +101,8 @@ module.exports = {
     matchSparkDistance: 79,
     comboSeconds: 0.76,
     rewardPulseSeconds: 0.38,
+    buttonTransitionSeconds: 0.075,
+    buttonFlashSeconds: 0.26,
   },
   music: { asset: 'audio/background-music', volume: 0.12 },
   sounds: {

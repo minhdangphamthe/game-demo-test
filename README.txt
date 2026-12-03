@@ -61,7 +61,9 @@ then flies into the tray. The next consecutive match shows COMBO x2 and
 uses a dedicated sound. A legal reposition without a match resets the
 streak. Combo never changes the reward. Winning shows the title, sparks
 and the reward card in that order. The score pulses when points are credited.
-The game has no level-loss state. Rejected input uses the blocked cue.
+Reset and Continue tint on hover and press. An accepted click shows a
+confirmation sprite and plays one click sound. The game has no level-loss
+state. Rejected input uses the blocked cue.
 
 Code and browser checks
 =======================
