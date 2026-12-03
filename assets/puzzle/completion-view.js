@@ -36,31 +36,36 @@ class CompletionView {
   }
 
   show(reward, hasNext, onReady) {
-    const { completionDelay, panelSeconds } = this.motion;
+    const { completionDelay, panelSeconds, continueRevealDelay } = this.motion;
     this.root.active = true;
     this.title.opacity = 0;
     this.title.scale = 0.86;
     this.card.opacity = 0;
     this.card.scale = 0.90;
-    this.button.active = hasNext;
+    this.button.active = false;
     this.button.opacity = 0;
     this.continueButton.interactable = false;
     this.reward.string = `+${reward}`;
 
     cc.tween(this.title).to(panelSeconds, { opacity: 255, scale: 1 }, { easing: 'backOut' })
       .call(() => this.emitSparks()).start();
-    cc.tween(this.card).delay(completionDelay)
+    const rewardSequence = cc.tween(this.card).delay(completionDelay)
       .to(panelSeconds, { opacity: 255, scale: 1 }, { easing: 'cubicOut' })
-      .call(() => {
-        this.ui.pulse(this.badge, this.motion.rewardPulseSeconds, 1.18);
-        onReady();
-      }).start();
+      .call(() => this.ui.pulse(this.badge, this.motion.rewardPulseSeconds, 1.18));
 
     if (hasNext) {
-      cc.tween(this.button).delay(completionDelay)
-        .to(panelSeconds, { opacity: 255 })
-        .call(() => { this.continueButton.interactable = true; }).start();
+      rewardSequence.delay(continueRevealDelay).call(() => {
+        this.button.active = true;
+        cc.tween(this.button).to(panelSeconds, { opacity: 255 }, { easing: 'cubicOut' })
+          .call(() => {
+            this.continueButton.interactable = true;
+            onReady();
+          }).start();
+      });
+    } else {
+      rewardSequence.call(onReady);
     }
+    rewardSequence.start();
   }
 
   hide() {

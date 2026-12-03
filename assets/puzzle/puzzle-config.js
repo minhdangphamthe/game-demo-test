@@ -46,6 +46,7 @@ module.exports = {
     completionDelay: 1.35,
     levelSeconds: 0.18,
     panelSeconds: 0.28,
+    continueRevealDelay: 0.22,
     sparkSeconds: 1.55,
     pressSeconds: 0.24,
     matchSparkSeconds: 0.37,

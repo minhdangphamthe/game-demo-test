@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { mkdirSync } = require('node:fs');
+const { mkdirSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
 
@@ -102,6 +102,27 @@ async function capture(page, name) {
     mkdirSync(SCREENSHOTS, { recursive: true });
     await page.screenshot({ path: join(SCREENSHOTS, `${name}.png`) });
   }
+}
+
+async function captureTrace(page, name) {
+  const frames = await page.evaluate(() => new Promise((resolve) => {
+    const { cc, document } = window;
+    const canvas = document.querySelector('canvas');
+    const frames = [];
+    const event = cc.Director.EVENT_AFTER_DRAW;
+    const capture = () => {
+      frames.push(canvas.toDataURL('image/png').split(',')[1]);
+      if (frames.length === 8) {
+        cc.director.off(event, capture);
+        resolve(frames);
+      }
+    };
+    cc.director.on(event, capture);
+  }));
+  const trace = join(SCREENSHOTS, 'traces', name);
+  mkdirSync(trace, { recursive: true });
+  frames.forEach((image, index) => writeFileSync(join(trace, `${index}.png`), image, 'base64'));
+  writeFileSync(join(SCREENSHOTS, `${name}.png`), frames[0], 'base64');
 }
 
 async function tap(page, target) {
@@ -430,9 +451,9 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     if (saveScreenshots) {
       await page.waitForFunction((firstY) => {
         const canvas = window.cc.director.getScene().getChildByName('Game');
-        return canvas.getComponent('puzzle-game').presenter.view.flying.children[0].y > firstY + 10;
+        return canvas.getComponent('puzzle-game').presenter.view.flying.children[0].y > firstY + 2;
       }, flight.flights[0]);
-      await capture(page, '03-letter-flight');
+      await captureTrace(page, '03-letter-flight');
     }
     await waitForPhase(page, 'playing');
     const firstSolved = await state(page);
@@ -479,16 +500,17 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
       await page.waitForFunction(() => {
         const canvas = window.cc.director.getScene().getChildByName('Game');
         const sparks = canvas.getComponent('puzzle-game').presenter.view.completion.sparks;
-        return sparks.children.filter((spark) => Math.abs(spark.x) > 176 || Math.abs(spark.y) > 118).length >= 3;
+        return sparks.children[0]?.x > 33;
       });
-      await capture(page, '05-completion-sparks');
+      await captureTrace(page, '05-completion-sparks');
     }
-    await waitForPhase(page, 'complete');
-    assert.equal((await state(page)).score, 0);
     await page.waitForFunction(() => {
       const game = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
-      return game.view.completion.badge.scale > 1.03;
+      const { completion } = game.view;
+      return completion.badge.scale > 1.03 && !completion.button.active;
     });
+    await waitForPhase(page, 'complete');
+    assert.equal((await state(page)).score, 0);
     await page.waitForFunction(() => {
       const canvas = window.cc.director.getScene().getChildByName('Game');
       return canvas.getComponent('puzzle-game').presenter.view.completion.continueButton.interactable;
