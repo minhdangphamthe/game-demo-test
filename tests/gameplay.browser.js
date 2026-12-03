@@ -108,6 +108,15 @@ async function verifyChallengeLevels(page, drag, saveScreenshots) {
   await drag(5, 1);
   await waitForPhase(page, 'playing');
   await drag(9, 5);
+  assert.equal((await state(page)).tiles[5], 'I');
+  if (saveScreenshots) {
+    await page.waitForFunction(() => {
+      const game = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      const { board } = game.view;
+      return board.tiles.get(9).element.y === board.positionFor(5).y;
+    });
+    await capture(page, '09b-trees-letter-reuse');
+  }
   await drag(11, 10, 6);
   await waitForPhase(page, 'complete');
   assert.deepEqual((await state(page)).solved, ['OAK', 'PINE']);
