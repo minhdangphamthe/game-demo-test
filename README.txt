@@ -126,4 +126,9 @@ The core sheet uses recolored Athena background, tile, well and button art.
 Challenge branches add cutout, ice and connected-block artwork as needed.
 The source palette is adapted to the demo HUD and target color cues.
 https://drive.google.com/drive/folders/1QsUFRmBE_KTvF7jbRT0zwmatp7Z0QsnW
-See docs/visual-regression.md for frame comparisons.
+With the Drive Textures folder downloaded, use Pillow to repack the art.
+
+  python docs/pack-athena-textures.py <Textures-folder>
+
+See docs/visual-regression.md for frame comparisons and how to score a
+fresh browser run.
