@@ -52,8 +52,10 @@ class PuzzleView {
     const extraHeight = Math.max(0, visibleHeight - height);
     this.root.setContentSize(width, visibleHeight);
     this.root.setPosition(width / 2, visibleHeight / 2);
-    this.reset.y = this.stage.node.y = stage.y + extraHeight / 2;
-    this.scoreBadge.y = score.y + extraHeight / 2;
+    const hudOffset = extraHeight / 2;
+    this.reset.y = stage.y + hudOffset;
+    this.stage.node.y = stage.y + hudOffset;
+    this.scoreBadge.y = score.y + hudOffset;
     const trayOffset = extraHeight * tray.viewportOffset;
     this.tray.y = tray.y + trayOffset;
     this.flying.y = trayOffset;
@@ -100,17 +102,21 @@ class PuzzleView {
     this.score.string = String(score);
   }
 
-  animateWord(tiles, row, onFinished) {
-    const { tileSize, tileGap, top, rowGap } = this.layout.result;
+  animateWord(tiles, onFinished) {
+    const { tileSize, tileGap, baseline, rowGap } = this.layout.result;
     const { wordHoldSeconds, wordSeconds, letterDelay } = this.motion;
+    for (const letter of this.flying.children) {
+      cc.tween(letter).delay(wordHoldSeconds)
+        .to(wordSeconds, { y: letter.y + rowGap }, { easing: 'cubicOut' }).start();
+    }
+
     tiles.forEach(({ tile, index }, letterIndex) => {
       const { element, edge } = this.board.takeTile(tile.id, index, this.flying);
       const x = (letterIndex - (tiles.length - 1) / 2) * (tileSize + tileGap);
-      const y = top - row * rowGap;
       const scale = tileSize / edge;
       const tween = cc.tween(element).delay(wordHoldSeconds + letterIndex * letterDelay)
-        .to(wordSeconds * 0.62, { x, y: y + 16, scale: scale * 1.12 }, { easing: 'cubicOut' })
-        .to(wordSeconds * 0.38, { y, scale }, { easing: 'quadIn' });
+        .to(wordSeconds * 0.62, { x, y: baseline + 16, scale: scale * 1.12 }, { easing: 'cubicOut' })
+        .to(wordSeconds * 0.38, { y: baseline, scale }, { easing: 'quadIn' });
       if (letterIndex === tiles.length - 1) {
         tween.call(onFinished);
       }
@@ -118,9 +124,9 @@ class PuzzleView {
     });
   }
 
-  showCompletion(reward, hasNext, onReward) {
+  showCompletion(reward, hasNext, onReady) {
     this.game.active = false;
-    this.completion.show(reward, hasNext, onReward);
+    this.completion.show(reward, hasNext, onReady);
   }
 }
 

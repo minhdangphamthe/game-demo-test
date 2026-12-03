@@ -23,8 +23,9 @@ SKY
 - Drag U two cells up, then move N one cell left to clear SUN along a bend.
 - In one gesture drag O left one cell, then two cells down to clear FOG.
 
-The score starts at zero and each level completion awards ten points once.
-The second completion ends the demo. No progress is saved across reloads.
+The score starts at zero. Continue claims the ten-point reward and advances.
+The final board applies its ten points when the reward card appears and ends
+the demo. No progress is saved across reloads.
 Cancel rolls the entire gesture back, including on focus loss or resize.
 An invalid direction, blocked cell, or boundary leaves the last valid position.
 

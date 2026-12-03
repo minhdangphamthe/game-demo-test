@@ -10,7 +10,6 @@ class CompletionView {
     this.layout = layout.completion;
     this.motion = motion;
     this.colors = colors;
-    this.onContinue = onContinue;
 
     ui.panel(this.root, 'Backdrop', 0, 0, layout.width, layout.height,
       0, colors.background);
@@ -29,7 +28,7 @@ class CompletionView {
 
     this.button = ui.panel(this.root, 'Continue', 0, 0, 260, 62, 16, colors.mint.face);
     ui.text(this.button, 'Continue label', 'CONTINUE', 0, 0, 21, colors.ink);
-    this.continueButton = ui.action(this.button, () => this.onContinue());
+    this.continueButton = ui.action(this.button, onContinue);
   }
 
   fitViewport(height) {
@@ -39,8 +38,8 @@ class CompletionView {
     this.button.y = buttonYRatio * height;
   }
 
-  show(reward, hasNext, onReward) {
-    const { completionDelay, panelSeconds, continueDelay } = this.motion;
+  show(reward, hasNext, onReady) {
+    const { completionDelay, panelSeconds } = this.motion;
     this.root.active = true;
     this.title.opacity = 0;
     this.card.opacity = 0;
@@ -50,14 +49,14 @@ class CompletionView {
     this.continueButton.interactable = false;
     this.reward.string = `+${reward}`;
 
-    this.emitSparks();
-    cc.tween(this.title).to(panelSeconds, { opacity: 255 }).start();
+    cc.tween(this.title).to(panelSeconds, { opacity: 255 })
+      .call(() => this.emitSparks()).start();
     cc.tween(this.card).delay(completionDelay)
       .to(panelSeconds, { opacity: 255, scale: 1 }, { easing: 'cubicOut' })
-      .call(onReward).start();
+      .call(onReady).start();
 
     if (hasNext) {
-      cc.tween(this.button).delay(completionDelay + continueDelay)
+      cc.tween(this.button).delay(completionDelay)
         .to(panelSeconds, { opacity: 255 })
         .call(() => { this.continueButton.interactable = true; }).start();
     }

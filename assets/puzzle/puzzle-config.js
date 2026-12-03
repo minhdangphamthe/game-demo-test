@@ -33,7 +33,7 @@ module.exports = {
     score: { x: 170, y: 375, width: 100, height: 42 },
     tray: { y: 251, viewportOffset: 0.35, width: 376, height: 132, topicWidth: 118 },
     board: { y: -9, cellSize: 64, gap: 5, padding: 8, radius: 18 },
-    result: { tileSize: 29, tileGap: 5, top: 281, rowGap: 35 },
+    result: { tileSize: 29, tileGap: 5, baseline: 233, rowGap: 48 },
     completion: {
       titleYRatio: 0.31,
       cardYRatio: 0.02,
@@ -65,10 +65,9 @@ module.exports = {
     wordHoldSeconds: 0.10,
     wordSeconds: 0.34,
     letterDelay: 0.09,
-    completionDelay: 0.16,
+    completionDelay: 1.35,
     panelSeconds: 0.28,
-    continueDelay: 0.24,
-    sparkSeconds: 0.88,
+    sparkSeconds: 1.55,
   },
   sounds: {
     place: { asset: 'audio/tile-place', volume: 0.32 },

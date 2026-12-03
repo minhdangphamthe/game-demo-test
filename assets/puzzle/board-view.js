@@ -93,17 +93,33 @@ class BoardView {
     element.scale = this.motion.tileLift;
   }
 
-  move(tileId, index) {
-    this.slideTo(tileId, index, this.motion.slideSeconds, this.motion.tileLift);
-  }
-
-  settle(tileId, index) {
-    this.slideTo(tileId, index, this.motion.snapSeconds, 1);
-  }
-
-  slideTo(tileId, index, duration, scale) {
+  move({ tileId, fromIndex, toIndex }) {
     const { element } = this.tiles.get(tileId);
-    const { x, y } = this.positionFor(index);
+    const from = this.positionFor(fromIndex);
+    const to = this.positionFor(toIndex);
+    if (from.x === to.x) {
+      element.x = from.x;
+    } else {
+      element.y = from.y;
+    }
+
+    this.slideTo(element, to, this.motion.slideSeconds, this.motion.tileLift);
+  }
+
+  settle(tileId, index, cancelled) {
+    const { element } = this.tiles.get(tileId);
+    const position = this.positionFor(index);
+    if (cancelled) {
+      cc.Tween.stopAllByTarget(element);
+      element.setPosition(position);
+      element.scale = 1;
+      return;
+    }
+
+    this.slideTo(element, position, this.motion.snapSeconds, 1);
+  }
+
+  slideTo(element, { x, y }, duration, scale) {
     cc.Tween.stopAllByTarget(element);
     cc.tween(element).to(duration, { x, y, scale }, { easing: 'quadOut' }).start();
   }

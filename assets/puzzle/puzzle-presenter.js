@@ -34,9 +34,9 @@ class PuzzlePresenter {
       return;
     }
 
-    const index = this.board.moveDrag(this.view.board.indexAt(point));
-    if (index !== null) {
-      this.view.board.move(this.board.tileAt(index).id, index);
+    const movement = this.board.moveDrag(this.view.board.indexAt(point));
+    if (movement) {
+      this.view.board.move(movement);
       this.view.board.applyColors(this.board.previewColors());
     }
   }
@@ -48,11 +48,15 @@ class PuzzlePresenter {
 
     this.pointerId = null;
     const { tileId, index, changed } = this.board.endDrag(cancelled);
-    this.view.board.settle(tileId, index);
+    this.view.board.settle(tileId, index, cancelled);
     this.view.board.applyColors(this.board.previewColors());
     if (changed && !this.resolveNextWord()) {
       this.audio.play('place');
     }
+  }
+
+  cancelDrag() {
+    this.endDrag(this.pointerId, true);
   }
 
   resolveNextWord() {
@@ -63,10 +67,9 @@ class PuzzlePresenter {
     }
 
     this.phase = 'resolving';
-    const row = this.board.solvedWords.length;
     const tiles = this.board.clearMatch(match);
     this.audio.play('word');
-    this.view.animateWord(tiles, row, () => {
+    this.view.animateWord(tiles, () => {
       if (this.board.complete) {
         this.showCompletion();
       } else if (!this.resolveNextWord()) {
@@ -78,11 +81,14 @@ class PuzzlePresenter {
 
   showCompletion() {
     this.phase = 'rewarding';
-    const { reward, levels } = this.config;
+    const { reward } = this.config;
+    const hasNext = this.hasNextLevel;
     this.audio.play('complete');
-    this.view.showCompletion(reward, this.levelIndex + 1 < levels.length, () => {
-      this.score += reward;
-      this.view.setScore(this.score);
+    this.view.showCompletion(reward, hasNext, () => {
+      if (!hasNext) {
+        this.score += reward;
+        this.view.setScore(this.score);
+      }
       this.phase = 'complete';
     });
   }
@@ -95,10 +101,15 @@ class PuzzlePresenter {
   }
 
   advance() {
-    if (this.phase === 'complete' && this.levelIndex + 1 < this.config.levels.length) {
+    if (this.phase === 'complete' && this.hasNextLevel) {
       this.audio.play('button');
+      this.score += this.config.reward;
       this.loadLevel(this.levelIndex + 1);
     }
+  }
+
+  get hasNextLevel() {
+    return this.levelIndex + 1 < this.config.levels.length;
   }
 }
 

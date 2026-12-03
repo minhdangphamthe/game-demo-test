@@ -1,49 +1,47 @@
 # Basic Gameplay review
 
-I sampled [BasicGameplay.mov](https://drive.google.com/file/d/1AT4f3uWmu-XNTgbGOo4lvHLHDtvFpNrD/view) at **1.2-second** intervals. The 35 frames run from **00:00.0 to 00:40.8**. The table groups adjacent frames where they show the same interaction.
+The review used the original [BasicGameplay.mov](https://drive.google.com/file/d/1AT4f3uWmu-XNTgbGOo4lvHLHDtvFpNrD/view). The video contains 2,505 decoded frames. Frame numbers below are one-based and the times use the source presentation timestamps.
 
-| Frames | Time | Reference observation and implementation |
+## Frame comparison
+
+| Source frame | Observation | Demo verification |
 | --- | --- | --- |
-| 01–02 | 00:00.0–00:01.2 | The topic tray sits above a centered square board. Two colored pins show their word lengths. The demo keeps that hierarchy and ships an original theme, board, and artwork. |
-| 03–06 | 00:02.4–00:06.0 | A movable letter changes cells and can be repositioned during a drag. The demo allows movement through empty cells in rows and columns, highlights matching prefixes, and resolves on release. |
-| 07–08 | 00:07.2–00:08.4 | The first solved word travels to the tray, leaving empty cells. Separate letter tweens preserve their order and word color. |
-| 09–15 | 00:09.6–00:16.8 | The next word is rearranged through open cells. An existing word remains visible while the player works on another one. |
-| 16–17 | 00:18.0–00:19.2 | The final word flies to the tray before the completion view opens. Completion particles start as the title enters. |
-| 18–20 | 00:20.4–00:22.8 | The reward card and Continue appear. The demo awards 10 points once and enables Continue after its entrance. |
-| 21–23 | 00:24.0–00:26.4 | The next level shows a fresh board, a new topic, and the previous score. The first match in this reference level runs vertically. |
-| 24–28 | 00:27.6–00:32.4 | A partial word takes its pin's color. The final match demonstrates a turn. The original SKY level has a similarly bent solution, and the matcher also searches branching paths through repeated letters. |
-| 29–32 | 00:33.6–00:37.2 | The second reward repeats the same sequence and carries its score forward. The two-level demo ends at its second reward. |
-| 33–35 | 00:38.4–00:40.8 | The reference settles on its next board. The earlier PETS-to-SKY transition covers this behavior in the demo. |
+| 00001 · 0.000 s | The topic tray sits above the centered board. Each pinned tile has a color and a length badge. | [Starting board and anchors](screenshots/01-board.png) |
+| 00422 · 7.200 s | All three tiles share the pinned letter's color when they form the target word. | [Match preview while dragging](screenshots/02-word-preview.png) |
+| 00450 · 7.667 s | The first letter has left its cell while the other two are still on the board. | [Staggered flight from the matched cells](screenshots/03-letter-flight.png) |
+| 00494 · 8.400 s and 01130 · 19.000 s | The newest solved word occupies the lower row of the tray. An earlier word moves up when the next word arrives. | [First solved word in the lower row](screenshots/04-solved-word.png) and a browser test for both row positions. The first solved row is at 21.3% of viewport height in the demo and 21.5% in the reference frame. |
+| 01142 · 19.200 s, 01172 · 19.700 s, and 01235 · 20.750 s | The completion title appears first, then the particles, then the reward and Continue. | [Completion entrance](screenshots/05-completion-sparks.png) and [reward card](screenshots/06-reward.png) |
+| 01358 · 22.800 s and 01430 · 24.000 s | The preview shows +10 while the score is still 420. The next board opens at 430. | [Reward before Continue](screenshots/06-reward.png) and [the next board with the carried score](screenshots/07-next-level.png). |
 
-## Sound checks
+The demo uses its own artwork and the two authored levels PETS and SKY. The source shows a settings button and a further level after its second reward. The demo exposes Reset and Continue, then ends at its second reward. Its last reward is credited when the card appears because there is no subsequent Continue action. The source MOV has no audio stream. SFX checks cover when the selected demo sounds play.
 
-| Event | Cue | Playback rule |
-| --- | --- | --- |
-| Valid placement with no match | Pluck | Once on release |
-| Word found | Confirmation | Once when the word starts to fly |
-| Last word reaches the tray | Completion confirmation | Once when the reward view opens |
-| Reset or Continue | Button click | Once per accepted action |
-| Pin, blocked drag, cancelled drag, or preview movement | Silence | No playback |
+## Code review and fixes
 
-The browser regression checks both levels consecutively, including multi-touch rejection, cancel and rollback, a reset after solving a word, tile flight, reward timing, score carry, and the exact cue order. It also checks desktop mouse input.
+- **Board movement.** Touch input during an immediate turn reproduced a diagonal rendering segment. The vertical segment started at x ≈ 17.5 while the destination column was at x = 0. The board now returns the accepted segment and the view aligns that segment to its row or column before animating. Cancellation restores the original cell directly. The same browser test covers the turn and cancellation.
+- **Tray and reward.** The previous layout put the first solved word directly in the upper row and credited the reward while the card was open. The newest word now lands in the lower row, older words move up, and Continue credits the reward once before it opens the next board. The completion sequence follows the observed title, particles, and reward order.
+- **MVP separation.** The board and backtracking matcher are plain JavaScript and have no scene or audio dependencies. The presenter owns the active pointer, phases, rewards, and level progression. The board view consumes accepted movements. The scene component binds input and viewport changes. The existing level data, timing, and audio cues stay in configuration.
+- **Level data limits.** Basic ships with two 3×3 layouts. The board derives dimensions from rectangular data and assumes valid anchors in that data. An irregular board, Freeze, and connected blocks still need their own implementation and tests.
 
-The first screenshot pass showed the HUD too low on tall phones. The viewport now keeps the HUD near the top, the board centered, and solved tiles aligned to the tray when resizing.
+## Verification
 
-Following the next frame comparison, letters now start their staggered flight from the final valid cells even when the player releases quickly. The title, reward card, and Continue are positioned relative to the portrait viewport.
+ESLint and 12 Node tests passed. The browser suite ran on the Cocos 2.4.15 web runtime in Chromium. Both WebGL and Canvas passed two complete touch playthroughs at 390 × 844 and 320 × 568, plus desktop mouse and viewport resize at 1000 × 700. The suite covers blocked and pinned tiles, fast turns, cancelled drags, a second finger, Reset, staggered flight, tray reflow, reward timing, score carry and actual Web Audio buffer starts. On Chromium the engine logs one diagnostic when it tries to cancel a native non-cancelable touchcancel event. The test still verifies rollback and silence.
 
-## Verification environment
+The Creator desktop editor's Web Mobile export and testing on physical mobile devices remain unverified.
 
-- Cocos 2.4.15 web runtime from the official editor archive, with the serialized game scene.
-- Chromium WebGL and Canvas runs at 390 × 844 and 320 × 568 touch viewports, plus desktop mouse drag and resize at 1000 × 700.
-- Browser tests verify both accepted cue IDs and actual Web Audio buffer starts. The test filters one known Cocos console diagnostic on native, non-cancelable touchcancel events. It still asserts that the touch rolls back and plays no cue.
-- The Creator desktop editor's Web Mobile export remains unverified in this Linux environment.
+## PDF completion score
 
-## Captured checkpoints
+The PDF gives no scoring weights. The audit uses equal weight for each required group below. Challenge 2 is optional.
 
-1. [Starting board and anchors](screenshots/01-board.png)
-2. [Colored match preview during a drag](screenshots/02-word-preview.png)
-3. [Staggered letter flight](screenshots/03-letter-flight.png)
-4. [Solved word in the tray](screenshots/04-solved-word.png)
-5. [Completion entrance](screenshots/05-completion-sparks.png)
-6. [Reward and Continue](screenshots/06-reward.png)
-7. [Fresh board with carried score](screenshots/07-next-level.png)
+| Required group | Result | Points |
+| --- | --- | ---: |
+| Cocos Creator 2.4.15 and JavaScript | Runtime and project structure checked | 1 |
+| Topic and hidden words per level | Both levels play through | 1 |
+| Orthogonal movement within the board, without overlaps | Model checks and real browser regression passed | 1 |
+| Detecting and clearing target words | Both levels and alternative PETS solve order passed | 1 |
+| Word colors, fixed starting letters and length badges | Checked against screenshots and input tests | 1 |
+| Challenge 1 boards of different sizes and shapes | No playable Challenge 1 build | 0 |
+| Challenge 1 Freeze counters | No implementation | 0 |
+| README with build, run, test and documented assumptions | Included in the Basic branch | 1 |
+| Submission ZIP for the complete required project via cloud link | Required gameplay and final submission are pending | 0 |
+
+**Basic gameplay coverage is 5/5. Full required PDF coverage is 6/9, or 6.7/10 on this audit scale.** The two optional Challenge 2 groups covering connected blocks and their Freeze attributes are at 0/2.

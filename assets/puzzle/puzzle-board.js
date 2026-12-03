@@ -63,7 +63,7 @@ class PuzzleBoard {
 
     this.cells[index] = null;
     this.cells[drag.index] = drag.tile;
-    return drag.index;
+    return { tileId: drag.tile.id, fromIndex: index, toIndex: drag.index };
   }
 
   endDrag(cancelled = false) {

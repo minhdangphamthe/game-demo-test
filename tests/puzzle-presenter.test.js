@@ -15,13 +15,13 @@ function setup() {
       applyColors: () => {},
     },
     showLevel: (level, index, board, score) => calls.push(['level', index, score]),
-    animateWord: (tiles, row, finish) => {
-      calls.push(['word', tiles.map(({ tile }) => tile.letter).join(''), row]);
+    animateWord: (tiles, finish) => {
+      calls.push(['word', tiles.map(({ tile }) => tile.letter).join('')]);
       pending.push(finish);
     },
-    showCompletion: (reward, hasNext, award) => {
+    showCompletion: (reward, hasNext, onReady) => {
       calls.push(['completion', reward, hasNext]);
-      pending.push(award);
+      pending.push(onReady);
     },
     setScore: (score) => calls.push(['score', score]),
   };
@@ -50,19 +50,19 @@ test('word, placement, completion, and continue fire in order and once', () => {
   pending.shift()();
   presenter.advance();
   pending.shift()();
+  assert.equal(presenter.score, 0);
   presenter.advance();
   presenter.advance();
 
   assert.deepEqual(calls, [
     ['level', 0, 0],
     ['sound', 'word'],
-    ['word', 'CAT', 0],
+    ['word', 'CAT'],
     ['sound', 'place'],
     ['sound', 'word'],
-    ['word', 'DOG', 1],
+    ['word', 'DOG'],
     ['sound', 'complete'],
     ['completion', 10, true],
-    ['score', 10],
     ['sound', 'button'],
     ['level', 1, 10],
   ]);

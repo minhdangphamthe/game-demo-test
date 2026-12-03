@@ -143,11 +143,45 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     assert.equal(preview.tiles[8], 'O');
     assert.deepEqual(preview.solved, []);
     if (saveScreenshots) {
+      await page.waitForFunction(() => {
+        const canvas = window.cc.director.getScene().getChildByName('Canvas');
+        const { board } = canvas.getComponent('puzzle-game').view;
+        const { element } = board.tiles.get(4);
+        const { x, y } = board.positionFor(1);
+        return element.x === x && element.y === y;
+      });
       await capture(page, '02-word-preview');
     }
     await touch('touchCancel');
     assert.deepEqual((await state(page)).tiles, initial.tiles);
     assert.deepEqual((await state(page)).sounds, []);
+
+    await drag(4, 3);
+    await touch('touchStart', 2);
+    await touch('touchMove', 1);
+    await touch('touchMove', 4);
+    const turn = await page.evaluate(() => {
+      const canvas = window.cc.director.getScene().getChildByName('Canvas');
+      const { view, board } = canvas.getComponent('puzzle-game').presenter;
+      const { element } = view.board.tiles.get(2);
+      return { x: element.x, cornerX: view.board.positionFor(1).x, cell: board.drag.index };
+    });
+    assert.equal(turn.cell, 4);
+    assert.equal(turn.x, turn.cornerX, 'A vertical segment must stay in the destination column');
+
+    await touch('touchCancel');
+    const rollback = await page.evaluate(() => {
+      const canvas = window.cc.director.getScene().getChildByName('Canvas');
+      const { view, board } = canvas.getComponent('puzzle-game').presenter;
+      const { element } = view.board.tiles.get(2);
+      const { x, y } = view.board.positionFor(2);
+      return { restored: element.x === x && element.y === y, tile: board.tileAt(2).letter };
+    });
+    assert.deepEqual(rollback, { restored: true, tile: 'T' });
+    assert.deepEqual((await state(page)).sounds, ['place']);
+    const resetButton = await screenPoint(page, 'reset');
+    await page.touchscreen.tap(resetButton.x, resetButton.y);
+    assert.deepEqual((await state(page)).tiles, initial.tiles);
 
     await drag(4, 1);
     const flight = await state(page);
@@ -161,7 +195,9 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
       await capture(page, '03-letter-flight');
     }
     await waitForPhase(page, 'playing');
-    assert.deepEqual((await state(page)).solved, ['CAT']);
+    const firstSolved = await state(page);
+    assert.deepEqual(firstSolved.solved, ['CAT']);
+    const trayBaseline = firstSolved.flights[0];
     if (saveScreenshots) {
       await capture(page, '04-solved-word');
     }
@@ -175,7 +211,14 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     await drag(8, 7);
     await drag(5, 8);
     await waitForPhase(page, 'rewarding');
-    assert.ok((await state(page)).sparks > 0);
+    const rewarding = await state(page);
+    assert.equal(rewarding.continueReady, false);
+    assert.ok(rewarding.flights[0] > trayBaseline);
+    assert.equal(rewarding.flights[3], trayBaseline);
+    await page.waitForFunction(() => {
+      const canvas = window.cc.director.getScene().getChildByName('Canvas');
+      return canvas.getComponent('puzzle-game').presenter.view.completion.sparks.childrenCount > 0;
+    });
     if (saveScreenshots) {
       await page.waitForFunction(() => {
         const canvas = window.cc.director.getScene().getChildByName('Canvas');
@@ -185,7 +228,7 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
       await capture(page, '05-completion-sparks');
     }
     await waitForPhase(page, 'complete');
-    assert.equal((await state(page)).score, 10);
+    assert.equal((await state(page)).score, 0);
     await page.waitForFunction(() => {
       const canvas = window.cc.director.getScene().getChildByName('Canvas');
       return canvas.getComponent('puzzle-game').presenter.view.completion.continueButton.interactable;
@@ -212,7 +255,7 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     assert.equal(completed.score, 20);
     assert.equal(completed.continueVisible, false);
     assert.deepEqual(completed.sounds, [
-      'word', 'button', 'word', 'place', 'word', 'complete',
+      'place', 'button', 'word', 'button', 'word', 'place', 'word', 'complete',
       'button', 'place', 'word', 'word', 'complete',
     ]);
     await page.waitForFunction((expected) => window.audioStarts.length >= expected, completed.sounds.length);

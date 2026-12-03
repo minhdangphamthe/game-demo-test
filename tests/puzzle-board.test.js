@@ -12,7 +12,7 @@ function makeBoard(board, text, otherWords = []) {
 
 function slide(board, from, to) {
   assert.equal(board.beginDrag(from), true);
-  assert.equal(board.moveDrag(to), to);
+  assert.equal(board.moveDrag(to).toIndex, to);
   assert.equal(board.endDrag().changed, true);
 }
 
@@ -36,9 +36,9 @@ test('pins and empty cells cannot start a drag', () => {
 test('a long drag stops at the last free cell before an obstruction', () => {
   const board = makeBoard([['A', null, 'B', null, 'C', null]], 'ABC');
   assert.equal(board.beginDrag(2), true);
-  assert.equal(board.moveDrag(5), 3);
+  assert.deepEqual(board.moveDrag(5), { tileId: 2, fromIndex: 2, toIndex: 3 });
   assert.equal(board.moveDrag(5), null);
-  assert.equal(board.moveDrag(1), 1);
+  assert.equal(board.moveDrag(1).toIndex, 1);
   assert.equal(board.moveDrag(0), null);
   assert.equal(board.endDrag().index, 1);
   assert.equal(board.tileAt(4).letter, 'C');
@@ -96,6 +96,16 @@ test('the PETS level solves and reset restores the original board', () => {
   assert.equal(board.tileAt(4).letter, 'A');
 });
 
+test('PETS can be solved starting with either target word', () => {
+  const board = new PuzzleBoard(levels[0]);
+  slide(board, 8, 7);
+  slide(board, 5, 8);
+  clearWord(board, 'DOG');
+  slide(board, 4, 1);
+  clearWord(board, 'CAT');
+  assert.equal(board.complete, true);
+});
+
 test('the SKY level solves with a bent word and a turn during a drag', () => {
   const board = new PuzzleBoard(levels[1]);
   slide(board, 7, 1);
@@ -104,8 +114,8 @@ test('the SKY level solves with a bent word and a turn during a drag', () => {
   clearWord(board, 'SUN');
 
   assert.equal(board.beginDrag(2), true);
-  assert.equal(board.moveDrag(1), 1);
-  assert.equal(board.moveDrag(7), 7);
+  assert.equal(board.moveDrag(1).toIndex, 1);
+  assert.equal(board.moveDrag(7).toIndex, 7);
   assert.equal(board.endDrag().changed, true);
   clearWord(board, 'FOG');
   assert.equal(board.remainingWords.length, 0);

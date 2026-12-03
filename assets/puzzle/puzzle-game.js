@@ -7,12 +7,12 @@ module.exports = cc.Class({
   extends: cc.Component,
 
   onLoad() {
-    const view = new PuzzleView(this.node, config, {
+    this.view = new PuzzleView(this.node, config, {
       reset: () => this.presenter.reset(),
       advance: () => this.presenter.advance(),
     });
     this.audio = new PuzzleAudio(config.sounds);
-    this.presenter = new PuzzlePresenter(config, view, this.audio);
+    this.presenter = new PuzzlePresenter(config, this.view, this.audio);
   },
 
   onEnable() {
@@ -42,7 +42,7 @@ module.exports = cc.Class({
 
   onResize() {
     this.cancelDrag();
-    this.presenter.view.fitViewport();
+    this.view.fitViewport();
   },
 
   onTouchStart(event) {
@@ -63,6 +63,6 @@ module.exports = cc.Class({
   },
 
   cancelDrag() {
-    this.presenter.endDrag(this.presenter.pointerId, true);
+    this.presenter.cancelDrag();
   },
 });
