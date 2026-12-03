@@ -1,0 +1,144 @@
+{
+  "source": "https://drive.google.com/drive/folders/1QsUFRmBE_KTvF7jbRT0zwmatp7Z0QsnW",
+  "sourceTextures": [
+    {
+      "file": "Background.png",
+      "sha256": "5fd2b4d217a76587ff801f8ecc395c2f5c4b752e01360d871aaee163f421d4d0"
+    },
+    {
+      "file": "Block.png",
+      "sha256": "7e257236a38bfad0f39b1fdcc4cdd1c2b94a329644919cbb9e336439a1826df4"
+    },
+    {
+      "file": "Block_back.png",
+      "sha256": "0568ba17634ed5e32ed81df1ed8b364ee1bde00888e65aeb2854e404365b3877"
+    },
+    {
+      "file": "Button.png",
+      "sha256": "05ed223ed5e1c5fdc5dae86e84678003ef8a0a71076610b32b84ea056fd8f58e"
+    },
+    {
+      "file": "Challenge1/BG_Center.png",
+      "sha256": "095a635da1082acb6b79b112ba5f1e3388c5b4816392fde14cf0d263ff874870"
+    },
+    {
+      "file": "Challenge1/BG_Corner_BotLeft.png",
+      "sha256": "28c0052bf396f2520632551530321cb1c77c52ce4890b1af7efa9ddffd0d77d7"
+    },
+    {
+      "file": "Challenge1/BG_Corner_BotRight.png",
+      "sha256": "25740c28f1578b05ac7083a5ce9b50826a96fcbf52094c2f9bcb2f7c04f6af62"
+    },
+    {
+      "file": "Challenge1/BG_Corner_TopLeft.png",
+      "sha256": "bec9dd1da54dc87c0ab6b457a1412f6744da98ef9344e33c0c30103ccf57b314"
+    },
+    {
+      "file": "Challenge1/BG_Corner_TopRight.png",
+      "sha256": "4552a99987e290c28374285cfdfcb74e1813e6a10cef1746a08d1d8f5c1eeaf8"
+    },
+    {
+      "file": "Challenge1/BG_Edge_Bot.png",
+      "sha256": "881b86c0e9fc31fe948080b85b14dfc9088bf829a6727749d2600d8e56a26748"
+    },
+    {
+      "file": "Challenge1/BG_Edge_Left.png",
+      "sha256": "7b82d185b765f572b0c28d69d46f0b2f8d2bf2e5fbf7ab22d8239f79cbc7440f"
+    },
+    {
+      "file": "Challenge1/BG_Edge_Right.png",
+      "sha256": "6a218a1e1ec287a8fb4f5bf349221d6e6839163e2b20a1e68ad43c1878b63332"
+    },
+    {
+      "file": "Challenge1/BG_Edge_Top.png",
+      "sha256": "a71a72deaebc7f231973c197c5dba475ed6cfa98406f3550a3d14473a89be6fd"
+    },
+    {
+      "file": "Challenge1/Block_1Cell_Frozen.png",
+      "sha256": "5d1f146586213ffb969d6fbd001d3c4c9d7e08dca3893acd394e02d990ad9691"
+    },
+    {
+      "file": "Challenge2/Block_2Cell_Horizontal_Frozen.png",
+      "sha256": "f97f5eb4f781ee95037039735008921fbeb5b0db53821f69929fceb2b215e30d"
+    },
+    {
+      "file": "Challenge2/Block_2Cell_Horizontal_white.png",
+      "sha256": "7f06719c68b1b782124b76b36b7c4df8e9c4a27ae5428dbfa06370145cf4c5b2"
+    },
+    {
+      "file": "Challenge2/Block_2Cell_Vertical_Frozen.png",
+      "sha256": "caa66b5dd6428be31d69741633e918d09e51242df6044a88f19fb2fc665868d8"
+    },
+    {
+      "file": "Challenge2/Block_2Cell_Vertical_white.png",
+      "sha256": "f5bc61e385c5540cfff4f3a99270a713ea8033e36ced57e06e5792cd8808b69b"
+    },
+    {
+      "file": "Challenge2/Block_3Cell_LShape_Frozen.png",
+      "sha256": "b0eb499629851e8d1b5d713a9d40228511ee12d2d96da6bed602a65e5212e97f"
+    },
+    {
+      "file": "Challenge2/Block_3Cell_LShape_white.png",
+      "sha256": "6d97d68d1280060febf23ad138217c7a7df345d4fc41caba0175b09798340e37"
+    },
+    {
+      "file": "Challenge2/Block_3Cell_LShapeReversed_Frozen.png",
+      "sha256": "c3bb63fa62607ef6c52f89a97d90d6bf96b9bff371f9a75b0c3332a5fe76c94c"
+    },
+    {
+      "file": "Challenge2/Block_3Cell_LShapeReversed_white.png",
+      "sha256": "de123b1afe8c42a2a9654e2933626c42e67573844e5a5f9631410957eb1bbdab"
+    },
+    {
+      "file": "Challenge2/Block_3Cell_LShapeUp_Frozen.png",
+      "sha256": "ca285ecd9e970523bf845491c02d6eea600acfc1d5af552ca13c21c07c4111a1"
+    },
+    {
+      "file": "Challenge2/Block_3Cell_LShapeUp_white.png",
+      "sha256": "8d943c2d786824b33492b293dee4adf01b7be2ff2e321636a40fe755b70e91e2"
+    },
+    {
+      "file": "Challenge2/Block_3Cell_LShapeUpReversed_Frozen.png",
+      "sha256": "72b0b7ff67a0d1fddcc24ba63a9ede355372ab96e7f354ef2097f4b734f8feea"
+    },
+    {
+      "file": "Challenge2/Block_3Cell_LShapeUpReversed_white.png",
+      "sha256": "829450f88eb788e18b31a2ea4b9c5506bbab42edd51a719f9359512414061d9d"
+    }
+  ],
+  "exportedSheets": [
+    {
+      "sourceSheet": "assets/ui/puzzle-ui.png",
+      "webMobileFile": "build/web-mobile/assets/main/native/fa/fa28c825-1ee8-5159-a41e-d27a881082e8.png",
+      "size": [
+        1024,
+        896
+      ],
+      "atlasSha256": "798b20b5469c539deb1aa180c4caedc02f265c550a85e1ec9dcffc45b4ad8298",
+      "buildSha256": "798b20b5469c539deb1aa180c4caedc02f265c550a85e1ec9dcffc45b4ad8298",
+      "decodedPixelsEqual": true
+    },
+    {
+      "sourceSheet": "assets/resources/skins/blocks.png",
+      "webMobileFile": "build/web-mobile/assets/resources/native/10/10287d03-0404-5999-9eba-cb079db11426.png",
+      "size": [
+        512,
+        256
+      ],
+      "atlasSha256": "cb72aeacea89bfa65dac941fd7aac8177f7f0ba5a053f90837787598e3d7541d",
+      "buildSha256": "cb72aeacea89bfa65dac941fd7aac8177f7f0ba5a053f90837787598e3d7541d",
+      "decodedPixelsEqual": true
+    },
+    {
+      "sourceSheet": "assets/resources/skins/ice.png",
+      "webMobileFile": "build/web-mobile/assets/resources/native/74/74c0d7af-11ca-5f24-9903-cb265ced5a15.png",
+      "size": [
+        256,
+        272
+      ],
+      "atlasSha256": "39900ca4102d48abe6dc7ce47fb9051b052893a3b7e52e444cc04bf2213dc93d",
+      "buildSha256": "39900ca4102d48abe6dc7ce47fb9051b052893a3b7e52e444cc04bf2213dc93d",
+      "decodedPixelsEqual": true
+    }
+  ]
+}

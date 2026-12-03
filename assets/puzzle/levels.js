@@ -1,55 +1,29 @@
 module.exports = [
   {
-    topic: 'PETS',
+    number: 33,
+    startingScore: 340,
+    topic: 'COLORS',
+    solved: [{ text: 'RED', color: 'mint' }],
     board: [
-      ['C', null, 'T'],
-      [null, 'A', 'G'],
-      ['D', null, 'O'],
+      ['#', '#', 'N', 'O', '#', '#'],
+      ['#', '#', 'B', 'W', '#', '#'],
+      [null, 'B', null, null, null, 'P'],
+      [null, null, null, null, 'R', 'E'],
+      ['#', 'U', 'I', 'L', '#', '#'],
+      ['#', '#', 'N', 'K', '#', '#'],
+    ],
+    blocks: [
+      { cells: [[0, 3], [1, 3]] },
+      { cells: [[4, 2], [5, 2], [5, 3]] },
     ],
     words: [
-      { text: 'CAT', anchor: [0, 0], color: 'coral' },
-      { text: 'DOG', anchor: [2, 0], color: 'mint' },
+      { text: 'BLUE', anchor: [2, 1], color: 'blue' },
+      { text: 'PINK', anchor: [2, 5], color: 'pink' },
+      { text: 'BROWN', anchor: [1, 2], color: 'teal' },
     ],
   },
   {
-    topic: 'SKY',
-    board: [
-      ['S', null, 'O'],
-      [null, null, 'N'],
-      ['F', 'U', 'G'],
-    ],
-    words: [
-      { text: 'SUN', anchor: [0, 0], color: 'amber' },
-      { text: 'FOG', anchor: [2, 0], color: 'blue' },
-    ],
-  },
-  {
-    topic: 'TREES',
-    board: [
-      ['O', null, 'K', '#'],
-      ['P', 'A', null, 'E'],
-      ['#', { letter: 'I', freeze: 1 }, null, 'N'],
-    ],
-    words: [
-      { text: 'OAK', anchor: [0, 0], color: 'amber' },
-      { text: 'PINE', anchor: [1, 0], color: 'mint' },
-    ],
-  },
-  {
-    topic: 'SPACE',
-    board: [
-      ['#', 'S', null, 'N', '#'],
-      ['S', 'U', null, 'Y', null],
-      ['K', null, null, { letter: 'O', freeze: 1 }, 'N'],
-      ['#', 'M', { letter: 'O', freeze: 2 }, null, null],
-    ],
-    words: [
-      { text: 'SUN', anchor: [0, 1], color: 'amber' },
-      { text: 'SKY', anchor: [1, 0], color: 'blue' },
-      { text: 'MOON', anchor: [3, 1], color: 'coral' },
-    ],
-  },
-  {
+    number: 34,
     topic: 'COAST',
     board: [
       ['S', null, 'A', '#', '#'],
@@ -60,7 +34,7 @@ module.exports = [
     ],
     blocks: [
       { cells: [[2, 3], [3, 3]], freeze: 1 },
-      { cells: [[3, 4], [4, 4], [4, 3]] },
+      { cells: [[3, 4], [4, 4], [4, 3]], freeze: 2 },
     ],
     words: [
       { text: 'SEA', anchor: [0, 0], color: 'amber' },

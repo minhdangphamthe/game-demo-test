@@ -23,6 +23,7 @@ module.exports = cc.Class({
     this.view = new PuzzleView(this.node, config, {
       reset: () => this.presenter.reset(),
       advance: () => this.presenter.advance(),
+      toggleSound: () => this.audio.toggle(),
     }, ui);
     this.audio = new PuzzleAudio(config.sounds, config.music);
     this.presenter = new PuzzlePresenter(config, this.view, (cue, details) => {
@@ -36,10 +37,9 @@ module.exports = cc.Class({
 
   start() {
     this.scheduleOnce(() => {
-      this.audio.warmUp();
-      loadLevelUpdate(this.levelUpdateUrl, config, (levels) => {
+      loadLevelUpdate(this.levelUpdateUrl, config, (levels, version) => {
         if (cc.isValid(this, true)) {
-          this.presenter.updateLevels(levels);
+          this.presenter.updateLevels(levels, version);
         }
       });
     });

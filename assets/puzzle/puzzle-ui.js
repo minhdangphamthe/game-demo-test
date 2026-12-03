@@ -1,5 +1,13 @@
 const regions = require('./sprite-regions');
 
+const insets = {
+  rounded: [12, 12, 12],
+  button: [12, 12, 12],
+  'tray-light': [38, 18, 18],
+  'tray-dark': [18, 18, 18],
+  'board-dark': [11, 11, 11],
+};
+
 class PuzzleUi {
   constructor(texture, font, motion) {
     this.frames = new Map();
@@ -13,8 +21,11 @@ class PuzzleUi {
   addSheet(texture, entries) {
     for (const [name, [x, y, width, height]] of Object.entries(entries)) {
       const frame = new cc.SpriteFrame(texture, cc.rect(x, y, width, height));
-      if (name === 'rounded' || name === 'button') {
-        frame.insetTop = frame.insetBottom = frame.insetLeft = frame.insetRight = 12;
+      if (insets[name]) {
+        const [top, bottom, sides] = insets[name];
+        frame.insetTop = top;
+        frame.insetBottom = bottom;
+        frame.insetLeft = frame.insetRight = sides;
       }
       this.frames.set(name, frame);
     }
@@ -29,13 +40,34 @@ class PuzzleUi {
     }
   }
 
+  static levelSkins(level) {
+    const result = [];
+    if (level && regions.ice && level.board.some((row) => row.some((cell) => cell === '#' || (cell && cell.freeze)))) {
+      result.push('ice');
+    }
+    if (level && regions.blocks && level.blocks && level.blocks.length) {
+      result.push('blocks');
+    }
+    return result;
+  }
+
+  preloadLevel(level) {
+    PuzzleUi.levelSkins(level).forEach((name) => this.preloadSkin(name));
+  }
+
   preloadSkin(name) {
     if (this.loading.has(name) || !regions[name]) {
       return;
     }
 
     this.loading.add(name);
-    cc.resources.load('skins/' + name, cc.Texture2D, (error, texture) => {
+    const path = 'skins/' + name;
+    const cached = cc.resources.get(path, cc.Texture2D);
+    if (cached) {
+      this.addSheet(cached, regions[name]);
+      return;
+    }
+    cc.resources.load(path, cc.Texture2D, (error, texture) => {
       if (error) {
         this.loading.delete(name);
         return;
@@ -68,7 +100,7 @@ class PuzzleUi {
     const sprite = element.addComponent(cc.Sprite);
     sprite.sizeMode = cc.Sprite.SizeMode.CUSTOM;
     this.setFrame(element, texture, fallback);
-    sprite.type = texture === 'rounded' || texture === 'button'
+    sprite.type = insets[texture]
       ? cc.Sprite.Type.SLICED : cc.Sprite.Type.SIMPLE;
     element.setContentSize(width, height);
     this.tint(element, fill);

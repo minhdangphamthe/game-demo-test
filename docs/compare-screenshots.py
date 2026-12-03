@@ -53,6 +53,11 @@ def subpanels(reference, captures, pairs, panel_size):
     return values
 
 
+def legacy_baselines(baselines):
+    return sorted(path for path in baselines.rglob("*.png")
+                  if path.relative_to(baselines).parts[0] != "video")
+
+
 def select_frame(reference, trace, destination):
     candidates = sorted(trace.glob("*.png"))
     if not candidates:
@@ -68,7 +73,7 @@ def select_frame(reference, trace, destination):
 
 def select_phases(baselines, captures):
     traces = captures / "traces"
-    for path in baselines.rglob("*.png"):
+    for path in legacy_baselines(baselines):
         with Image.open(path) as reference:
             select_frame(reference, traces / path.stem, captures / path.name)
 
@@ -81,7 +86,7 @@ def select_phases(baselines, captures):
 
 def compare_all(baselines, captures):
     measurements = {}
-    for ref in sorted(baselines.rglob("*.png")):
+    for ref in legacy_baselines(baselines):
         measurements[ref.relative_to(baselines).as_posix()] = measure(
             Image.open(ref), Image.open(captures / ref.name)
         )

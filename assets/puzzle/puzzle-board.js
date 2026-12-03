@@ -38,13 +38,14 @@ class PuzzleBoard {
         freeze: block ? block.freeze : tile.freeze || 0,
       };
     });
+    this.initialWords = level.solved || [];
     this.reset();
   }
 
   reset() {
     this.cells = this.initialCells.map((tile) => tile && { ...tile });
     this.remainingWords = this.words.slice();
-    this.solvedWords = [];
+    this.solvedWords = this.initialWords.slice();
     this.drag = null;
   }
 

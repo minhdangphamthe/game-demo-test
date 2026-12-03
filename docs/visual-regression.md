@@ -1,5 +1,7 @@
 # Visual regression — Connected Blocks
 
+> Earlier prototype verification. This report records the previous theme and authored layouts. See the [video parity report](video-parity/README.md) for the current demo.
+
 All **21** repository baselines passed the **90%** threshold in each metric.
 The mean match was **98.26%**, the lowest match was **95.84%**
 and the lowest individual metric was **92.10%**.

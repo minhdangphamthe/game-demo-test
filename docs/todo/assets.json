@@ -1,0 +1,33 @@
+{
+  "formerUiBytes": 406224,
+  "unusedGalaxyRemoved": true,
+  "exports": [
+    {
+      "file": "assets/ui/puzzle-ui.png",
+      "native": "build/web-mobile/assets/main/native/fa/fa28c825-1ee8-5159-a41e-d27a881082e8.png",
+      "width": 512,
+      "height": 896,
+      "bytes": 38962,
+      "nativeSha256": "d7c569a6f8ff496052e8a96175941c0b766657729e2238862a8cec3cbfc428bc",
+      "sameDecodedPixels": true
+    },
+    {
+      "file": "assets/resources/skins/blocks.png",
+      "native": "build/web-mobile/assets/resources/native/10/10287d03-0404-5999-9eba-cb079db11426.png",
+      "width": 512,
+      "height": 256,
+      "bytes": 116987,
+      "nativeSha256": "cb72aeacea89bfa65dac941fd7aac8177f7f0ba5a053f90837787598e3d7541d",
+      "sameDecodedPixels": true
+    },
+    {
+      "file": "assets/resources/skins/ice.png",
+      "native": "build/web-mobile/assets/resources/native/74/74c0d7af-11ca-5f24-9903-cb265ced5a15.png",
+      "width": 256,
+      "height": 272,
+      "bytes": 10078,
+      "nativeSha256": "39900ca4102d48abe6dc7ce47fb9051b052893a3b7e52e444cc04bf2213dc93d",
+      "sameDecodedPixels": true
+    }
+  ]
+}

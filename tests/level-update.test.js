@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { getUpdatedLevels } = require('../assets/puzzle/level-update');
 const PuzzlePresenter = require('../assets/puzzle/puzzle-presenter');
-const config = require('../assets/puzzle/puzzle-config');
+const config = { ...require('../assets/puzzle/puzzle-config'), levels: require('./fixtures/levels') };
 
 function catalog() {
   return { version: config.levelVersion + 1, levels: structuredClone(config.levels) };
@@ -37,6 +37,21 @@ test('catalog updates preserve the active board and apply to future levels', () 
   presenter.advance();
   assert.deepEqual(stages, ['PETS', 'WEATHER']);
   assert.equal(presenter.score, config.reward);
+});
+
+test('an older response cannot replace an already-applied catalog', () => {
+  const presenter = new PuzzlePresenter(config, { showLevel: () => {} }, () => {});
+  const newest = catalog();
+  newest.version += 1;
+  newest.levels[1].topic = 'WEATHER';
+  const delayed = catalog();
+  delayed.levels[1].topic = 'PLANTS';
+
+  assert.equal(presenter.updateLevels(getUpdatedLevels(newest, config), newest.version), true);
+  assert.equal(presenter.updateLevels(getUpdatedLevels(delayed, config), delayed.version), false);
+  assert.equal(presenter.updateLevels(getUpdatedLevels(newest, config), newest.version), false);
+  assert.equal(presenter.levels[1].topic, 'WEATHER');
+  assert.equal(presenter.levelVersion, newest.version);
 });
 
 test('a catalog arriving after the final reward cannot reopen the game', () => {

@@ -5,8 +5,9 @@ class PuzzlePresenter {
     this.config = config;
     this.view = view;
     this.levels = config.levels;
+    this.levelVersion = config.levelVersion;
     this.notify = notify;
-    this.score = 0;
+    this.score = this.levels[0].startingScore || 0;
     this.loadLevel(0);
   }
 
@@ -22,15 +23,22 @@ class PuzzlePresenter {
     }
   }
 
-  updateLevels(levels) {
+  updateLevels(levels, version) {
+    if (version !== undefined && (!Number.isInteger(version) || version <= this.levelVersion)) {
+      return false;
+    }
     const next = this.levelIndex + 1;
     if (levels.length <= next || (!this.hasNextLevel && this.phase !== 'playing')) {
-      return;
+      return false;
     }
     this.levels = this.levels.slice(0, next).concat(levels.slice(next));
+    if (version !== undefined) {
+      this.levelVersion = version;
+    }
     if (this.view.preloadLevel) {
       this.view.preloadLevel(this.levels[next]);
     }
+    return true;
   }
 
   beginDrag(pointerId, point) {
@@ -55,12 +63,20 @@ class PuzzlePresenter {
       return;
     }
 
-    const movements = this.board.moveDrag(this.view.board.indexAt(point));
+    const index = this.view.board.indexAt(point);
+    const movements = this.board.moveDrag(index);
     if (movements) {
       for (const movement of movements) {
         this.view.board.move(movement);
       }
-      this.view.board.updateTiles(this.board.previewColors());
+      const preview = this.board.findMatch();
+      const matchingTiles = preview && new Set(preview.path.map((cell) => this.board.tileAt(cell).id));
+      this.view.board.updateTiles(this.board.previewColors(), matchingTiles);
+      if (this.view.previewTray) {
+        this.view.previewTray(Boolean(preview));
+      }
+    } else if (index === this.board.drag.index && this.view.board.follow) {
+      this.view.board.follow(this.board, point);
     }
   }
 
@@ -76,9 +92,15 @@ class PuzzlePresenter {
       this.view.board.settle(tileId, index, cancelled);
     }
     this.view.board.updateTiles(this.board.previewColors());
+    if (!changed && this.view.previewTray) {
+      this.view.previewTray(false);
+    }
     if (changed) {
       this.notify('snap', { index: destination });
       if (!this.resolveNextWord()) {
+        if (this.view.previewTray) {
+          this.view.previewTray(false);
+        }
         this.combo = 0;
         this.notify('place');
       }

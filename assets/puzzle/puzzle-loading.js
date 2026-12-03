@@ -1,3 +1,6 @@
+const PuzzleUi = require('./puzzle-ui');
+const { levels } = require('./puzzle-config');
+
 const GAME_SCENE = 'basic-gameplay';
 const WIDTH = 480;
 const HEIGHT = 856;
@@ -13,7 +16,8 @@ module.exports = cc.Class({
     this.texture = new cc.Texture2D();
     this.texture.initWithData(new Uint8Array([255, 255, 255, 255]), cc.Texture2D.PixelFormat.RGBA8888, 1, 1);
     this.pixel = new cc.SpriteFrame(this.texture);
-    this.text('WORD PUZZLE', 40, 42, '#F1F8F3');
+    this.logo = this.text('WORD PUZZLE', 40, 42, '#F1F8F3');
+    this.logo.node.name = 'Word Puzzle Logo';
     this.rect(0, -24, 208, 6, '#36555A');
     this.fill = this.rect(-104, -24, 0, 6, '#8EE4BF');
     this.fill.anchorX = 0;
@@ -27,37 +31,42 @@ module.exports = cc.Class({
   },
 
   start() {
-    this.scheduleOnce(this.loadGame);
+    this.loadGame();
   },
 
   loadGame() {
+    const attempt = (this.attempt || 0) + 1;
+    this.attempt = attempt;
+    const current = () => cc.isValid(this, true) && this.attempt === attempt;
     this.failed = false;
     this.fill.width = 0;
     this.status.string = 'LOADING';
-    const started = cc.director.preloadScene(GAME_SCENE, (done, total) => {
-      if (cc.isValid(this, true) && total) {
-        this.fill.width = Math.max(this.fill.width, 208 * done / total);
+
+    const bundle = cc.assetManager.getBundle('main');
+    if (!bundle) {
+      this.showRetry();
+      return;
+    }
+
+    bundle.loadScene(GAME_SCENE, {}, (done, total) => {
+      if (current() && total > 0) {
+        this.fill.width = Math.max(this.fill.width, 208 * Math.min(1, done / total));
       }
-    }, (error) => {
-      if (!cc.isValid(this, true)) {
+    }, (error, scene) => {
+      if (!current()) {
         return;
       }
       if (error) {
         this.showRetry();
         return;
       }
-
       this.fill.width = 208;
-      if (!cc.director.loadScene(GAME_SCENE, (loadError) => {
-        if (loadError && cc.isValid(this, true)) {
-          this.showRetry();
-        }
-      })) {
-        this.showRetry();
-      }
+      cc.director.runScene(scene);
     });
-    if (started === null) {
-      this.showRetry();
+
+    const files = PuzzleUi.levelSkins(levels[0]).map((name) => 'skins/' + name);
+    if (files.length) {
+      cc.resources.preload(files, cc.Texture2D);
     }
   },
 
