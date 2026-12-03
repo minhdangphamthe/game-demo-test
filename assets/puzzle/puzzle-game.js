@@ -17,13 +17,16 @@ module.exports = cc.Class({
       throw new Error('Word Puzzle requires WebGL.');
     }
 
-    const ui = new PuzzleUi(this.frames, this.font);
+    const ui = new PuzzleUi(this.frames, this.font, config.motion);
     this.view = new PuzzleView(this.node, config, {
       reset: () => this.presenter.reset(),
       advance: () => this.presenter.advance(),
     }, ui);
     this.audio = new PuzzleAudio(config.sounds, config.music);
     this.presenter = new PuzzlePresenter(config, this.view, (cue, details) => {
+      if (cue === 'button') {
+        this.audio.startMusic();
+      }
       this.view.showFeedback(cue, details);
       this.audio.play(cue);
     });

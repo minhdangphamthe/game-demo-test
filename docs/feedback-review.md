@@ -15,6 +15,7 @@ and reward sequence.
 | First confirmed match | `word` | Sprite burst, letter flight and word sound |
 | Consecutive confirmed match | `combo` | Sprite burst, letter flight, combo label and its own sound |
 | Last word resolved | `complete` | Completion sound, title tween and sprite sparks |
+| Accepted Reset or Continue | `button` | Confirmation sprite and one click sound |
 | Reward credited | `reward` | Score badge pulse on Continue or on the final reward |
 
 The effect layer uses existing sprite frames and a bitmap font. The new
@@ -46,3 +47,10 @@ loop volume is 0.12 and effect gains are between 0.32 and 0.46. Browser tests
 verify that switching levels preserves a single loop.
 
 [Feedback screenshots](screenshots/feedback.jpg)
+
+Reset and Continue tint on hover and press, leave the pressed state on release
+or cancellation, and use the same confirmation sprite tween on accepted clicks.
+The confirmation remains visible when Continue opens the next level.
+Reset is disabled during word flight. Continue enables after the reward.
+
+[Button state captures](screenshots/button-feedback.jpg)
