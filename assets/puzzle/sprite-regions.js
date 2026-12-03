@@ -1,0 +1,27 @@
+module.exports = {
+  ui: {
+    pixel: [2, 2, 4, 4],
+    rounded: [10, 2, 48, 48],
+    reset: [62, 2, 30, 30],
+    diamond: [96, 2, 36, 50],
+    pulse: [136, 2, 96, 96],
+    orbits: [2, 102, 420, 315],
+    background: [2, 421, 112, 200],
+    well: [118, 421, 60, 60],
+    'tile-depth': [182, 421, 60, 60],
+    'tile-face': [246, 421, 60, 60],
+    button: [310, 421, 48, 48],
+  },
+  ice: {
+    ice: [2, 2, 60, 60],
+    'BG_Center': [66, 2, 64, 64],
+    'BG_Corner_BotLeft': [134, 2, 64, 64],
+    'BG_Corner_BotRight': [2, 70, 64, 64],
+    'BG_Corner_TopLeft': [70, 70, 64, 64],
+    'BG_Corner_TopRight': [138, 70, 64, 64],
+    'BG_Edge_Bot': [2, 138, 64, 64],
+    'BG_Edge_Left': [70, 138, 64, 64],
+    'BG_Edge_Right': [138, 138, 64, 64],
+    'BG_Edge_Top': [2, 206, 64, 64],
+  },
+};

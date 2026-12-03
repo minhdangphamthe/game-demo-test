@@ -1,3 +1,5 @@
+const { cellSkin } = require('./board-skins');
+
 class BoardView {
   constructor(parent, layout, colors, motion, ui) {
     this.ui = ui;
@@ -37,8 +39,10 @@ class BoardView {
       if (irregular) {
         ui.panel(frame, 'Cell outline', x, y, this.cellSize, this.cellSize,
           this.colors.panel, this.colors.border);
+        ui.sprite(frame, 'Grid skin', cellSkin(board, index), x, y, this.cellSize, this.cellSize,
+          this.colors.well, 'well').opacity = 85;
       }
-      ui.panel(frame, 'Cell well', x, y, edge, edge, this.colors.well);
+      ui.sprite(frame, 'Cell well', 'well', x, y, edge, edge, this.colors.well);
       if (tile) {
         this.createTile(tile, x, y, edge);
       }
@@ -48,8 +52,8 @@ class BoardView {
   createTile(tile, x, y, edge) {
     const { ui } = this;
     const element = ui.node(`Tile ${tile.id}`, this.root, x, y, edge, edge);
-    const shadow = ui.panel(element, 'Tile depth', 0, 0, edge, edge, this.colors.tileShadow);
-    const face = ui.panel(element, 'Tile face', 0, 2, edge, edge - 4, this.colors.tile);
+    const shadow = ui.sprite(element, 'Tile depth', 'tile-depth', 0, 0, edge, edge, this.colors.tileShadow);
+    const face = ui.sprite(element, 'Tile face', 'tile-face', 0, 2, edge, edge - 4, this.colors.tile);
     const scale = this.cellSize / this.layout.cellSize;
     const letter = ui.text(element, 'Letter', tile.letter, 0, 2, 27 * scale, this.colors.ink);
     if (tile.word) {
@@ -84,6 +88,7 @@ class BoardView {
     const palette = frozen ? this.colors.ice : this.colors[colorName];
     this.ui.tint(shadow, palette ? palette.shadow : this.colors.tileShadow);
     this.ui.tint(face, palette ? palette.face : this.colors.tile);
+    this.ui.setFrame(face, (frozen ? 'ice' : 'tile-face'), 'tile-face');
   }
 
   updateTiles(colorsByTile) {

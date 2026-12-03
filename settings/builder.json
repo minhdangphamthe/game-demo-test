@@ -1,7 +1,7 @@
 {
   "title": "Word Puzzle",
   "packageName": "com.gamedemotest.wordpuzzle",
-  "startScene": "42e9297c-b1f4-4f97-b75b-de484ebbcad2",
+  "startScene": "f425c150-4f93-512a-afd9-e89b686287bf",
   "platform": "web-mobile",
   "webOrientation": "portrait",
   "excludeScenes": [],

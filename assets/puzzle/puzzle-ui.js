@@ -1,8 +1,58 @@
+const regions = require('./sprite-regions');
+
 class PuzzleUi {
-  constructor(frames, font, motion) {
-    this.frames = new Map(frames.map((frame) => [frame.name, frame]));
+  constructor(texture, font, motion) {
+    this.frames = new Map();
+    this.pending = new Map();
+    this.loading = new Set();
     this.font = font;
     this.motion = motion;
+    this.addSheet(texture, regions.ui);
+  }
+
+  addSheet(texture, entries) {
+    for (const [name, [x, y, width, height]] of Object.entries(entries)) {
+      const frame = new cc.SpriteFrame(texture, cc.rect(x, y, width, height));
+      if (name === 'rounded' || name === 'button') {
+        frame.insetTop = frame.insetBottom = frame.insetLeft = frame.insetRight = 12;
+      }
+      this.frames.set(name, frame);
+    }
+    for (const [sprite, name] of this.pending) {
+      const frame = this.frames.get(name);
+      if (!cc.isValid(sprite, true)) {
+        this.pending.delete(sprite);
+      } else if (frame) {
+        sprite.spriteFrame = frame;
+        this.pending.delete(sprite);
+      }
+    }
+  }
+
+  preloadSkin(name) {
+    if (this.loading.has(name) || !regions[name]) {
+      return;
+    }
+
+    this.loading.add(name);
+    cc.resources.load('skins/' + name, cc.Texture2D, (error, texture) => {
+      if (error) {
+        this.loading.delete(name);
+        return;
+      }
+      this.addSheet(texture, regions[name]);
+    });
+  }
+
+  setFrame(element, name, fallback) {
+    const sprite = element.getComponent(cc.Sprite);
+    const frame = this.frames.get(name);
+    sprite.spriteFrame = frame || this.frames.get(fallback);
+    if (!frame && fallback) {
+      this.pending.set(sprite, name);
+    } else {
+      this.pending.delete(sprite);
+    }
   }
 
   node(name, parent, x = 0, y = 0, width = 0, height = 0) {
@@ -13,12 +63,13 @@ class PuzzleUi {
     return element;
   }
 
-  sprite(parent, name, texture, x, y, width, height, fill) {
+  sprite(parent, name, texture, x, y, width, height, fill, fallback) {
     const element = this.node(name, parent, x, y);
     const sprite = element.addComponent(cc.Sprite);
     sprite.sizeMode = cc.Sprite.SizeMode.CUSTOM;
-    sprite.spriteFrame = this.frames.get(texture);
-    sprite.type = texture === 'rounded' ? cc.Sprite.Type.SLICED : cc.Sprite.Type.SIMPLE;
+    this.setFrame(element, texture, fallback);
+    sprite.type = texture === 'rounded' || texture === 'button'
+      ? cc.Sprite.Type.SLICED : cc.Sprite.Type.SIMPLE;
     element.setContentSize(width, height);
     this.tint(element, fill);
     return element;
@@ -28,13 +79,13 @@ class PuzzleUi {
     element.color = cc.color().fromHEX(fill);
   }
 
-  panel(parent, name, x, y, width, height, fill, border) {
+  panel(parent, name, x, y, width, height, fill, border, texture = 'rounded') {
     if (!border) {
-      return this.sprite(parent, name, 'rounded', x, y, width, height, fill);
+      return this.sprite(parent, name, texture, x, y, width, height, fill);
     }
 
     const panel = this.sprite(parent, name, 'rounded', x, y, width, height, border);
-    this.sprite(panel, 'Fill', 'rounded', 0, 0, width - 3, height - 3, fill);
+    this.sprite(panel, 'Fill', texture, 0, 0, width - 3, height - 3, fill);
     return panel;
   }
 

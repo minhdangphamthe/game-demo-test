@@ -22,7 +22,8 @@ class CompletionView {
     ui.sprite(this.badge, 'Reward icon', 'diamond', 0, 0, 33.12, 46, colors.amber.face);
     this.reward = ui.text(this.card, 'Awarded points', '', 0, -64, 29, colors.amber.face);
 
-    this.button = ui.panel(this.root, 'Continue', 0, 0, 260, 62, colors.mint.face);
+    this.button = ui.node('Continue', this.root, 0, 0, 260, 62);
+    ui.sprite(this.button, 'Fill', 'button', 0, 0, 260, 62, colors.mint.face);
     ui.text(this.button, 'Continue label', 'CONTINUE', 0, 0, 21, colors.ink);
     this.continueButton = ui.action(this.button, onContinue);
   }
