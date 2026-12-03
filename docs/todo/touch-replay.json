@@ -1,0 +1,130 @@
+{
+  "engine": "2.4.15",
+  "input": "touch",
+  "viewport": {
+    "width": 320,
+    "height": 568
+  },
+  "layouts": [
+    {
+      "viewport": {
+        "width": 320,
+        "height": 568
+      },
+      "boxes": {
+        "settings": [
+          9,
+          12,
+          42,
+          48
+        ],
+        "reset": [
+          47,
+          12,
+          80,
+          48
+        ],
+        "level": [
+          109,
+          13,
+          211,
+          47
+        ],
+        "score": [
+          242,
+          15,
+          315,
+          44
+        ],
+        "tray": [
+          48,
+          76,
+          272,
+          178
+        ],
+        "board": [
+          104,
+          228,
+          216,
+          322
+        ]
+      }
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "boxes": {
+        "settings": [
+          449,
+          16,
+          491,
+          61
+        ],
+        "reset": [
+          497,
+          16,
+          538,
+          61
+        ],
+        "level": [
+          575,
+          16,
+          705,
+          60
+        ],
+        "score": [
+          744,
+          19,
+          836,
+          55
+        ],
+        "tray": [
+          498,
+          97,
+          782,
+          226
+        ],
+        "board": [
+          569,
+          289,
+          711,
+          408
+        ]
+      }
+    }
+  ],
+  "sequences": {
+    "0": {
+      "title": 45667.60000002384,
+      "sparks": 45778.10000002384,
+      "reward": 48414.20000001788
+    },
+    "1": {
+      "transition": true,
+      "title": 52749.90000000596,
+      "sparks": 52880,
+      "reward": 55512.30000001192
+    }
+  },
+  "checkpoint": {
+    "phase": "complete",
+    "level": 0,
+    "score": 360,
+    "solved": [
+      "PEA",
+      "LILY"
+    ]
+  },
+  "final": {
+    "phase": "complete",
+    "level": 1,
+    "score": 380,
+    "solved": [
+      "SUN",
+      "SKY",
+      "MOON"
+    ]
+  }
+}

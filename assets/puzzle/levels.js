@@ -1,41 +1,20 @@
 module.exports = [
   {
-    topic: 'PETS',
+    number: 8,
+    startingScore: 360,
+    topic: 'PLANT',
     board: [
-      ['C', null, 'T'],
-      [null, 'A', 'G'],
-      ['D', null, 'O'],
+      ['Y', null, 'P', 'A'],
+      ['L', 'E', 'L', null],
+      ['#', { letter: 'I', freeze: 1 }, null, '#'],
     ],
     words: [
-      { text: 'CAT', anchor: [0, 0], color: 'coral' },
-      { text: 'DOG', anchor: [2, 0], color: 'mint' },
+      { text: 'PEA', anchor: [0, 2], color: 'amber' },
+      { text: 'LILY', anchor: [1, 0], color: 'teal' },
     ],
   },
   {
-    topic: 'SKY',
-    board: [
-      ['S', null, 'O'],
-      [null, null, 'N'],
-      ['F', 'U', 'G'],
-    ],
-    words: [
-      { text: 'SUN', anchor: [0, 0], color: 'amber' },
-      { text: 'FOG', anchor: [2, 0], color: 'blue' },
-    ],
-  },
-  {
-    topic: 'TREES',
-    board: [
-      ['O', null, 'K', '#'],
-      ['P', 'A', null, 'E'],
-      ['#', { letter: 'I', freeze: 1 }, null, 'N'],
-    ],
-    words: [
-      { text: 'OAK', anchor: [0, 0], color: 'amber' },
-      { text: 'PINE', anchor: [1, 0], color: 'mint' },
-    ],
-  },
-  {
+    number: 9,
     topic: 'SPACE',
     board: [
       ['#', 'S', null, 'N', '#'],

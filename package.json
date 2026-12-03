@@ -5,7 +5,8 @@
   "scripts": {
     "lint": "eslint --max-warnings 0 assets tests eslint.config.mjs",
     "test": "node --test tests/*.test.js",
-    "test:browser": "node tests/gameplay.browser.js"
+    "test:browser": "node tests/gameplay.browser.js",
+    "test:readiness": "node tests/readiness.browser.js"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

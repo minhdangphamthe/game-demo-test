@@ -1,28 +1,13 @@
-# Demo handoff
+# Dynamic Grid and Freeze handoff
 
-This branch ships PETS, SKY, TREES and SPACE in Cocos Creator 2.4.15 with JavaScript.
-A full playthrough awards 40 points. Use [README.txt](README.txt) for build, tests and solve routes.
+PLANT (level 8), then SPACE (level 9). Start at 360 points. PEA releases the frozen I in its original cell. Clear LILY and continue at 370. SPACE adds a larger irregular grid and two Freeze counters. Finish at 380.
 
-## Runtime
+Loading prepares the gameplay scene once and starts first-level skin prefetching independently. Input requests music on demand and game events fetch the effect they use. The presenter owns input, score and phases. The board and word matcher run without Cocos. The view consumes accepted moves, renders the themed HUD and board, and moves cleared letters into the tray. Level data is in `assets/puzzle/levels.js`.
 
-- Loading preloads the gameplay scene. The presenter owns input, phases and points.
-- The board and word matcher run in Node. The views render sprites, bitmap labels and tweens.
-- Edit levels in `assets/puzzle/levels.js`. Keep asset and scene `.meta` files with their sources.
-- Audio warms after startup. The view loads challenge skins before entry when possible.
-- Layout and color settings live in `puzzle-config.js`. Preserve the frame checkpoints when editing them.
+## Evidence
 
-## Mechanics
-
-- The board accepts orthogonal drags, uses fixed numbered pins, and keeps the last valid cell. Cancel restores the starting footprint.
-- Cutouts block paths and movement. Each clear ticks all Freeze counters once. A thawed tile keeps its cell and can enter a later word.
-
-## Reference frames
-
-The source clips and extracted frame indexes were recorded in the separate
-`reference/athena-materials` bundle at `a53dd8b`. The checked-in gameplay
-baseline is `docs/screenshots/`. Use source PTS for video checkpoints.
-
-- Basic reference frames 00001, 00422, 00450, 00494, 01172, 01358 and 01430 cover the board, preview, flight, tray, particles, reward and score carry. [Basic source clip](https://drive.google.com/file/d/1AT4f3uWmu-XNTgbGOo4lvHLHDtvFpNrD/view)
-- Challenge 1 frames 00001, 00560–00605, 00800 and 01010 cover cutouts, thaw, reuse and completion. [Challenge 1 source clip](https://drive.google.com/file/d/1gaAVXuTbeWUgs5AkcLNt5QOZnHYF2ZdS/view)
-
-[Basic](docs/basic-gameplay-review.md) · [Challenge 1](docs/challenge-1-review.md) · [Current comparison](docs/visual-regression.md)
+- [Ordered ToDo verification](docs/todo-verification.md) records build and test results.
+- The original [Challenge1.mov](https://drive.google.com/file/d/1gaAVXuTbeWUgs5AkcLNt5QOZnHYF2ZdS/view) supplies the reference frames.
+- [Decoded frame manifest](docs/screenshots/video/manifest.json) records source frame numbers, timestamps and hashes.
+- [Video parity report](docs/video-parity/README.md) links each native-size comparison pair.
+- [Build, tests and texture packer](README.txt) explains how to reproduce the run.

@@ -1,0 +1,28 @@
+{
+  "faults": [],
+  "http": 200,
+  "ready": {
+    "engine": "2.4.15",
+    "stage": "LEVEL 8",
+    "elapsed": 794
+  },
+  "play": [
+    {
+      "level": 0,
+      "score": 360,
+      "solved": [
+        "PEA",
+        "LILY"
+      ]
+    },
+    {
+      "level": 1,
+      "score": 380,
+      "solved": [
+        "SUN",
+        "SKY",
+        "MOON"
+      ]
+    }
+  ]
+}

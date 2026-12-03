@@ -1,0 +1,26 @@
+{
+  "engine": "2.4.15",
+  "input": "mouse",
+  "viewport": {
+    "width": 452,
+    "height": 812
+  },
+  "checkpoint": {
+    "phase": "complete",
+    "level": 0,
+    "score": 370,
+    "solved": [
+      "PEA",
+      "LILY"
+    ]
+  },
+  "final": {
+    "phase": "complete",
+    "level": 0,
+    "score": 370,
+    "solved": [
+      "PEA",
+      "LILY"
+    ]
+  }
+}

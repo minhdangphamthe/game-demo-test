@@ -1,5 +1,7 @@
 # Visual regression — Dynamic Grid and Freeze
 
+> Earlier prototype verification. This report records the previous theme and authored layouts. See the [video parity report](video-parity/README.md) for the current demo.
+
 All **16** repository baselines passed the **90%** threshold in each metric.
 The mean match was **98.49%**, the lowest match was **96.07%**
 and the lowest individual metric was **93.59%**.

@@ -1,0 +1,43 @@
+{
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "visits": [
+    {
+      "ready": 809,
+      "response": 5,
+      "engine": "2.4.15"
+    },
+    {
+      "ready": 5757,
+      "response": 3,
+      "engine": "2.4.15"
+    },
+    {
+      "ready": 321,
+      "response": 3,
+      "engine": "2.4.15"
+    },
+    {
+      "ready": 301,
+      "response": 2,
+      "engine": "2.4.15"
+    },
+    {
+      "ready": 449,
+      "response": 13,
+      "engine": "2.4.15"
+    }
+  ],
+  "loadingPercent": 60,
+  "firstMusic": "03fe58d1-25cd-4027-8611-ee5e3f1b6ff5.mp3",
+  "catalog": {
+    "applied": true,
+    "stale": false,
+    "version": 3,
+    "upcoming": "PRACTICE",
+    "boardPreserved": true,
+    "scorePreserved": true
+  }
+}

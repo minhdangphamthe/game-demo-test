@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const PuzzleBoard = require('../assets/puzzle/puzzle-board');
-const { levels } = require('../assets/puzzle/puzzle-config');
+const levels = require('./fixtures/levels');
 
 function slide(board, from, ...steps) {
   assert.equal(board.beginDrag(from), true);

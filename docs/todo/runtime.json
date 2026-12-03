@@ -1,0 +1,13 @@
+{
+  "http": 200,
+  "error": "page.waitForFunction: Timeout 75000ms exceeded.",
+  "state": {
+    "scene": "loading",
+    "loader": {
+      "failed": false,
+      "bar": 131.73333333333332
+    },
+    "game": null
+  },
+  "faults": []
+}
