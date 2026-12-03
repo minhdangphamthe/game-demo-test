@@ -88,7 +88,7 @@ async function audit(browser, demo) {
   page.on('pageerror', (error) => problems.push(error.message));
   const folder = join(output, demo);
   mkdirSync(folder, { recursive: true });
-  const result = { demo, transport: 'loopback' };
+  const result = { demo, transport: new URL(base).origin };
   const save = () => writeFileSync(join(folder, 'audit.json'), JSON.stringify(result, null, 2) + '\n');
   try {
     if (process.env.VFX_DIRECT_FILES === '1') {
