@@ -1,0 +1,24 @@
+{
+  "demo": "freeze",
+  "transport": "local Web Mobile files",
+  "words": [
+    "PEA",
+    "LILY"
+  ],
+  "events": {
+    "blocked": 299.2999999821186,
+    "combo": 352.19999998807907,
+    "pick": 370.39999997615814,
+    "snap": 458,
+    "shards": 12083.699999988079,
+    "flight": 12854.799999982119,
+    "title": 23438,
+    "sparks": 23594.59999999404,
+    "sparkBurst": 24080.899999976158,
+    "card": 26344.5,
+    "rewardReady": 26866.5,
+    "score": 39496
+  },
+  "passed": true,
+  "pageErrors": []
+}

@@ -1,0 +1,29 @@
+{
+  "demo": "blocks",
+  "transport": "local Web Mobile files",
+  "groupScales": [
+    1,
+    1
+  ],
+  "words": [
+    "RED",
+    "BLUE",
+    "PINK",
+    "BROWN"
+  ],
+  "events": {
+    "blocked": 3201.2999999821186,
+    "pick": 3272.5,
+    "combo": 3452.199999988079,
+    "snap": 3668.4000000059605,
+    "flight": 4388.299999982119,
+    "title": 7867.4000000059605,
+    "sparks": 7898.199999988079,
+    "sparkBurst": 8276.09999999404,
+    "card": 10778.199999988079,
+    "rewardReady": 11300.09999999404,
+    "score": 11517.299999982119
+  },
+  "passed": true,
+  "pageErrors": []
+}

@@ -1,30 +1,37 @@
 # Word Puzzle
 
-Three Cocos Creator 2.4.15 demos share the same word-puzzle flow.
-Each branch has a complete Creator project and build instructions.
+Three standalone Cocos Creator 2.4.15 projects use the provided Athena art.
+Each branch includes its source-frame manifest, browser replay and video parity report.
 
-| Demo | Levels |
-| --- | --- |
-| [Basic Gameplay](https://github.com/minhdangphamthe/game-demo-test/tree/demo/01-basic-gameplay) | PETS and SKY |
-| [Dynamic Grid and Freeze](https://github.com/minhdangphamthe/game-demo-test/tree/demo/02-dynamic-grid-freeze) | PETS, SKY, TREES and SPACE |
-| [Connected Blocks](https://github.com/minhdangphamthe/game-demo-test/tree/demo/03-connected-blocks) | PETS, SKY, TREES, SPACE and COAST |
+| Demo | Video scenario | Reference frames |
+| --- | --- | ---: |
+| [Basic Gameplay](https://github.com/minhdangphamthe/game-demo-test/tree/demo/01-basic-gameplay) | NUMBER, FARM, and MUSIC | 35 |
+| [Dynamic Grid and Freeze](https://github.com/minhdangphamthe/game-demo-test/tree/demo/02-dynamic-grid-freeze) | PLANT | 35 |
+| [Connected Blocks](https://github.com/minhdangphamthe/game-demo-test/tree/demo/03-connected-blocks) | COLORS | 35 |
 
+## Video verification
 
-## Verification
+The videos from the technical test PDF are the reference source. Frame PNGs
+retain the original size and presentation timestamps. Each branch reports
+UI, layout, position, and transformation against the corresponding
+native Web Mobile replay. The geometry target is 90% in each metric for every frame.
+The evidence images retain the original colors.
 
-| Demo | Baselines | Set mean | Lowest match |
-| --- | ---: | ---: | ---: |
-| [Basic Gameplay](https://github.com/minhdangphamthe/game-demo-test/blob/demo/01-basic-gameplay/docs/visual-regression.md) | 9 | 98.30% | 95.65% |
-| [Dynamic Grid and Freeze](https://github.com/minhdangphamthe/game-demo-test/blob/demo/02-dynamic-grid-freeze/docs/visual-regression.md) | 16 | 98.49% | 96.07% |
-| [Connected Blocks](https://github.com/minhdangphamthe/game-demo-test/blob/demo/03-connected-blocks/docs/visual-regression.md) | 21 | 98.26% | 95.84% |
+`docs/extract-video-frames.py` regenerates the reference PNGs from the MOVs.
+Each branch's `README.txt` explains how to build, play, and reproduce parity.
 
-All 46 checked-in baselines passed 90% in foreground color, position,
-structure and full-frame color. The Connected Blocks report includes the
-SPACE reward before Continue and the transition into COAST.
+The VFX replay checks the first level of each Web Mobile build with touch input.
+The stills compare individual effects at their visible phases.
+
+- [Basic reward](docs/vfx/basic-card.png) and [replay log](docs/vfx/basic-audit.json)
+- [Freeze shards](docs/vfx/freeze-shards.png) and [replay log](docs/vfx/freeze-audit.json)
+- [Connected Blocks completion sparks](docs/vfx/blocks-sparks.png) and [replay log](docs/vfx/blocks-audit.json)
 
 ## To do
 
-- [x] Reach a playable board in under one second on the target startup profile.
+Each demo links its ordered verification report from `HANDOFF.md`. Checked items are implemented. The first item is a measured performance gate.
+
+- [ ] Reach a playable board in under one second on the target startup profile.
 - [x] Show a loading logo and progress bar.
 - [x] Preload the gameplay scene and upcoming level skins.
 - [x] Pack UI sprites into shared sheets.

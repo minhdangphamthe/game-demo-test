@@ -1,0 +1,200 @@
+const assert = require('node:assert/strict');
+const { mkdirSync, readFileSync, statSync, writeFileSync } = require('node:fs');
+const { resolve, join, sep } = require('node:path');
+const { chromium } = require('../.worktrees/basic/node_modules/playwright');
+
+const demos = {
+  basic: { blocked: 0, drags: [[4, 1], [5, 4, 3], [8, 7, 4]], words: ['ONE', 'TWO'] },
+  freeze: { blocked: 9, drags: [[6, 10], [5, 1], [3, 7, 6, 5], [9, 5], [10, 6], [0, 3, 7]],
+    words: ['PEA', 'LILY'] },
+  blocks: { blocked: 13, group: 3,
+    drags: [[27, 21, 15, 14], [25, 19, 20], [22, 21, 27], [23, 21], [27, 21, 15, 12],
+      [26, 14, 16], [12, 14], [3, 21, 20], [2, 3, 27]], words: ['RED', 'BLUE', 'PINK', 'BROWN'] },
+};
+const gamePath = '(window.cc?.director?.getScene()?.getChildByName("Game")?.getComponent("puzzle-game"))';
+const base = (process.argv[2] || 'http://127.0.0.1:8180').replace(/\/$/, '');
+const output = resolve(process.argv[3] || 'vfx-results');
+const requested = process.argv[4] ? [process.argv[4]] : Object.keys(demos);
+
+async function observe(page) {
+  await page.evaluate(() => {
+    const cc = window.cc;
+    const game = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const { view } = game;
+    const canvas = document.querySelector('canvas');
+    const audit = { seen: {}, images: {} };
+    window.vfxAudit = audit;
+    const mark = (name, seen, picture = false) => {
+      if (!seen || name in audit.seen) {
+        return;
+      }
+      audit.seen[name] = performance.now();
+      if (picture) {
+        audit.images[name] = canvas.toDataURL('image/png').split(',')[1];
+      }
+    };
+    cc.director.on(cc.Director.EVENT_AFTER_DRAW, () => {
+      const effect = (name) => view.effects.root.children.some((node) => node.name === name && node.opacity > 0);
+      mark('pick', effect('Pick flash'), true);
+      mark('snap', effect('Snap flash'), true);
+      mark('blocked', effect('Blocked flash'));
+      mark('combo', effect('Combo glint'));
+      const shardFrames = [0, 1, 2].map((index) => view.ui.frames.get('ice-shard-' + index)).filter(Boolean);
+      mark('shards', view.board.root.children.some((node) => node.name === 'Ice shard'
+        && node.opacity > 0 && shardFrames.includes(node.getComponent(cc.Sprite)?.spriteFrame)), true);
+      const boardTop = view.board.root.y + view.board.height / 2;
+      mark('flight', game.presenter.phase === 'resolving' &&
+        view.flying.children.some((letter) => letter.y + view.flying.y > boardTop + 4), true);
+      const win = view.completion;
+      mark('title', win.root.active && win.title.opacity > 0);
+      const visibleSparks = win.sparks.children.filter((node) => node.opacity > 20
+        && node.y > -win.shade.height / 2 + 8);
+      mark('sparks', win.root.active && visibleSparks.length > 0, true);
+      mark('sparkBurst', win.root.active && visibleSparks.filter((node) => node.y > -win.shade.height * 0.35)
+        .length >= 6, true);
+      mark('card', win.root.active && win.card.opacity > 230, true);
+      mark('rewardReady', win.root.active && win.button.active && win.button.opacity >= 240, true);
+      mark('score', view.score.node.opacity < 248 && view.scoreBadge.scale === 1);
+    });
+  });
+}
+
+async function screenPoints(page) {
+  return page.evaluate(() => {
+    const { cc, document } = window;
+    const game = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const { view, presenter } = game;
+    const canvas = document.querySelector('canvas');
+    const bounds = canvas.getBoundingClientRect();
+    const v = cc.view.getViewportRect();
+    const project = ({ x, y }) => ({
+      x: bounds.left + (v.x + x * cc.view.getScaleX()) * bounds.width / canvas.width,
+      y: bounds.bottom - (v.y + y * cc.view.getScaleY()) * bounds.height / canvas.height,
+    });
+    return {
+      cells: presenter.board.cells.map((_, index) => project(
+        view.board.root.convertToWorldSpaceAR(view.board.positionFor(index)))),
+      next: project(view.completion.button.convertToWorldSpaceAR(cc.v2())),
+    };
+  });
+}
+
+async function audit(browser, demo) {
+  const { width, height } = JSON.parse(readFileSync(
+    resolve(__dirname, '../.worktrees', demo, 'docs/screenshots/video/manifest.json'), 'utf8'));
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: true });
+  const page = await context.newPage();
+  const problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  const folder = join(output, demo);
+  mkdirSync(folder, { recursive: true });
+  const result = { demo, transport: 'loopback' };
+  const save = () => writeFileSync(join(folder, 'audit.json'), JSON.stringify(result, null, 2) + '\n');
+  try {
+    if (process.env.VFX_DIRECT_FILES === '1') {
+      const root = resolve(__dirname, '../.worktrees', demo, 'build/web-mobile');
+      const prefix = base + '/' + demo + '/';
+      await page.route((url) => url.href.startsWith(prefix), async (route) => {
+        const suffix = decodeURIComponent(new URL(route.request().url()).pathname
+          .slice(new URL(prefix).pathname.length)) || 'index.html';
+        const file = resolve(root, suffix);
+        if (file.startsWith(root + sep) && statSync(file, { throwIfNoEntry: false })?.isFile()) {
+          await route.fulfill({ path: file });
+        } else {
+          await route.fulfill({ status: 404, body: 'Missing Web Mobile asset' });
+        }
+      });
+      result.transport = 'local Web Mobile files';
+    }
+    await page.goto(base + '/' + demo + '/', { waitUntil: 'commit', timeout: 45000 });
+    await page.waitForFunction(gamePath + '?.presenter?.phase === "playing"', undefined, { timeout: 75000 });
+    if (demo === 'freeze') {
+      await page.waitForFunction(gamePath + '.view.ui.frames.has("ice-shard-0")');
+    }
+    const session = await context.newCDPSession(page);
+    const send = (type, point) => session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
+    await observe(page);
+    const setup = demos[demo];
+    const { cells } = await screenPoints(page);
+    await send('touchStart', cells[setup.blocked]);
+    await send('touchEnd');
+    if (setup.group !== undefined) {
+      await send('touchStart', cells[setup.group]);
+      await page.waitForFunction(gamePath + '.presenter.board.drag?.members.length === 2');
+      const scales = await page.evaluate(async () => {
+        for (let frame = 0; frame < 7; frame += 1) {
+          await new Promise((resolve) => window.requestAnimationFrame(resolve));
+        }
+        const { presenter, view } = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+        return presenter.board.drag.members.map(({ tile }) => view.board.tiles.get(tile.id).element.scale);
+      });
+      assert.deepEqual(scales, [1, 1]);
+      result.groupScales = scales;
+      await send('touchCancel');
+    }
+    await page.evaluate(() => {
+      const { view, presenter } = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      const word = presenter.board.remainingWords[0];
+      view.showFeedback('combo', { tiles: [{ index: word.anchorIndex }], color: word.color, combo: 2 });
+    });
+    for (const [first, ...steps] of setup.drags) {
+      await page.waitForFunction(gamePath + '.presenter.phase === "playing"');
+      await send('touchStart', cells[first]);
+      for (const target of steps) await send('touchMove', cells[target]);
+      await send('touchEnd');
+    }
+    await page.waitForFunction(gamePath + '.presenter.phase === "complete"', undefined, { timeout: 30000 });
+    result.words = await page.evaluate(gamePath + '.presenter.board.solvedWords.map(({text}) => text)');
+    assert.deepEqual(result.words, setup.words);
+    const points = await screenPoints(page);
+    const score = await page.evaluate(gamePath + '.presenter.score');
+    await send('touchStart', points.next);
+    await send('touchEnd');
+    await page.waitForFunction(gamePath + '.presenter.levelIndex === 1');
+    assert.equal(await page.evaluate(gamePath + '.presenter.score'), score + 10);
+    await page.waitForFunction(() => Boolean(window.vfxAudit.seen.score));
+
+    const { seen } = await page.evaluate(() => window.vfxAudit);
+    result.events = seen;
+    const required = ['pick', 'snap', 'blocked', 'combo', 'flight', 'title', 'sparks', 'card', 'score'];
+    if (demo === 'freeze') required.push('shards');
+    for (const name of required) assert.ok(name in seen, name + ' never drew');
+    assert.ok(seen.title <= seen.sparks && seen.sparks < seen.card, 'Expected title, stars, then reward');
+    assert.deepEqual(problems, []);
+    result.passed = true;
+  } catch (error) {
+    result.passed = false;
+    result.error = error.stack;
+    result.scene = await page.evaluate(() => {
+      const scene = window.cc?.director?.getScene();
+      const node = scene?.getChildByName('Game');
+      const loader = node?.getComponent('puzzle-loading');
+      const presenter = node?.getComponent('puzzle-game')?.presenter;
+      return { name: scene?.name, progress: loader?.fill?.width, attempt: loader?.attempt,
+        phase: presenter?.phase, level: presenter?.levelIndex };
+    }).catch(() => null);
+    process.exitCode = 1;
+  } finally {
+    const evidence = await page.evaluate(() => window.vfxAudit).catch(() => null);
+    if (evidence) {
+      result.events = evidence.seen;
+      for (const [name, value] of Object.entries(evidence.images)) {
+        writeFileSync(join(folder, name + '.png'), value, 'base64');
+      }
+    }
+    result.pageErrors = problems;
+    save();
+    console.log(demo, JSON.stringify(result));
+    await context.close();
+  }
+}
+
+(async () => {
+  const args = ['--no-proxy-server'];
+  if (process.env.VFX_HARDWARE_GL !== '1') {
+    args.push('--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader');
+  }
+  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args });
+  try { for (const demo of requested) await audit(browser, demo); }
+  finally { await browser.close(); }
+})().catch((error) => { console.error(error); process.exitCode = 1; });

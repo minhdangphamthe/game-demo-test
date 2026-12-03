@@ -1,0 +1,22 @@
+{
+  "demo": "basic",
+  "transport": "local Web Mobile files",
+  "words": [
+    "ONE",
+    "TWO"
+  ],
+  "events": {
+    "blocked": 7242.9000000059605,
+    "combo": 7296.5,
+    "pick": 7314.5,
+    "snap": 7439.5999999940395,
+    "flight": 7637.5999999940395,
+    "title": 9237.5,
+    "sparks": 9269.40000000596,
+    "card": 10520.59999999404,
+    "rewardReady": 10911.800000011921,
+    "score": 11126.59999999404
+  },
+  "passed": true,
+  "pageErrors": []
+}
