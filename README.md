@@ -12,13 +12,15 @@ Each branch has a complete Creator project and build instructions.
 
 ## Verification
 
-| Demo | Baselines | Set mean | Lowest matching state |
+| Demo | Baselines | Set mean | Lowest match |
 | --- | ---: | ---: | ---: |
-| [Basic Gameplay](https://github.com/minhdangphamthe/game-demo-test/blob/demo/01-basic-gameplay/docs/visual-regression.md) | 9 | 98.51% | 96.04% |
-| [Dynamic Grid and Freeze](https://github.com/minhdangphamthe/game-demo-test/blob/demo/02-dynamic-grid-freeze/docs/visual-regression.md) | 16 | 98.35% | 96.04% |
-| [Connected Blocks](https://github.com/minhdangphamthe/game-demo-test/blob/demo/03-connected-blocks/docs/visual-regression.md) | 21 | 97.92% | 96.04% |
+| [Basic Gameplay](https://github.com/minhdangphamthe/game-demo-test/blob/demo/01-basic-gameplay/docs/visual-regression.md) | 9 | 98.30% | 95.65% |
+| [Dynamic Grid and Freeze](https://github.com/minhdangphamthe/game-demo-test/blob/demo/02-dynamic-grid-freeze/docs/visual-regression.md) | 16 | 98.49% | 96.07% |
+| [Connected Blocks](https://github.com/minhdangphamthe/game-demo-test/blob/demo/03-connected-blocks/docs/visual-regression.md) | 21 | 98.26% | 95.84% |
 
-The Connected Blocks branch continues past SPACE into COAST. Its inherited final SPACE frame is listed with the branch-specific difference in the report.
+All 46 checked-in baselines passed 90% in foreground color, position,
+structure and full-frame color. The Connected Blocks report includes the
+SPACE reward before Continue and the transition into COAST.
 
 ## To do
 
