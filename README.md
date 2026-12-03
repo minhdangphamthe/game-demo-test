@@ -14,3 +14,6 @@ Open a demo branch and see its README.txt for setup and test instructions.
 - [ ] Tối ưu UI responsive trên các kích thước màn hình và tỷ lệ khung hình.
 - [ ] Thêm hiệu ứng chuyển màn giữa các level.
 - [ ] Thêm hiệu ứng chúc mừng và particles khi hoàn thành level.
+- [ ] Thiết kế level và đường tăng độ khó.
+- [ ] Tách dữ liệu level ra file riêng.
+- [ ] Hỗ trợ hot update.
