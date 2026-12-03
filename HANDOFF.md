@@ -1,26 +1,12 @@
-# Demo handoff
+# Basic Gameplay handoff
 
-This branch ships PETS and SKY in Cocos Creator 2.4.15 with JavaScript.
-A full playthrough awards 20 points. Use [README.txt](README.txt) for build, tests and solve routes.
+NUMBER, FARM, and MUSIC (levels 4–6). Start at 420 points and finish at 450. The video reaches MUSIC after the second reward.
 
-## Runtime
+Loading preloads the gameplay scene. The presenter owns input, score and phases. The board and word matcher run without Cocos. The view consumes accepted moves, renders the themed HUD and board, and moves cleared letters into the tray. Level data is in `assets/puzzle/levels.js`.
 
-- Loading preloads the gameplay scene. The presenter owns input, phases and points.
-- The board and word matcher run in Node. The views render sprites, bitmap labels and tweens.
-- Edit levels in `assets/puzzle/levels.js`. Keep asset and scene `.meta` files with their sources.
-- Audio warms after startup. The view loads challenge skins before entry when possible.
-- Layout and color settings live in `puzzle-config.js`. Preserve the frame checkpoints when editing them.
+## Evidence
 
-## Mechanics
-
-- The board accepts orthogonal drags, uses fixed numbered pins, and keeps the last valid cell. Cancel restores the starting footprint.
-
-## Reference frames
-
-The source clips and extracted frame indexes were recorded in the separate
-`reference/athena-materials` bundle at `a53dd8b`. The checked-in gameplay
-baseline is `docs/screenshots/`. Use source PTS for video checkpoints.
-
-- Basic reference frames 00001, 00422, 00450, 00494, 01172, 01358 and 01430 cover the board, preview, flight, tray, particles, reward and score carry. [Basic source clip](https://drive.google.com/file/d/1AT4f3uWmu-XNTgbGOo4lvHLHDtvFpNrD/view)
-
-[Basic](docs/basic-gameplay-review.md) · [Current comparison](docs/visual-regression.md)
+- The original [BasicGameplay.mov](https://drive.google.com/file/d/1AT4f3uWmu-XNTgbGOo4lvHLHDtvFpNrD/view) supplies the reference frames.
+- [Decoded frame manifest](docs/screenshots/video/manifest.json) records source frame numbers, timestamps and hashes.
+- [Video parity report](docs/video-parity/README.md) links each native-size comparison pair.
+- [Build, tests and texture packer](README.txt) explains how to reproduce the run.

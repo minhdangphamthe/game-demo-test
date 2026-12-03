@@ -23,6 +23,7 @@ module.exports = cc.Class({
     this.view = new PuzzleView(this.node, config, {
       reset: () => this.presenter.reset(),
       advance: () => this.presenter.advance(),
+      toggleSound: () => this.audio.toggle(),
     }, ui);
     this.audio = new PuzzleAudio(config.sounds, config.music);
     this.presenter = new PuzzlePresenter(config, this.view, (cue, details) => {

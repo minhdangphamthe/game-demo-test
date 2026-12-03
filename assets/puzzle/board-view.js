@@ -1,7 +1,7 @@
 class BoardView {
   constructor(parent, layout, colors, motion, ui) {
     this.ui = ui;
-    this.root = ui.node('Board', parent, 0, layout.y);
+    this.root = ui.node('Board', parent, layout.x, layout.y);
     this.layout = layout;
     this.colors = colors;
     this.motion = motion;
@@ -14,51 +14,49 @@ class BoardView {
     this.rows = board.rows;
     this.columns = board.columns;
 
-    const { ui } = this;
-    const { cellSize, maxWidth, maxHeight, padding, gap } = this.layout;
-    this.cellSize = Math.min(cellSize, maxWidth / this.columns, maxHeight / this.rows);
+    const { ui, colors } = this;
+    const { cellSize, aspect, maxWidth, maxHeight, padding, gap } = this.layout;
+    this.cellSize = Math.min(cellSize, maxWidth / this.columns, maxHeight / (this.rows * aspect));
+    this.cellHeight = this.cellSize * aspect;
     this.width = this.columns * this.cellSize;
-    this.height = this.rows * this.cellSize;
-
-    const frame = ui.panel(this.root, 'Board frame', 0, 0,
-      this.width + padding * 2, this.height + padding * 2, this.colors.panel, this.colors.border);
+    this.height = this.rows * this.cellHeight;
     const edge = this.cellSize - gap;
+    const height = this.cellHeight - gap;
+
+    const frame = ui.sprite(this.root, 'Board frame', 'board-dark', 0, 0,
+      this.width + padding * 2, this.height + padding * 3, colors.white);
     board.cells.forEach((tile, index) => {
       const { x, y } = this.positionFor(index);
-      ui.sprite(frame, 'Cell well', 'well', x, y, edge, edge, this.colors.well);
+      ui.sprite(frame, 'Cell well', 'well', x, y, edge, height, colors.well).opacity = 57;
       if (tile) {
-        this.createTile(tile, x, y, edge);
+        this.createTile(tile, x, y, edge, height);
       }
     });
   }
 
-  createTile(tile, x, y, edge) {
-    const { ui } = this;
-    const element = ui.node(`Tile ${tile.id}`, this.root, x, y, edge, edge);
-    const shadow = ui.sprite(element, 'Tile depth', 'tile-depth', 0, 0, edge, edge, this.colors.tileShadow);
-    const face = ui.sprite(element, 'Tile face', 'tile-face', 0, 2, edge, edge - 4, this.colors.tile);
-    ui.text(element, 'Letter', tile.letter, 0, 2, 27, this.colors.ink);
+  createTile(tile, x, y, edge, height) {
+    const { ui, colors } = this;
+    const element = ui.node(`Tile ${tile.id}`, this.root, x, y, edge, height);
+    const scale = this.cellSize / this.layout.cellSize;
+    const face = ui.sprite(element, 'Tile face', 'tile-face', 0, 0, edge, height, colors.tile);
+    const letter = ui.text(element, 'Letter', tile.letter, 0, 3, this.layout.font * scale, colors.ink);
     if (tile.word) {
-      ui.text(element, 'Length', String(tile.word.text.length), edge * 0.31, -edge * 0.28,
-        12, this.colors.ink);
+      ui.text(element, 'Length', String(tile.word.text.length), edge * 0.31, -height * 0.26,
+        this.layout.badge * scale, colors.white);
     }
+    const visual = { tile, element, face, letter, edge, height };
 
-    const visual = { tile, element, face, shadow, edge };
     this.tiles.set(tile.id, visual);
     this.paint(visual);
   }
 
   paint(visual, previewColor) {
-    const { tile, face, shadow } = visual;
-    const colorName = previewColor || (tile.word && tile.word.color);
-    if (visual.colorName === colorName) {
-      return;
-    }
+    const { tile, face, letter } = visual;
+    const name = previewColor || (tile.word && tile.word.color);
+    const color = this.colors[name];
 
-    visual.colorName = colorName;
-    const palette = this.colors[colorName];
-    this.ui.tint(shadow, palette ? palette.shadow : this.colors.tileShadow);
-    this.ui.tint(face, palette ? palette.face : this.colors.tile);
+    this.ui.tint(face, color ? color.face : this.colors.tile);
+    this.ui.tint(letter.node, color ? this.colors.white : this.colors.ink);
   }
 
   updateTiles(colorsByTile) {
@@ -68,7 +66,7 @@ class BoardView {
   indexAt(point) {
     const local = this.root.convertToNodeSpaceAR(point);
     const column = Math.floor((local.x + this.width / 2) / this.cellSize);
-    const row = Math.floor((this.height / 2 - local.y) / this.cellSize);
+    const row = Math.floor((this.height / 2 - local.y) / this.cellHeight);
 
     if (row < 0 || row >= this.rows || column < 0 || column >= this.columns) {
       return -1;
@@ -81,7 +79,7 @@ class BoardView {
     const column = index % this.columns;
     const row = Math.floor(index / this.columns);
     return cc.v2((column + 0.5) * cellSize - this.width / 2,
-      this.height / 2 - (row + 0.5) * cellSize);
+      this.height / 2 - (row + 0.5) * this.cellHeight);
   }
 
   lift(tileId) {
@@ -104,6 +102,30 @@ class BoardView {
     this.slideTo(element, to, this.motion.slideSeconds, this.motion.tileLift);
   }
 
+  follow(board, point) {
+    const { drag, columns } = board;
+    const center = this.positionFor(drag.index);
+    const local = this.root.convertToNodeSpaceAR(point);
+    const dx = local.x - center.x;
+    const dy = local.y - center.y;
+    const horizontal = Math.abs(dx / this.cellSize) >= Math.abs(dy / this.cellHeight);
+    const step = horizontal ? Math.sign(dx) : -Math.sign(dy) * columns;
+    const next = drag.index + step;
+    const sameRow = Math.floor(next / columns) === Math.floor(drag.index / columns);
+    let open = false;
+    if (!horizontal || sameRow) {
+      open = board.canTranslate ? board.canTranslate(drag, step, horizontal)
+        : next >= 0 && next < board.cells.length && (!board.isPlayable || board.isPlayable(next)) && !board.tileAt(next);
+    }
+    const members = drag.members || [{ tile: drag.tile, index: drag.start }];
+    for (const { tile, index } of members) {
+      const position = this.positionFor(index + drag.index - drag.start);
+      position.x += open && horizontal ? dx : 0;
+      position.y += open && !horizontal ? dy : 0;
+      this.slideTo(this.tiles.get(tile.id).element, position, this.motion.slideSeconds, this.motion.tileLift);
+    }
+  }
+
   settle(tileId, index, cancelled) {
     const { element } = this.tiles.get(tileId);
     const position = this.positionFor(index);
@@ -123,7 +145,9 @@ class BoardView {
   }
 
   takeTile(tileId, index, parent) {
-    const { element, edge } = this.tiles.get(tileId);
+    const { element, edge, height, face } = this.tiles.get(tileId);
+    this.ui.setFrame(face, 'tile-face');
+    face.setContentSize(edge, height);
     cc.Tween.stopAllByTarget(element);
     const point = this.root.convertToWorldSpaceAR(this.positionFor(index));
     element.parent = parent;

@@ -1,5 +1,13 @@
 const regions = require('./sprite-regions');
 
+const insets = {
+  rounded: [12, 12, 12],
+  button: [12, 12, 12],
+  'tray-light': [38, 18, 18],
+  'tray-dark': [18, 18, 18],
+  'board-dark': [11, 11, 11],
+};
+
 class PuzzleUi {
   constructor(texture, font, motion) {
     this.frames = new Map();
@@ -13,8 +21,11 @@ class PuzzleUi {
   addSheet(texture, entries) {
     for (const [name, [x, y, width, height]] of Object.entries(entries)) {
       const frame = new cc.SpriteFrame(texture, cc.rect(x, y, width, height));
-      if (name === 'rounded' || name === 'button') {
-        frame.insetTop = frame.insetBottom = frame.insetLeft = frame.insetRight = 12;
+      if (insets[name]) {
+        const [top, bottom, sides] = insets[name];
+        frame.insetTop = top;
+        frame.insetBottom = bottom;
+        frame.insetLeft = frame.insetRight = sides;
       }
       this.frames.set(name, frame);
     }
@@ -68,7 +79,7 @@ class PuzzleUi {
     const sprite = element.addComponent(cc.Sprite);
     sprite.sizeMode = cc.Sprite.SizeMode.CUSTOM;
     this.setFrame(element, texture, fallback);
-    sprite.type = texture === 'rounded' || texture === 'button'
+    sprite.type = insets[texture]
       ? cc.Sprite.Type.SLICED : cc.Sprite.Type.SIMPLE;
     element.setContentSize(width, height);
     this.tint(element, fill);

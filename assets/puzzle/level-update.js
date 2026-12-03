@@ -1,4 +1,4 @@
-const COLORS = ['coral', 'mint', 'amber', 'blue'];
+const COLORS = ['coral', 'mint', 'amber', 'blue', 'pink', 'green', 'teal', 'purple'];
 const LETTER = /^[A-Z]$/;
 const WORD = /^[A-Z]{2,8}$/;
 
@@ -26,7 +26,16 @@ function validLevel(level, mechanics) {
     return false;
   }
 
-  const { board, words, blocks } = level;
+  const { board, words, blocks, number, startingScore, solved } = level;
+  if ((number !== undefined && (!Number.isInteger(number) || number < 1 || number > 9999)) ||
+      (startingScore !== undefined && (!Number.isInteger(startingScore) || startingScore < 0 || startingScore > 999999))) {
+    return false;
+  }
+  if (solved !== undefined && (mechanics < 2 || !Array.isArray(solved) ||
+      solved.length > 3 || !solved.every((entry) =>
+        entry && typeof entry.text === 'string' && WORD.test(entry.text) && COLORS.includes(entry.color)))) {
+    return false;
+  }
   const size = mechanics ? 6 : 3;
   if (!Array.isArray(board) || board.length < 2 || board.length > size || !Array.isArray(board[0])) {
     return false;
@@ -41,7 +50,7 @@ function validLevel(level, mechanics) {
     return false;
   }
 
-  if (!Array.isArray(words) || !words.length || words.length > 3 ||
+  if (!Array.isArray(words) || !words.length || words.length + (solved || []).length > 4 ||
       !words.every((word) => word && typeof word.text === 'string' &&
         WORD.test(word.text) && COLORS.includes(word.color)) ||
       new Set(words.map((word) => word.color)).size !== words.length) {

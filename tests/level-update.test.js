@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { getUpdatedLevels } = require('../assets/puzzle/level-update');
 const PuzzlePresenter = require('../assets/puzzle/puzzle-presenter');
-const config = require('../assets/puzzle/puzzle-config');
+const config = { ...require('../assets/puzzle/puzzle-config'), levels: require('./fixtures/levels') };
 
 function catalog() {
   return { version: config.levelVersion + 1, levels: structuredClone(config.levels) };

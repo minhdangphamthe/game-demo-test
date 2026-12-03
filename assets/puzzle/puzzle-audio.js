@@ -4,6 +4,7 @@ class PuzzleAudio {
     this.music = music;
     this.musicId = null;
     this.musicRequested = false;
+    this.muted = false;
     this.clips = new Map();
     this.playingEffects = new Set();
     this.disposed = false;
@@ -25,7 +26,7 @@ class PuzzleAudio {
   play(key) {
     const clip = this.clips.get(key);
     const sound = this.sounds[key];
-    if (!clip || !sound) {
+    if (this.muted || !clip || !sound) {
       return;
     }
 
@@ -43,10 +44,18 @@ class PuzzleAudio {
       return;
     }
 
-    const id = cc.audioEngine.play(clip, true, this.music.volume);
+    const id = cc.audioEngine.play(clip, true, this.muted ? 0 : this.music.volume);
     if (id >= 0) {
       this.musicId = id;
     }
+  }
+
+  toggle() {
+    this.muted = !this.muted;
+    if (this.musicId !== null) {
+      cc.audioEngine.setVolume(this.musicId, this.muted ? 0 : this.music.volume);
+    }
+    return !this.muted;
   }
 
   dispose() {

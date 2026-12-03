@@ -6,7 +6,7 @@ class PuzzlePresenter {
     this.view = view;
     this.levels = config.levels;
     this.notify = notify;
-    this.score = 0;
+    this.score = this.levels[0].startingScore || 0;
     this.loadLevel(0);
   }
 
@@ -53,10 +53,13 @@ class PuzzlePresenter {
       return;
     }
 
-    const movement = this.board.moveDrag(this.view.board.indexAt(point));
+    const index = this.view.board.indexAt(point);
+    const movement = this.board.moveDrag(index);
     if (movement) {
       this.view.board.move(movement);
       this.view.board.updateTiles(this.board.previewColors());
+    } else if (index === this.board.drag.index && this.view.board.follow) {
+      this.view.board.follow(this.board, point);
     }
   }
 

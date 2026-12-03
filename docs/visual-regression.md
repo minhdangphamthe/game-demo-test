@@ -1,5 +1,7 @@
 # Visual regression — Basic Gameplay
 
+> Earlier prototype verification. This report records the previous theme and authored layouts. See the [video parity report](video-parity/README.md) for the current demo.
+
 All **9** repository baselines passed the **90%** threshold in each metric.
 The mean match was **98.30%**, the lowest match was **95.65%**
 and the lowest individual metric was **93.14%**.

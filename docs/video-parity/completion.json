@@ -1,0 +1,23 @@
+{
+  "engine": "2.4.15",
+  "input": "mouse",
+  "viewport": {
+    "width": 486,
+    "height": 868
+  },
+  "checkpoint": {
+    "phase": "playing",
+    "level": 2,
+    "score": 440,
+    "solved": []
+  },
+  "final": {
+    "phase": "complete",
+    "level": 2,
+    "score": 450,
+    "solved": [
+      "POP",
+      "RAP"
+    ]
+  }
+}

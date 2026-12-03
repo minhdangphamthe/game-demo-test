@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const config = require('../assets/puzzle/puzzle-config');
+const config = { ...require('../assets/puzzle/puzzle-config'), levels: require('./fixtures/levels') };
 const PuzzlePresenter = require('../assets/puzzle/puzzle-presenter');
 
 function setup() {

@@ -10,29 +10,55 @@ class PuzzleView {
     this.layout = layout;
     this.colors = colors;
     this.motion = motion;
-    this.backdrop = ui.sprite(root, 'Backdrop', 'pixel', 0, 0, layout.width, layout.height, colors.background);
-    this.stars = ui.sprite(this.backdrop, 'Stars', 'background', 0, 0, layout.width, layout.height, '#0D1F29');
+    this.daylight = layout.backdrop === 'sky';
+    this.backdrop = ui.sprite(root, 'Backdrop', layout.backdrop, 0, 0, layout.width, layout.height, colors.white);
     this.game = ui.node('Gameplay', root);
-    ui.sprite(this.game, 'Orbits', 'orbits', 0, -71, 560, 420, colors.orbit);
     this.makeTray();
+    const { x, y, width, height } = layout.tray;
+    this.trayOffset = this.daylight ? -18 : 0;
+    this.trayTiles = ui.node('Solved letters', this.game, x, y + this.trayOffset,
+      width - 6, height - (this.daylight ? 39 : 8));
+    this.trayTiles.addComponent(cc.Mask);
 
     this.board = new BoardView(this.game, layout.board, colors, motion, ui);
-    this.flying = ui.node('Flying letters', this.game);
+    this.flying = ui.node('Flying letters', this.game, layout.tray.x);
     this.effects = new PuzzleEffects(this.game, ui, colors, motion);
     this.completion = new CompletionView(root, layout, colors, motion, actions.advance, ui);
 
-    this.reset = ui.panel(this.game, 'Reset', layout.stage.x, layout.stage.y,
-      layout.stage.width, layout.stage.height, colors.panel, colors.border, 'button');
-    ui.sprite(this.reset, 'Reset icon', 'reset', 0, 0, 28, 28, colors.white);
+    const { stage, score } = layout;
+    this.settings = this.makeControl('Settings', stage.settingsX, 'gear');
+    ui.action(this.settings, () => {
+      const enabled = actions.toggleSound();
+      this.settings.getChildByName('Control icon').opacity = enabled ? 255 : 140;
+    });
+    this.reset = this.makeControl('Reset', stage.x, 'reset');
     this.resetButton = ui.action(this.reset, actions.reset);
 
-    this.stage = ui.text(this.game, 'Level', '', 0, layout.stage.y, 21, colors.white);
-    this.scoreBadge = ui.panel(root, 'Score', layout.score.x, layout.score.y,
-      layout.score.width, layout.score.height, colors.panel, colors.border);
-    ui.sprite(this.scoreBadge, 'Score icon', 'diamond', -27, 0, 14.4, 20, colors.amber.face);
-    this.score = ui.text(this.scoreBadge, 'Score label', '', 10, 0, 18, colors.white);
+    this.stageBadge = ui.node('Stage', this.game, layout.tray.x, stage.y);
+    if (this.daylight) {
+      ui.sprite(this.stageBadge, 'Stage plate', 'metal-stage', 0, 0, 146, 49, colors.white);
+    }
+    this.stage = ui.text(this.stageBadge, 'Level', '', 0, 1, stage.font, colors.white);
+    this.scoreBadge = ui.panel(root, 'Score', score.x, score.y, score.width, score.height,
+      colors.hud, colors.hudBorder);
+    ui.sprite(this.scoreBadge, 'Score icon', this.daylight ? 'coin' : 'crystal',
+      score.iconX, 0, 39, 41, colors.white);
+    this.score = ui.text(this.scoreBadge, 'Score label', '', score.textX, 0, 24, colors.hudInk);
+    if (!this.daylight) {
+      this.stage.node.scaleX = 0.84;
+      this.score.node.scaleX = 0.90;
+    }
     this.buttonFeedback = ui.node('Button feedback', root);
     this.fitViewport();
+  }
+
+  makeControl(name, x, icon) {
+    const { ui, colors } = this;
+    const { y, width, height } = this.layout.stage;
+    const control = ui.sprite(this.game, name, this.daylight ? 'button-blue' : 'button-paper',
+      x, y, width, height, colors.white);
+    ui.sprite(control, 'Control icon', icon, 0, 2, 30, 31, colors.iconInk);
+    return control;
   }
 
   fitViewport() {
@@ -47,26 +73,31 @@ class PuzzleView {
     this.root.setContentSize(width, visibleHeight);
     this.root.setPosition(width / 2, visibleHeight / 2);
     const hudOffset = extraHeight / 2;
+    this.settings.y = stage.y + hudOffset;
     this.reset.y = stage.y + hudOffset;
-    this.stage.node.y = stage.y + hudOffset;
+    this.stageBadge.y = stage.y + hudOffset;
     this.scoreBadge.y = score.y + hudOffset;
     const trayOffset = Math.min(extraHeight * tray.viewportOffset, height / 3);
     this.tray.y = tray.y + trayOffset;
     this.flying.y = trayOffset;
+    this.trayTiles.y = this.tray.y + this.trayOffset;
     this.completion.fitViewport(visibleHeight);
     this.backdrop.setContentSize(width, visibleHeight);
-    this.stars.setContentSize(width, visibleHeight);
   }
 
   makeTray() {
-    const { ui } = this;
-    const { y, width, height, topicWidth } = this.layout.tray;
-    const { panel, border, white } = this.colors;
-    this.tray = ui.node('Tray', this.game, 0, y);
-    ui.panel(this.tray, 'Solved word tray', 0, 0, width, height, panel, border);
-    const badge = ui.panel(this.tray, 'Topic', 0, -height / 2,
-      topicWidth, 35, this.colors.well, border);
-    this.topic = ui.text(badge, 'Topic label', '', 0, 0, 16, white);
+    const { ui, colors } = this;
+    const { x, y, width, height, topicWidth } = this.layout.tray;
+    this.tray = ui.node('Tray', this.game, x, y);
+    const body = ui.sprite(this.tray, 'Solved word tray', this.daylight ? 'tray-light' : 'tray-dark',
+      0, 0, width, height, colors.white);
+    const heading = this.daylight ? body :
+      ui.panel(body, 'Topic', 0, -height / 2, topicWidth, 28, colors.hud, colors.rim);
+    this.topic = ui.text(heading, 'Topic label', '', 0, this.daylight ? height / 2 - 18 : 0,
+      this.daylight ? 21 : 16, colors.topic);
+    if (!this.daylight) {
+      this.topic.node.scaleX = 0.86;
+    }
   }
 
   showLevel(level, index, board, score) {
@@ -80,17 +111,45 @@ class PuzzleView {
     this.levelIndex = index;
     this.resetButton.interactable = true;
     this.flying.destroyAllChildren();
+    this.trayTiles.destroyAllChildren();
     this.effects.clear();
-    this.stage.string = `LEVEL ${index + 1}`;
+    this.stage.string = `LEVEL ${level.number || index + 1}`;
     this.topic.string = level.topic;
 
-    const { tray, result } = this.layout;
-    const top = tray.y + tray.height / 2 - result.tileSize / 2 - result.tileGap;
-    this.trayRowGap = Math.min(result.rowGap, (top - result.baseline) / Math.max(1, level.words.length - 1));
-    this.trayTileSize = Math.min(result.tileSize, this.trayRowGap - result.tileGap);
+    const { result } = this.layout;
+    this.trayTileSize = result.tileSize;
+    this.trayRowGap = result.rowGap;
     this.setScore(score);
     this.board.show(board);
     this.board.updateTiles(board.previewColors());
+    this.renderSolvedWords(level.solved || []);
+  }
+
+  resultX(index, length) {
+    const { tileGap, x } = this.layout.result;
+    const first = x === undefined ? -(length - 1) / 2 : 0;
+    return (x || 0) + (index + first) * (this.trayTileSize + tileGap);
+  }
+
+  resultY() {
+    return this.layout.result.baseline + this.flying.y - this.trayTiles.y;
+  }
+
+  renderSolvedWords(words) {
+    const { ui, colors } = this;
+    const size = this.trayTileSize;
+    words.forEach(({ text, color }, row) => {
+      text.split('').forEach((letter, index) => {
+        const x = this.resultX(index, text.length);
+        const y = this.resultY() + (words.length - row - 1) * this.trayRowGap;
+        const tile = ui.sprite(this.trayTiles, 'Solved letter', 'tile-face', x, y,
+          size, size * 1.10, colors[color].face);
+        ui.text(tile, 'Letter', letter, 0, 2, size * 0.65, colors.white);
+        if (index === 0) {
+          ui.text(tile, 'Length', String(text.length), size * 0.30, -size * 0.25, 8, colors.white);
+        }
+      });
+    });
   }
 
   preloadLevel(level) {
@@ -145,21 +204,25 @@ class PuzzleView {
 
   animateWord(tiles, onFinished) {
     this.resetButton.interactable = false;
-    const { tileGap, baseline } = this.layout.result;
+    const { baseline } = this.layout.result;
     const tileSize = this.trayTileSize;
     const { wordHoldSeconds, wordSeconds, letterDelay } = this.motion;
-    for (const letter of this.flying.children) {
+    for (const letter of this.trayTiles.children) {
       cc.tween(letter).delay(wordHoldSeconds)
         .to(wordSeconds, { y: letter.y + this.trayRowGap }, { easing: 'cubicOut' }).start();
     }
 
     tiles.forEach(({ tile, index }, letterIndex) => {
       const { element, edge } = this.board.takeTile(tile.id, index, this.flying);
-      const x = (letterIndex - (tiles.length - 1) / 2) * (tileSize + tileGap);
+      const x = this.resultX(letterIndex, tiles.length);
       const scale = tileSize / edge;
       const tween = cc.tween(element).delay(wordHoldSeconds + letterIndex * letterDelay)
         .to(wordSeconds * 0.62, { x, y: baseline + 16, scale: scale * 1.12 }, { easing: 'cubicOut' })
-        .to(wordSeconds * 0.38, { y: baseline, scale }, { easing: 'quadIn' });
+        .to(wordSeconds * 0.38, { y: baseline, scale }, { easing: 'quadIn' })
+        .call(() => {
+          element.parent = this.trayTiles;
+          element.setPosition(x, this.resultY());
+        });
       if (letterIndex === tiles.length - 1) {
         tween.call(() => {
           this.resetButton.interactable = true;
@@ -172,7 +235,7 @@ class PuzzleView {
 
   showCompletion(reward, hasNext, onReady) {
     this.game.active = false;
-    this.completion.show(reward, hasNext, onReady);
+    this.completion.show(reward, hasNext, onReady, this.levelIndex);
   }
 }
 
