@@ -22,8 +22,11 @@ module.exports = cc.Class({
       reset: () => this.presenter.reset(),
       advance: () => this.presenter.advance(),
     }, ui);
-    this.audio = new PuzzleAudio(config.sounds);
-    this.presenter = new PuzzlePresenter(config, this.view, this.audio);
+    this.audio = new PuzzleAudio(config.sounds, config.music);
+    this.presenter = new PuzzlePresenter(config, this.view, (cue, details) => {
+      this.view.showFeedback(cue, details);
+      this.audio.play(cue);
+    });
   },
 
   onEnable() {
@@ -57,6 +60,7 @@ module.exports = cc.Class({
   },
 
   onTouchStart(event) {
+    this.audio.startMusic();
     this.presenter.beginDrag(event.getID(), event.getLocation());
   },
 
@@ -66,7 +70,7 @@ module.exports = cc.Class({
 
   onTouchEnd(event) {
     this.onTouchMove(event);
-    this.presenter.endDrag(event.getID());
+    this.presenter.endDrag(event.getID(), false, event.getLocation());
   },
 
   onTouchCancel(event) {

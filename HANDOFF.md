@@ -8,7 +8,7 @@
 
 ## Tư liệu và frame
 
-Tư liệu gốc và asset ở commit `717c27d` của `reference/athena-materials`, trong `test-materials/`. Nhánh này nằm trong bundle riêng. Khi chuyển phiên, gửi cùng `HANDOFF.md` và `athena-test-materials.bundle`. Ảnh chụp bản game nằm dưới `docs/screenshots/`.
+Tư liệu gốc và asset ở commit `a53dd8b` của `reference/athena-materials`, trong `test-materials/`. Nhánh này nằm trong bundle riêng. Khi chuyển phiên, gửi cùng `HANDOFF.md` và `athena-test-materials.bundle`. Ảnh chụp bản game nằm dưới `docs/screenshots/`.
 
 ```sh
 git fetch /path/to/athena-test-materials.bundle refs/heads/reference/athena-materials:refs/heads/reference/athena-materials
@@ -22,7 +22,7 @@ git worktree add ../game-demo-test-materials reference/athena-materials
 | `frames/basic-gameplay/` | 2.505 frame, 486 × 868 |
 | `frames/challenge-1/` | 1.150 frame, 452 × 812 |
 | `frames/challenge-2/` | 1.954 frame, 452 × 812, có danh sách 33 mốc gần mỗi giây |
-| `assets/` | PNG và font dùng chung, bốn MP3, giấy phép và asset tham chiếu |
+| `assets/` | PNG và font dùng chung, nhạc nền, năm SFX, giấy phép và asset tham chiếu |
 | `review/` | Ba ảnh đối chiếu cạnh nhau và contact sheet của hai Challenge |
 
 Mỗi frame có ảnh WebP ở kích thước nguồn và dòng riêng trong `index.csv` theo PTS. Hai Challenge có `one-second-sample.csv` và `review-checkpoints.csv`. Basic có gói mẫu 35 frame. Khi trích lại, dùng `ffmpeg -fps_mode passthrough`, đối chiếu số lượng với `ffprobe -count_frames` và lấy mốc theo `best_effort_timestamp` cùng `time_base`. Ba MOV chỉ có video stream. SFX được kiểm tra theo thứ tự phát trong bản chạy.
@@ -52,4 +52,12 @@ npm run test:browser -- http://localhost:7456/
 
 Dùng Node 20.19 trở lên. URL phải phục vụ màn Cocos. Có thể đặt `CHROMIUM_PATH` và `GAME_SCREENSHOTS` để chọn trình duyệt và lưu ảnh. Đặt `CHROMIUM_SOFTWARE_GL=1` nếu dùng Chromium với SwiftShader.
 
-Số test Node theo nhánh là **12, 16 và 22**. Cocos Creator 2.4.15 xuất cả ba bản Web Mobile release. Playwright chơi đủ số màn theo nhánh với touch ở 390 × 844 và 320 × 568, cùng ca chuột và resize. Test kiểm việc bắt đầu phát Web Audio buffer. Thiết bị vật lý còn chưa được kiểm tra. Checklist trên nhánh ba là 9/9 mục bắt buộc và 2/2 mục tùy chọn. PDF không có rubric số.
+Số test Node theo nhánh là **14, 18 và 24**. Cocos Creator 2.4.15 xuất cả ba bản Web Mobile release. Playwright chơi đủ số màn theo nhánh với touch ở 390 × 844 và 320 × 568, cùng ca chuột và resize. Test kiểm việc bắt đầu phát Web Audio buffer. Thiết bị vật lý còn chưa được kiểm tra. Checklist trên nhánh ba là 9/9 mục bắt buộc và 2/2 mục tùy chọn. PDF không có rubric số.
+
+## Feedback và kiểm thử mở rộng
+
+Nhánh này có 5 màn và 24 test Node. Presenter phát cue từ kết quả của model qua callback trong `puzzle-game.js`. View dùng `PuzzleEffects` cho các tween sprite và bitmap font. `PuzzleAudio` dùng bảng `sounds` trong cấu hình, thêm cue `combo` và nhạc nền loop 0.12. Callback này là điểm gắn thêm hiệu ứng, screen shake hoặc haptic adapter theo nền tảng. [Bảng cue và cách mở rộng](docs/feedback-review.md)
+
+Ảnh gameplay và audio mới đã được kiểm trên bản Netlify. Bộ so sánh với frame nguồn ở `test-materials/review/feedback/` trong bundle tư liệu.
+
+[Báo cáo đối chiếu PDF của cả ba demo](docs/demo-audit.md)

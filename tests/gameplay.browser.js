@@ -59,6 +59,19 @@ async function waitForPhase(page, phase) {
   }, phase);
 }
 
+async function waitForEffect(page, name, { labelText, minScale = 0 } = {}) {
+  await page.waitForFunction(({ name, labelText, minScale }) => {
+    const { cc } = window;
+    const game = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const effect = game.view.effects.root.getChildByName(name);
+    if (labelText) {
+      const label = effect?.getComponent(cc.Label);
+      return label?.string === labelText && label.font instanceof cc.BitmapFont;
+    }
+    return !!effect?.getComponent(cc.Sprite)?.spriteFrame && effect.scale >= minScale;
+  }, { name, labelText, minScale }, { timeout: 5000 });
+}
+
 async function capture(page, name) {
   if (SCREENSHOTS) {
     mkdirSync(SCREENSHOTS, { recursive: true });
@@ -261,10 +274,35 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
   });
 
   try {
+    await page.addInitScript(() => {
+      const rendering = { drawModes: new Set(), canvas2D: false };
+      window.puzzleRendering = rendering;
+      const canvas = window.HTMLCanvasElement.prototype;
+      const getContext = canvas.getContext;
+      canvas.getContext = function (type, ...args) {
+        if (this.id === 'GameCanvas' && type === '2d') {
+          rendering.canvas2D = true;
+        }
+        return getContext.call(this, type, ...args);
+      };
+
+      const contexts = [window.WebGLRenderingContext, window.WebGL2RenderingContext].filter(Boolean);
+      for (const { prototype } of contexts) {
+        for (const method of ['drawArrays', 'drawElements']) {
+          const draw = prototype[method];
+          prototype[method] = function (mode, ...args) {
+            if (this.canvas.id === 'GameCanvas') {
+              rendering.drawModes.add(mode);
+            }
+            return draw.call(this, mode, ...args);
+          };
+        }
+      }
+    });
     await page.goto(URL);
     await page.waitForFunction(() => {
       const canvas = window.cc?.director?.getScene()?.getChildByName('Game');
-      return canvas?.getComponent('puzzle-game')?.audio.clips.size === 4;
+      return canvas?.getComponent('puzzle-game')?.audio.clips.size === 6;
     });
     await page.evaluate(() => {
       const { cc } = window;
@@ -282,20 +320,28 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
       const originalPlay = cc.audioEngine.play;
       window.effectSequence = [];
       window.audioStarts = [];
+      window.musicStarts = 0;
+      window.musicMix = [];
       const decoded = new Map(Array.from(clips, ([name, clip]) => [clip._nativeAsset, name]));
       const prototype = window.AudioBufferSourceNode.prototype;
       const start = prototype.start;
       prototype.start = function (...args) {
         const result = start.apply(this, args);
-        if (decoded.has(this.buffer)) {
-          window.audioStarts.push(decoded.get(this.buffer));
+        const cue = decoded.get(this.buffer);
+        if (cue === 'music') {
+          window.musicStarts += 1;
+        } else if (cue) {
+          window.audioStarts.push(cue);
         }
         return result;
       };
       cc.audioEngine.play = function (clip, ...args) {
         const id = originalPlay.call(this, clip, ...args);
-        if (ids.has(clip) && id >= 0) {
-          window.effectSequence.push(ids.get(clip));
+        const cue = ids.get(clip);
+        if (cue === 'music' && id >= 0) {
+          window.musicMix.push({ loop: args[0], volume: args[1] });
+        } else if (cue && id >= 0) {
+          window.effectSequence.push(cue);
         }
         return id;
       };
@@ -322,8 +368,23 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
       await capture(page, '01-board');
     }
     const initial = await state(page);
-    await drag(0, 1);
-    await drag(4, 5);
+    assert.equal(await page.evaluate(() => window.musicStarts), 0);
+    await touch('touchStart', 0);
+    await waitForEffect(page, 'Blocked pulse', { minScale: saveScreenshots ? 1.11 : 0 });
+    if (saveScreenshots) {
+      await capture(page, 'juicy-blocked');
+    }
+    await touch('touchMove', 1);
+    await touch('touchEnd');
+
+    await touch('touchStart', 4);
+    await waitForEffect(page, 'Touch pulse', { minScale: saveScreenshots ? 1.11 : 0 });
+    if (saveScreenshots) {
+      await capture(page, 'juicy-tap');
+    }
+    await touch('touchMove', 5);
+    await touch('touchEnd');
+    await waitForEffect(page, 'Blocked pulse');
     assert.deepEqual((await state(page)).tiles, initial.tiles);
 
     await touch('touchStart', 4);
@@ -352,6 +413,7 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     assert.deepEqual((await state(page)).sounds, []);
 
     await drag(4, 3);
+    await waitForEffect(page, 'Drop pulse');
     await touch('touchStart', 2);
     await touch('touchMove', 1);
     await touch('touchMove', 4);
@@ -383,6 +445,7 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     assert.deepEqual((await state(page)).tiles, initial.tiles);
 
     await drag(4, 1);
+    await waitForEffect(page, 'Match spark');
     const flight = await state(page);
     assert.equal(flight.phase, 'resolving');
     assert.equal(flight.flights.length, 3);
@@ -418,6 +481,12 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
       const canvas = window.cc.director.getScene().getChildByName('Game');
       return canvas.getComponent('puzzle-game').presenter.view.completion.sparks.childrenCount > 0;
     });
+    assert.equal(await page.evaluate(() => {
+      const { cc } = window;
+      const game = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      const { children } = game.view.completion.sparks;
+      return children.length > 0 && children.every((spark) => !!spark.getComponent(cc.Sprite)?.spriteFrame);
+    }), true);
     if (saveScreenshots) {
       await page.waitForFunction(() => {
         const canvas = window.cc.director.getScene().getChildByName('Game');
@@ -428,6 +497,10 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     }
     await waitForPhase(page, 'complete');
     assert.equal((await state(page)).score, 0);
+    await page.waitForFunction(() => {
+      const game = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      return game.view.completion.badge.scale > 1.03;
+    });
     await page.waitForFunction(() => {
       const canvas = window.cc.director.getScene().getChildByName('Game');
       return canvas.getComponent('puzzle-game').presenter.view.completion.continueButton.interactable;
@@ -440,6 +513,10 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     await page.touchscreen.tap(button.x, button.y);
     assert.equal((await state(page)).level, 1);
     assert.equal((await state(page)).score, 10);
+    await page.waitForFunction(() => {
+      const game = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      return game.view.scoreBadge.scale > 1.03;
+    });
     if (saveScreenshots) {
       await capture(page, '07-next-level');
     }
@@ -449,6 +526,10 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     assert.deepEqual((await state(page)).solved, ['SUN']);
 
     await drag(2, 1, 7);
+    await waitForEffect(page, 'Combo label', { labelText: 'COMBO x2' });
+    if (saveScreenshots) {
+      await capture(page, 'juicy-combo');
+    }
     await waitForPhase(page, 'complete');
     const sky = await state(page);
     assert.equal(sky.score, 10);
@@ -457,13 +538,32 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     const completed = await verifyBlocks(page, touch, drag, saveScreenshots);
     assert.deepEqual(completed.sounds, [
       'place', 'button', 'word', 'button', 'word', 'place', 'word', 'complete',
-      'button', 'place', 'word', 'word', 'complete',
+      'button', 'place', 'word', 'combo', 'complete',
       'button', 'word', 'button', 'word', 'place', 'word', 'complete',
-      'button', 'word', 'word', 'place', 'word', 'complete',
+      'button', 'word', 'combo', 'place', 'word', 'complete',
       'button', 'word', 'place', 'word', 'place', 'word', 'complete',
     ]);
     await page.waitForFunction((expected) => window.audioStarts.length >= expected, completed.sounds.length);
     assert.deepEqual(await page.evaluate(() => window.audioStarts), completed.sounds);
+    const music = await page.evaluate(() => {
+      const game = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      return {
+        starts: window.musicStarts,
+        mix: window.musicMix,
+        quietestEffect: Math.min(...Object.values(game.audio.sounds).map(({ volume }) => volume)),
+      };
+    });
+    assert.equal(music.starts, 1);
+    assert.equal(music.mix.length, 1);
+    assert.equal(music.mix[0].loop, true);
+    assert.ok(music.mix[0].volume > 0 && music.mix[0].volume < music.quietestEffect);
+    const rendering = await page.evaluate(() => ({
+      drawModes: [...window.puzzleRendering.drawModes],
+      canvas2D: window.puzzleRendering.canvas2D,
+    }));
+    assert.equal(rendering.canvas2D, false);
+    assert.ok(rendering.drawModes.length > 0, 'Expected WebGL draw calls');
+    assert.ok(rendering.drawModes.every((mode) => mode >= 4), 'Gameplay should not draw WebGL points or lines');
     assert.deepEqual(errors, []);
     console.log(`All five levels, touch, rewards and audio passed at ${viewport.width}×${viewport.height}`);
   } finally {

@@ -66,6 +66,17 @@ its reward when the card appears. A full playthrough ends at 50 points.
 Progress resets on reload. The levels and visual assets are original. The
 project covers Basic Gameplay, Challenge 1 and optional Challenge 2.
 
+Gameplay feedback
+=================
+Pressing a movable tile shows a pulse. Drag and snap use tweens. A pinned
+or frozen tile, or a blocked release, shows a rejection pulse. Cancellation
+restores the starting cell. A matched word triggers a sprite burst and
+then flies into the tray. The next consecutive match shows COMBO x2 and
+uses a dedicated sound. A legal reposition without a match resets the
+streak. Combo never changes the reward. Winning shows the title, sparks
+and the reward card in that order. The score pulses when points are credited.
+The game has no level-loss state. Rejected input uses the blocked cue.
+
 Code and browser checks
 =======================
 Use Node 20.19 or later. Run npm ci, npm run lint, and npm test. For browser
@@ -86,7 +97,12 @@ tests           Model, presenter and browser checks
 docs            Frame comparisons and audio attribution
 
 Audio uses Kenney Interface Sounds (CC0), converted to MP3.
+The combo sound uses confirmation_003.ogg from the same pack.
+The original background loop starts after the first touch or click.
+Its volume is set to 0.12 and effects range from 0.32 to 0.46.
 https://kenney.nl/assets/interface-sounds
 See docs/kenney-interface-sounds-license.txt and docs/puzzle-sans-license.txt.
 
 Rendering uses PNG sprites and a bitmap font. Web Mobile runs with WebGL.
+
+See docs/feedback-review.md for cue routing and extension points.
