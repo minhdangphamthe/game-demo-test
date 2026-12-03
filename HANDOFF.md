@@ -1,17 +1,15 @@
 # Handoff cho phiên agent tiếp theo
 
-## Bắt đầu từ đâu
+## Trạng thái
 
-- Repo `nomonkeylikegame-a11y/game-demo-test`. Nhánh chơi được là `demo/01-basic-gameplay`. Commit gameplay đã review và kiểm thử là `1c3b05b`. `main` là commit nền `d93b9b2`. [Nhánh Basic Gameplay](https://github.com/nomonkeylikegame-a11y/game-demo-test/tree/demo/01-basic-gameplay)
-- Mở `README.txt` để lấy hướng dẫn chạy, cách giải hai level và các giả định. Mở `docs/basic-gameplay-review.md` để xem đối chiếu frame, phát hiện code review và bảng chấm. [README](README.txt) · [Báo cáo](docs/basic-gameplay-review.md)
-- Phạm vi triển khai đã hoàn thành là **Basic Gameplay**. Challenge 1 và Challenge 2 hiện có tư liệu tham chiếu. Đề đánh dấu Challenge 2 là tùy chọn. Tiếp tục theo từng demo khi người dùng yêu cầu.
-- PDF chỉ định **Cocos Creator 2.4.15 và JavaScript**. Người dùng yêu cầu code gọn, tên rõ ràng, ít comment, có lint và kiểm thử thật. Mọi thay đổi gameplay hoặc UI cần có căn cứ từ yêu cầu đã duyệt, PDF hoặc video tương ứng.
+- Repo `nomonkeylikegame-a11y/game-demo-test`. Nhánh `demo/01-basic-gameplay` giữ hai màn Basic đã duyệt. Nhánh `demo/02-dynamic-grid-freeze` là bản đầy đủ phần bắt buộc, nối tiếp PETS, SKY, TREES và SPACE trong cùng một scene. [Basic](https://github.com/nomonkeylikegame-a11y/game-demo-test/tree/demo/01-basic-gameplay) · [Basic và Challenge 1](https://github.com/nomonkeylikegame-a11y/game-demo-test/tree/demo/02-dynamic-grid-freeze)
+- PDF chỉ định **Cocos Creator 2.4.15 và JavaScript**. Người dùng yêu cầu code gọn, tên rõ ràng, ít comment, có lint và kiểm thử thật. Chỉ bổ sung tính năng theo yêu cầu hoặc hành vi có nguồn đối chiếu.
+- Challenge 2 là tùy chọn. Nhánh hiện tại đã bao gồm Basic và Challenge 1. Các cụm chữ 2–3 ô và Freeze cấp cụm thuộc giai đoạn tiếp theo nếu người dùng yêu cầu.
+- [README.txt](README.txt) có cách build, chạy, giải từng màn và các giả định. [Báo cáo Basic](docs/basic-gameplay-review.md) ghi kết quả lịch sử của nhánh Basic. [Báo cáo Challenge 1](docs/challenge-1-review.md) ghi đối chiếu và kết quả của bản bốn màn.
 
-## Khôi phục tư liệu
+## Tư liệu và toàn bộ frame
 
-Tư liệu nằm trong commit `505c7f0` trên nhánh cục bộ `reference/athena-materials`, thư mục `test-materials/`. Nhánh này được đóng thành file `athena-test-materials.bundle`. Khi chuyển phiên, gửi kèm bundle hoặc lấy lại từ link tải trong cuộc trò chuyện đã tạo nó. Bundle đã được clone thử thành công.
-
-Trong checkout của repo, có thể nhập nhánh tư liệu và mở nó bằng worktree riêng.
+Tư liệu ở commit `eea4174` trên nhánh cục bộ `reference/athena-materials`, trong `test-materials/`. Nhánh này được đóng trong `athena-test-materials.bundle`. Tải bundle từ đường dẫn bàn giao trong cuộc trò chuyện và gửi kèm khi chuyển phiên.
 
 ```sh
 git fetch /path/to/athena-test-materials.bundle refs/heads/reference/athena-materials:refs/heads/reference/athena-materials
@@ -21,25 +19,27 @@ git worktree add ../game-demo-test-materials reference/athena-materials
 | Vị trí trong `test-materials/` | Nội dung |
 | --- | --- |
 | `[Athena Studio] Mobile Game Developer Test - Cocos.pdf` | Đề gốc |
-| `videos/` | `BasicGameplay.mov`, `Challenge1.mov`, `Challenge2.mov` nguyên bản |
+| `videos/` | Ba MOV nguyên bản gồm Basic Gameplay, Challenge 1 và Challenge 2 |
 | `frames/basic-gameplay/` | 2.505 frame, 486 × 868 |
-| `frames/challenge-1/` | 1.150 frame, 452 × 812 |
+| `frames/challenge-1/` | **1.150 frame, 452 × 812**, `index.csv` theo PTS, `review-checkpoints.csv` và README đối chiếu |
 | `frames/challenge-2/` | 1.954 frame, 452 × 812 |
 | `assets/` | Bốn MP3 đã dùng, ba gói Kenney CC0, hai icon Lucide và 26 texture Athena |
 
-Mỗi thư mục frame có `index.csv` chứa timestamp và PTS theo video gốc. Ảnh WebP dùng chất lượng 90. Video MOV được giữ nguyên để cần thì kiểm lại nguồn. Ba MOV chỉ có video stream, nên SFX của demo được đánh giá theo sự kiện phát.
+Các ảnh WebP có nguyên kích thước và thứ tự trình chiếu. Số thứ tự bắt đầu từ 1. Để tái xuất từ MOV, dùng `-fps_mode passthrough` và đối chiếu số ảnh với `ffprobe -count_frames`. Khi dựng chỉ mục, lấy `best_effort_timestamp` theo `time_base` của stream thay vì suy từ FPS danh nghĩa. Ba MOV chỉ có video stream. SFX của demo được đánh giá theo hành vi phát.
 
-## Cấu trúc Basic Gameplay
+Frame Challenge 1 cần xem gồm **00001** để thấy lưới khuyết và Freeze 1, **00560–00605** cho thời điểm tan băng, **00800** cho chữ I tham gia từ sau đó và **01010** cho màn hoàn thành. Counter 2 được kiểm thử bằng level SPACE do project tự thiết kế.
 
-- `assets/scenes/basic-gameplay.fire` là scene vào game. Giữ các file `.meta` đi kèm để giữ UUID của scene, script và asset.
-- `puzzle-config.js` chứa hai level PETS và SKY, màu, kích thước, timing và cue audio. `puzzle-board.js` giữ trạng thái bàn, các đoạn kéo hợp lệ và ô ghim. `word-matcher.js` dò đường từ ô ghim bằng backtracking, không dùng lại ô.
-- `puzzle-presenter.js` điều phối input, ghép từ, điểm và chuyển màn. `puzzle-game.js` gắn sự kiện Cocos. Các file view giữ phần dựng UI, animation và viewport. Đây là MVP, với model chạy được trong Node.
-- Bản review sửa hiện tượng đi chéo khi rẽ nhanh, rollback khi hủy kéo, thứ tự tween ở khay từ và thời điểm cộng điểm khi Continue. Demo dùng đồ họa và level riêng. Khi kết thúc level thứ hai, điểm được cộng lúc thẻ thưởng xuất hiện vì đó là level cuối.
+## Cấu trúc và quyết định gameplay
 
-## Chạy lại và kiểm chứng
+- `assets/scenes/basic-gameplay.fire` là scene vào game của cả bốn màn. Giữ các file `.meta` khi sao chép project để giữ UUID.
+- `puzzle-config.js` khai báo từng board. `null` là ô trống, `#` là ô khuyết. Một tile có thể dùng `{ letter: 'I', freeze: 1 }`. `PuzzleBoard` giữ mask ô hợp lệ và trạng thái tile. `WordMatcher` duyệt đường kề theo hàng/cột từ ô ghim.
+- `PuzzlePresenter` điều phối lượt kéo, lượt xóa, điểm và chuyển màn. View dùng lại bàn và khay Basic, vẽ thêm badge băng khi bộ đếm dương. Model và matcher chạy độc lập với Cocos trong Node.
+- Ô Freeze đứng yên và không tham gia ghép khi bộ đếm dương. Mỗi từ được xóa làm tất cả bộ đếm dương giảm đúng một. Khi về 0, lớp băng biến mất và chữ ở nguyên ô. Đó là cách diễn giải theo chữ I trong video. Reset phục hồi trạng thái ban đầu. Continue nhận 10 điểm và chuyển màn. Màn cuối cộng thưởng khi thẻ hoàn thành hiện, tổng là 40 điểm.
+
+## Chạy lại kiểm thử
 
 ```sh
-git clone --branch demo/01-basic-gameplay https://github.com/nomonkeylikegame-a11y/game-demo-test.git
+git clone --branch demo/02-dynamic-grid-freeze https://github.com/nomonkeylikegame-a11y/game-demo-test.git
 cd game-demo-test
 npm ci
 npm run lint
@@ -48,15 +48,10 @@ npx playwright install chromium
 npm run test:browser -- http://localhost:7456/
 ```
 
-Dùng Node 20.19 trở lên theo README. Với lệnh browser, trước tiên mở project bằng Creator 2.4.15 và chạy Preview, hoặc phục vụ Web Mobile build qua HTTP. Thay URL bằng URL đang phục vụ scene. Có thể đặt `CHROMIUM_PATH` để dùng Chromium có sẵn và `GAME_SCREENSHOTS` để lưu ảnh kiểm thử.
+Dùng Node 20.19 trở lên. URL phải phục vụ scene Cocos. Có thể chỉ định `CHROMIUM_PATH` và `GAME_SCREENSHOTS` để dùng trình duyệt có sẵn và lưu ảnh. `tests/challenge-1.test.js` bao phủ lưới khuyết, Freeze, reset và ghép sau tan băng. `tests/gameplay.browser.js` chạy cả bốn màn và kiểm SFX, điểm, thao tác touch và chuột.
 
-Kết quả đã xác minh ở commit review là ESLint sạch, 12 test Node qua, browser WebGL và Canvas qua trọn hai level ở viewport touch 390 × 844 và 320 × 568, cùng thao tác chuột và resize ở desktop. Browser test kiểm tra cả việc Web Audio thực sự bắt đầu phát clip. Phiên này dùng runtime Cocos 2.4.15 trong Chromium trên Linux. Export Web Mobile trực tiếp từ Creator Editor và chạy trên điện thoại vật lý vẫn chưa được xác minh.
+Ở phiên này, ESLint và **16 test Node** qua. Cocos web runtime 2.4.15 chạy cả WebGL và Canvas trên Chromium ở hai kích thước mobile giả lập và ở desktop. Xem báo cáo Challenge 1 để biết trạng thái export chính thức và ZIP nguồn.
 
-## Căn cứ cho các bước sau
+## Nếu tiếp tục Challenge 2
 
-- **Basic**. Các mốc hữu ích là frame 00422 ở 7,200 s khi từ đổi màu, 00450 ở 7,667 s khi chữ bay lên, 00494 và 01130 cho vị trí hàng mới và hàng cũ, và 01358 / 01430 cho thời điểm chuyển điểm sau Continue. [Báo cáo đối chiếu](docs/basic-gameplay-review.md)
-- **Challenge 1**. Đề yêu cầu bàn khác kích thước và hình dạng, cùng Freeze giảm một đơn vị cho tất cả chữ bị đóng băng mỗi lần xóa từ. Video khoảng 9–12 s cho thấy sau khi ghép `PEA`, chữ `I` xuất hiện sau lớp băng và còn trên bàn để dùng trong `LILY`. Ghi rõ cách diễn giải hành vi này trong README khi triển khai. [Challenge 1](https://drive.google.com/file/d/1gaAVXuTbeWUgs5AkcLNt5QOZnHYF2ZdS/view)
-- **Challenge 2 tùy chọn**. Cần cụm 2–3 chữ di chuyển cùng nhau và Freeze theo cấu hình. Video cho thấy cụm dọc `OW` và cụm chữ L `INK` giữ hình khi di chuyển. Quy tắc xóa một phần cụm vẫn chưa được xác định trong tài liệu đã xem. [Challenge 2](https://drive.google.com/file/d/12XdY2oEmwQn6r_JF1wEqfl7gtq8eCvw2/view)
-- Khi triển khai giai đoạn tiếp theo, tạo nhánh demo riêng từ bản ổn định gần nhất, kiểm thử theo PDF và các frame tương ứng, rồi ghi kết quả thực tế và giới hạn xác minh. Điều kiện bàn giao theo đề là ZIP toàn project qua link cloud, kèm README có hướng dẫn build, chạy, test và giả định.
-
-Bảng tự chấm trong báo cáo dùng trọng số bằng nhau vì PDF không có thang điểm chính thức. Basic đạt 5/5 tiêu chí và toàn bộ phần bắt buộc hiện đạt 6/9. Challenge 1 và ZIP của bản đầy đủ còn thiếu. Challenge 2 được tính riêng là phần tùy chọn.
+Challenge 2 yêu cầu 2–3 chữ giữ hình khi di chuyển và hỗ trợ Freeze cho cả cụm. Đối chiếu cụm dọc OW, cụm chữ L INK và file `frames/challenge-2/index.csv` trước khi chọn biểu diễn dữ liệu. Quy tắc xóa một phần cụm cần được xác định và ghi trong README. [Challenge 2](https://drive.google.com/file/d/12XdY2oEmwQn6r_JF1wEqfl7gtq8eCvw2/view)

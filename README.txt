@@ -1,63 +1,75 @@
-WORD PUZZLE — BASIC GAMEPLAY
+WORD PUZZLE — BASIC GAMEPLAY AND CHALLENGE 1
 
-Open and run
-============
-1. Install Cocos Creator 2.4.15. In Cocos Dashboard, import this repository root.
-2. Open assets/scenes/basic-gameplay.fire and click Preview.
-3. For a Web Mobile export, open Project > Build, choose Web Mobile, set the
-   start scene to Basic Gameplay, and click Build. Use Run or serve the output
-   directory over HTTP. The project scene and assets do not require npm.
+Build and run
+=============
+1. Install Cocos Creator 2.4.15. In Cocos Dashboard, import this project folder.
+2. Open assets/scenes/basic-gameplay.fire and click Preview. The scene starts
+   with Basic Gameplay and advances to Challenge 1 through Continue.
+3. For Web Mobile, open Project > Build, select Web Mobile and use Basic
+   Gameplay as the start scene. Click Build and serve the result over HTTP.
+   Opening and building the Cocos project does not require npm.
 
 Controls and verification
 =========================
-Drag a letter through free cells in its row or column. Turn by passing through
-an empty corner cell. Release to commit the last valid cell. Word paths start
-at their numbered pin and can turn between adjacent cells. Each cell counts
-once. Reset restores the active board. Continue advances from PETS to SKY.
+Drag a letter through free cells in the same row or column. To turn, drag
+through the intermediate cell. Releasing over an invalid position keeps the
+last valid cell. Cancelling a touch restores the starting cell.
 
-PETS
-- Drag A up one cell to clear CAT.
-- Drag the bottom-right O left one cell, then drag G down one cell to clear DOG.
+Words start at their numbered, fixed letter. Their letters must occupy
+orthogonally adjacent cells. A word path can turn and visit each cell once.
+The matched word moves to the tray and its cells become free.
 
-SKY
-- Drag U two cells up, then move N one cell left to clear SUN along a bend.
-- In one gesture drag O left one cell, then two cells down to clear FOG.
+Challenge 1 uses level-defined rectangular row arrays with cutouts. Cutouts
+block movement and word paths. Blue ice tiles display their remaining clears.
+A frozen tile stays fixed and cannot be used in a match. Every cleared word
+decrements all active counters once. At zero, the ice disappears and the
+letter stays where it is. This follows the I tile shown thawed on the board
+in the Challenge 1 video. A thawed letter may join a match immediately. Reset
+restores the board and all initial counters for the current level.
 
-The score starts at zero. Continue claims the ten-point reward and advances.
-The final board applies its ten points when the reward card appears and ends
-the demo. No progress is saved across reloads.
-Cancel rolls the entire gesture back, including on focus loss or resize.
-An invalid direction, blocked cell, or boundary leaves the last valid position.
+PETS — Basic
+- Drag A up to clear CAT.
+- Drag the bottom-right O left, then drag G down to clear DOG.
 
-Code checks
-===========
-Run npm ci, npm run lint, and npm test with Node 20.19+.
-For the browser checks, install Playwright Chromium with
-  npx playwright install chromium
-then start a Cocos web preview or serve the Web Mobile build and run
+SKY — Basic
+- Drag U two cells up, then drag N left to clear SUN.
+- Drag O left one cell, then down two cells to clear FOG.
+
+TREES — Challenge 1, 3 rows by 4 columns
+- Try moving the frozen I right into the empty cell. The tile stays fixed.
+- Drag A up to clear OAK. I loses the ice and remains in its cell.
+- Drag I up. Drag the bottom-right N left one cell, then up one cell to
+  clear PINE.
+
+SPACE — Challenge 1, 4 rows by 5 columns
+- Drag U right one cell, then up one cell to clear SUN.
+- The upper O thaws. The lower O changes from 2 to 1.
+- Drag Y left two cells, then down one cell to clear SKY. The lower O thaws.
+- Drag the upper O down and the right-hand N down to clear MOON.
+
+Continue applies the ten-point reward and advances. The last board applies
+its reward when the card appears. A full playthrough ends at 40 points.
+Progress resets on reload. The levels and visual assets are original. The
+project covers the required Basic and Challenge 1 gameplay.
+
+Code and browser checks
+=======================
+Use Node 20.19 or later. Run npm ci, npm run lint, and npm test. For browser
+checks, install Chromium with npx playwright install chromium, start a Cocos
+web preview or serve the Web Mobile export and run:
+
   npm run test:browser -- http://localhost:7456/
-Set CHROMIUM_PATH to use an existing Chromium and GAME_SCREENSHOTS to save images.
-Omit the URL to run against a local preview on port 3000.
+
+Optional environment variables are CHROMIUM_PATH for an installed Chromium
+and GAME_SCREENSHOTS for the browser screenshots directory.
 
 Project layout
 ==============
-assets/puzzle   Board and word matcher, presenter, Cocos component and views.
-                puzzle-config.js declares levels, colors, audio and timings.
-assets/scenes   One Cocos entry scene.
-tests           Model and presenter tests, plus browser flow checks.
+assets/puzzle   MVP gameplay files, Cocos view and declarative level data
+assets/scenes   One entry scene
+tests           Model, presenter and browser checks
+docs            Frame comparisons and audio attribution
 
-Technical notes
-===============
-The project uses Model–View–Presenter. The board and word matcher are plain
-JavaScript. The presenter owns input and game flow and the Cocos view owns
-layout, rendering, and animation.
-
-The visual hierarchy and gameplay timing follow the Basic Gameplay video.
-The artwork, two level layouts, tile colors, and score icon are original.
-The reference displays a Settings icon, while this demo exposes Reset and
-Continue. Different reference levels and optional Challenge 1 and 2 mechanics
-are outside this branch.
-
-Audio uses the Kenney Interface Sounds pack (CC0), converted to MP3.
+Audio uses Kenney Interface Sounds (CC0), converted to MP3.
 https://kenney.nl/assets/interface-sounds
 See docs/kenney-interface-sounds-license.txt.

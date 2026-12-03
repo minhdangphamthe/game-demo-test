@@ -3,7 +3,7 @@ const { mkdirSync } = require('node:fs');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
 
-const URL = process.env.GAME_URL || process.argv[2] || 'http://127.0.0.1:3000/';
+const URL = process.env.GAME_URL || process.argv[2] || 'http://127.0.0.1:3000/challenge-1/';
 const SCREENSHOTS = process.env.GAME_SCREENSHOTS;
 
 async function state(page) {
@@ -15,6 +15,12 @@ async function state(page) {
       level: presenter.levelIndex,
       score: presenter.score,
       tiles: presenter.board.cells.map((tile) => tile && tile.letter),
+      dimensions: [presenter.board.rows, presenter.board.columns],
+      cutouts: presenter.board.cells.flatMap((_, index) =>
+        presenter.board.isPlayable(index) ? [] : [index]),
+      freezeBadges: Array.from(presenter.view.board.tiles.values())
+        .filter(({ counter }) => counter && counter.node.active)
+        .map(({ tile, counter }) => [tile.id, counter.string]),
       solved: presenter.board.solvedWords.map((word) => word.text),
       sparks: presenter.view.completion.sparks.childrenCount,
       flights: presenter.view.flying.children.map((node) => node.y),
@@ -58,6 +64,99 @@ async function capture(page, name) {
     mkdirSync(SCREENSHOTS, { recursive: true });
     await page.screenshot({ path: join(SCREENSHOTS, `${name}.png`) });
   }
+}
+
+async function tap(page, target) {
+  const { x, y } = await screenPoint(page, target);
+  await page.touchscreen.tap(x, y);
+}
+
+async function verifyChallengeLevels(page, drag, saveScreenshots) {
+  await tap(page, 'continue');
+  const trees = await state(page);
+  assert.equal(trees.level, 2);
+  assert.equal(trees.score, 20);
+  assert.deepEqual(trees.dimensions, [3, 4]);
+  assert.deepEqual(trees.cutouts, [3, 8]);
+  assert.deepEqual(trees.freezeBadges, [[9, '1']]);
+  if (saveScreenshots) {
+    await capture(page, '08-trees-frozen');
+  }
+
+  await drag(2, 3);
+  await drag(9, 10);
+  assert.deepEqual((await state(page)).tiles, trees.tiles);
+  assert.deepEqual((await state(page)).sounds, trees.sounds);
+
+  await drag(5, 1);
+  await waitForPhase(page, 'playing');
+  const thawed = await state(page);
+  assert.deepEqual(thawed.solved, ['OAK']);
+  assert.deepEqual(thawed.freezeBadges, []);
+  assert.equal(thawed.tiles[9], 'I');
+  if (saveScreenshots) {
+    await capture(page, '09-trees-thawed');
+  }
+
+  await tap(page, 'reset');
+  const reset = await state(page);
+  assert.deepEqual(reset.tiles, trees.tiles);
+  assert.deepEqual(reset.solved, []);
+  assert.deepEqual(reset.freezeBadges, [[9, '1']]);
+  assert.equal(reset.score, 20);
+
+  await drag(5, 1);
+  await waitForPhase(page, 'playing');
+  await drag(9, 5);
+  await drag(11, 10, 6);
+  await waitForPhase(page, 'complete');
+  assert.deepEqual((await state(page)).solved, ['OAK', 'PINE']);
+  await tap(page, 'continue');
+
+  const space = await state(page);
+  assert.equal(space.level, 3);
+  assert.equal(space.score, 30);
+  assert.deepEqual(space.dimensions, [4, 5]);
+  assert.deepEqual(space.cutouts, [0, 4, 15]);
+  assert.deepEqual(space.freezeBadges, [[13, '1'], [17, '2']]);
+  if (saveScreenshots) {
+    await capture(page, '10-space-frozen');
+  }
+
+  await drag(6, 7, 2);
+  await waitForPhase(page, 'playing');
+  const firstClear = await state(page);
+  assert.deepEqual(firstClear.solved, ['SUN']);
+  assert.deepEqual(firstClear.freezeBadges, [[17, '1']]);
+  await drag(17, 18);
+  assert.deepEqual((await state(page)).tiles, firstClear.tiles);
+  if (saveScreenshots) {
+    await capture(page, '11-space-one-turn-left');
+  }
+
+  await drag(8, 6, 11);
+  await waitForPhase(page, 'playing');
+  const secondClear = await state(page);
+  assert.deepEqual(secondClear.solved, ['SUN', 'SKY']);
+  assert.deepEqual(secondClear.freezeBadges, []);
+  assert.deepEqual([secondClear.tiles[13], secondClear.tiles[17]], ['O', 'O']);
+  if (saveScreenshots) {
+    await capture(page, '12-space-thawed');
+  }
+
+  await drag(13, 18);
+  await drag(14, 19);
+  await waitForPhase(page, 'complete');
+  const completed = await state(page);
+  assert.deepEqual(completed.solved, ['SUN', 'SKY', 'MOON']);
+  assert.ok(completed.tiles.every((tile) => tile === null));
+  assert.equal(completed.score, 40);
+  assert.equal(completed.continueVisible, false);
+  if (saveScreenshots) {
+    await capture(page, '13-challenge-complete');
+  }
+
+  return completed;
 }
 
 async function verifyTouch(browser, viewport, saveScreenshots) {
@@ -251,17 +350,20 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
 
     await drag(2, 1, 7);
     await waitForPhase(page, 'complete');
-    const completed = await state(page);
-    assert.equal(completed.score, 20);
-    assert.equal(completed.continueVisible, false);
+    const sky = await state(page);
+    assert.equal(sky.score, 10);
+    assert.equal(sky.continueVisible, true);
+    const completed = await verifyChallengeLevels(page, drag, saveScreenshots);
     assert.deepEqual(completed.sounds, [
       'place', 'button', 'word', 'button', 'word', 'place', 'word', 'complete',
       'button', 'place', 'word', 'word', 'complete',
+      'button', 'word', 'button', 'word', 'place', 'word', 'complete',
+      'button', 'word', 'word', 'place', 'word', 'complete',
     ]);
     await page.waitForFunction((expected) => window.audioStarts.length >= expected, completed.sounds.length);
     assert.deepEqual(await page.evaluate(() => window.audioStarts), completed.sounds);
     assert.deepEqual(errors, []);
-    console.log(`Touch, animation, reward and audio passed at ${viewport.width}×${viewport.height}`);
+    console.log(`Basic and Challenge 1 touch, rewards and audio passed at ${viewport.width}×${viewport.height}`);
   } finally {
     await page.close();
   }

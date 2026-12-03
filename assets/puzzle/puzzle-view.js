@@ -93,9 +93,14 @@ class PuzzleView {
     this.flying.destroyAllChildren();
     this.stage.string = `LEVEL ${index + 1}`;
     this.topic.string = level.topic;
+
+    const { tray, result } = this.layout;
+    const top = tray.y + tray.height / 2 - result.tileSize / 2 - result.tileGap;
+    this.trayRowGap = Math.min(result.rowGap, (top - result.baseline) / Math.max(1, level.words.length - 1));
+    this.trayTileSize = Math.min(result.tileSize, this.trayRowGap - result.tileGap);
     this.setScore(score);
     this.board.show(board);
-    this.board.applyColors(board.previewColors());
+    this.board.updateTiles(board.previewColors());
   }
 
   setScore(score) {
@@ -103,11 +108,12 @@ class PuzzleView {
   }
 
   animateWord(tiles, onFinished) {
-    const { tileSize, tileGap, baseline, rowGap } = this.layout.result;
+    const { tileGap, baseline } = this.layout.result;
+    const tileSize = this.trayTileSize;
     const { wordHoldSeconds, wordSeconds, letterDelay } = this.motion;
     for (const letter of this.flying.children) {
       cc.tween(letter).delay(wordHoldSeconds)
-        .to(wordSeconds, { y: letter.y + rowGap }, { easing: 'cubicOut' }).start();
+        .to(wordSeconds, { y: letter.y + this.trayRowGap }, { easing: 'cubicOut' }).start();
     }
 
     tiles.forEach(({ tile, index }, letterIndex) => {

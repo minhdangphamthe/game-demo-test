@@ -28,6 +28,11 @@ class WordMatcher {
   }
 
   findPrefix(cells, word) {
+    const anchor = cells[word.anchorIndex];
+    if (!anchor || anchor.freeze > 0) {
+      return [];
+    }
+
     const path = [word.anchorIndex];
     const visited = new Set(path);
     let best = path.slice();
@@ -40,7 +45,7 @@ class WordMatcher {
       const nextLetter = word.text[path.length];
       for (const next of this.neighbors[index]) {
         const tile = cells[next];
-        if (!tile || tile.word || tile.letter !== nextLetter || visited.has(next)) {
+        if (!tile || tile.word || tile.freeze > 0 || tile.letter !== nextLetter || visited.has(next)) {
           continue;
         }
 

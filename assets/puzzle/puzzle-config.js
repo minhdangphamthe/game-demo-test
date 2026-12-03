@@ -24,6 +24,32 @@ module.exports = {
         { text: 'FOG', anchor: [2, 0], color: 'blue' },
       ],
     },
+    {
+      topic: 'TREES',
+      board: [
+        ['O', null, 'K', '#'],
+        ['P', 'A', null, 'E'],
+        ['#', { letter: 'I', freeze: 1 }, null, 'N'],
+      ],
+      words: [
+        { text: 'OAK', anchor: [0, 0], color: 'amber' },
+        { text: 'PINE', anchor: [1, 0], color: 'mint' },
+      ],
+    },
+    {
+      topic: 'SPACE',
+      board: [
+        ['#', 'S', null, 'N', '#'],
+        ['S', 'U', null, 'Y', null],
+        ['K', null, null, { letter: 'O', freeze: 1 }, 'N'],
+        ['#', 'M', { letter: 'O', freeze: 2 }, null, null],
+      ],
+      words: [
+        { text: 'SUN', anchor: [0, 1], color: 'amber' },
+        { text: 'SKY', anchor: [1, 0], color: 'blue' },
+        { text: 'MOON', anchor: [3, 1], color: 'coral' },
+      ],
+    },
   ],
   reward: 10,
   layout: {
@@ -32,7 +58,7 @@ module.exports = {
     stage: { x: -187, y: 375, width: 54, height: 50 },
     score: { x: 170, y: 375, width: 100, height: 42 },
     tray: { y: 251, viewportOffset: 0.35, width: 376, height: 132, topicWidth: 118 },
-    board: { y: -9, cellSize: 64, gap: 5, padding: 8, radius: 18 },
+    board: { y: -9, cellSize: 64, maxWidth: 376, maxHeight: 280, gap: 5, padding: 8, radius: 18 },
     result: { tileSize: 29, tileGap: 5, baseline: 233, rowGap: 48 },
     completion: {
       titleYRatio: 0.31,
@@ -56,6 +82,7 @@ module.exports = {
     coral: { face: '#FFA18F', shadow: '#BA6257' },
     mint: { face: '#8EE4BF', shadow: '#458E76' },
     amber: { face: '#FFD37D', shadow: '#AD792D' },
+    ice: { face: '#C0EDFF', shadow: '#4D9DC5' },
     blue: { face: '#9FCDF6', shadow: '#547FA9' },
   },
   motion: {

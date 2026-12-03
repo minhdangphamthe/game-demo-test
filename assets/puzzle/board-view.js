@@ -15,18 +15,31 @@ class BoardView {
     this.rows = board.rows;
     this.columns = board.columns;
 
-    const { cellSize, padding, radius, gap } = this.layout;
-    this.width = this.columns * cellSize;
-    this.height = this.rows * cellSize;
-    const background = ui.panel(this.root, 'Board frame', 0, 0,
-      this.width + padding * 2, this.height + padding * 2,
-      radius, this.colors.panel, this.colors.border);
+    const { cellSize, maxWidth, maxHeight, padding, radius, gap } = this.layout;
+    this.cellSize = Math.min(cellSize, maxWidth / this.columns, maxHeight / this.rows);
+    this.width = this.columns * this.cellSize;
+    this.height = this.rows * this.cellSize;
 
-    const wells = background.getComponent(cc.Graphics);
-    const edge = cellSize - gap;
+    const irregular = board.cells.some((_, index) => !board.isPlayable(index));
+    const frame = irregular
+      ? ui.node('Board frame', this.root).addComponent(cc.Graphics)
+      : ui.panel(this.root, 'Board frame', 0, 0,
+        this.width + padding * 2, this.height + padding * 2,
+        radius, this.colors.panel, this.colors.border).getComponent(cc.Graphics);
+
+    const edge = this.cellSize - gap;
     board.cells.forEach((tile, index) => {
+      if (!board.isPlayable(index)) {
+        return;
+      }
+
       const { x, y } = this.positionFor(index);
-      ui.roundRect(wells, x - edge / 2, y - edge / 2, edge, edge, 10, this.colors.well);
+      if (irregular) {
+        const halfCell = this.cellSize / 2;
+        ui.roundRect(frame, x - halfCell, y - halfCell, this.cellSize, this.cellSize,
+          11, this.colors.panel, this.colors.border);
+      }
+      ui.roundRect(frame, x - edge / 2, y - edge / 2, edge, edge, 10, this.colors.well);
       if (tile) {
         this.createTile(tile, x, y, edge);
       }
@@ -36,25 +49,38 @@ class BoardView {
   createTile(tile, x, y, edge) {
     const element = ui.node(`Tile ${tile.id}`, this.root, x, y, edge, edge);
     const graphics = element.addComponent(cc.Graphics);
-    ui.text(element, 'Letter', tile.letter, 0, 2, 27, this.colors.ink);
+    const scale = this.cellSize / this.layout.cellSize;
+    const letter = ui.text(element, 'Letter', tile.letter, 0, 2, 27 * scale, this.colors.ink);
     if (tile.word) {
       ui.text(element, 'Length', String(tile.word.text.length), edge * 0.31, -edge * 0.28,
-        12, this.colors.ink);
+        12 * scale, this.colors.ink);
     }
 
-    const visual = { element, graphics, edge, colorName: undefined };
+    const counter = tile.freeze > 0
+      ? ui.text(element, 'Freeze counter', '', edge * 0.30, edge * 0.28, 15 * scale, this.colors.ink)
+      : null;
+    const visual = { tile, element, graphics, letter, counter, edge };
     this.tiles.set(tile.id, visual);
-    this.paint(visual, tile.word && tile.word.color);
+    this.paint(visual);
   }
 
-  paint(visual, colorName) {
-    if (visual.colorName === colorName) {
+  paint(visual, previewColor) {
+    const { tile, edge, graphics, letter, counter } = visual;
+    const colorName = previewColor || (tile.word && tile.word.color);
+    if (visual.colorName === colorName && visual.freeze === tile.freeze) {
       return;
     }
 
     visual.colorName = colorName;
-    const { edge, graphics } = visual;
-    const palette = this.colors[colorName];
+    visual.freeze = tile.freeze;
+    const frozen = tile.freeze > 0;
+    if (counter) {
+      counter.string = String(tile.freeze);
+      counter.node.active = frozen;
+      letter.node.opacity = frozen ? 150 : 255;
+    }
+
+    const palette = frozen ? this.colors.ice : this.colors[colorName];
     const half = edge / 2;
     graphics.clear();
     ui.roundRect(graphics, -half, -half, edge, edge, 10,
@@ -63,14 +89,14 @@ class BoardView {
       palette ? palette.face : this.colors.tile);
   }
 
-  applyColors(colorsByTile) {
+  updateTiles(colorsByTile) {
     this.tiles.forEach((visual, tileId) => this.paint(visual, colorsByTile.get(tileId)));
   }
 
   indexAt(point) {
     const local = this.root.convertToNodeSpaceAR(point);
-    const column = Math.floor((local.x + this.width / 2) / this.layout.cellSize);
-    const row = Math.floor((this.height / 2 - local.y) / this.layout.cellSize);
+    const column = Math.floor((local.x + this.width / 2) / this.cellSize);
+    const row = Math.floor((this.height / 2 - local.y) / this.cellSize);
 
     if (row < 0 || row >= this.rows || column < 0 || column >= this.columns) {
       return -1;
@@ -79,7 +105,7 @@ class BoardView {
   }
 
   positionFor(index) {
-    const { cellSize } = this.layout;
+    const { cellSize } = this;
     const column = index % this.columns;
     const row = Math.floor(index / this.columns);
     return cc.v2((column + 0.5) * cellSize - this.width / 2,

@@ -1,5 +1,7 @@
 const WordMatcher = require('./word-matcher');
 
+const CUTOUT = '#';
+
 class PuzzleBoard {
   constructor(level) {
     this.rows = level.board.length;
@@ -10,20 +12,33 @@ class PuzzleBoard {
       anchorIndex: word.anchor[0] * this.columns + word.anchor[1],
     }));
     this.matcher = new WordMatcher(this.rows, this.columns);
-    this.initialCells = level.board.reduce((cells, row) => cells.concat(row), [])
-      .map((letter, index) => letter && ({
+    const entries = level.board.reduce((cells, row) => cells.concat(row), []);
+    this.playable = entries.map((entry) => entry !== CUTOUT);
+    this.initialCells = entries.map((entry, index) => {
+      if (!entry || !this.playable[index]) {
+        return null;
+      }
+
+      const tile = typeof entry === 'string' ? { letter: entry } : entry;
+      return {
         id: index,
-        letter,
+        letter: tile.letter,
         word: this.words.find((word) => word.anchorIndex === index) || null,
-      }));
+        freeze: tile.freeze || 0,
+      };
+    });
     this.reset();
   }
 
   reset() {
-    this.cells = this.initialCells.slice();
+    this.cells = this.initialCells.map((tile) => tile && { ...tile });
     this.remainingWords = this.words.slice();
     this.solvedWords = [];
     this.drag = null;
+  }
+
+  isPlayable(index) {
+    return this.playable[index] === true;
   }
 
   tileAt(index) {
@@ -32,7 +47,7 @@ class PuzzleBoard {
 
   beginDrag(index) {
     const tile = this.tileAt(index);
-    if (this.drag || !tile || tile.word) {
+    if (this.drag || !tile || tile.word || tile.freeze > 0) {
       return false;
     }
 
@@ -54,8 +69,12 @@ class PuzzleBoard {
     }
 
     const step = Math.sign(targetIndex - index) * (sameRow ? 1 : this.columns);
-    while (drag.index !== targetIndex && !this.tileAt(drag.index + step)) {
-      drag.index += step;
+    while (drag.index !== targetIndex) {
+      const next = drag.index + step;
+      if (!this.isPlayable(next) || this.tileAt(next)) {
+        break;
+      }
+      drag.index = next;
     }
     if (drag.index === index) {
       return null;
@@ -117,6 +136,11 @@ class PuzzleBoard {
     }
     this.remainingWords = this.remainingWords.filter((target) => target !== word);
     this.solvedWords.push(word);
+    for (const tile of this.cells) {
+      if (tile && tile.freeze > 0) {
+        tile.freeze -= 1;
+      }
+    }
     return tiles;
   }
 
