@@ -6,6 +6,7 @@ const PuzzlePresenter = require('../assets/puzzle/puzzle-presenter');
 function setup() {
   const calls = [];
   const pending = [];
+  const cues = [];
   const view = {
     board: {
       indexAt: (index) => index,
@@ -26,10 +27,13 @@ function setup() {
     setScore: (score) => calls.push(['score', score]),
   };
 
-  const presenter = new PuzzlePresenter(config, view, {
-    play: (sound) => calls.push(['sound', sound]),
+  const presenter = new PuzzlePresenter(config, view, (cue, details) => {
+    cues.push([cue, details]);
+    if (config.sounds[cue]) {
+      calls.push(['sound', cue]);
+    }
   });
-  return { presenter, calls, pending };
+  return { presenter, calls, pending, cues };
 }
 
 function drag(presenter, from, to) {
@@ -91,4 +95,38 @@ test('reset clears solved words, restores tiles and plays one button sound', () 
   assert.equal(presenter.board.solvedWords.length, 0);
   assert.equal(presenter.board.tileAt(4).letter, 'A');
   assert.deepEqual(calls.slice(-2), [['sound', 'button'], ['level', 0, 0]]);
+});
+
+test('confirmed drops emit snap cues and consecutive words emit one combo cue', () => {
+  const { presenter, cues, pending } = setup();
+  drag(presenter, 8, 7);
+  drag(presenter, 4, 1);
+  pending.shift()();
+  drag(presenter, 5, 8);
+  pending.shift()();
+  pending.shift()();
+  presenter.advance();
+
+  assert.deepEqual(cues.map(([cue]) => cue), [
+    'touch', 'snap', 'place', 'touch', 'snap', 'word',
+    'touch', 'snap', 'combo', 'complete', 'button', 'reward',
+  ]);
+  assert.equal(cues.find(([cue]) => cue === 'combo')[1].combo, 2);
+  assert.equal(presenter.score, 10);
+  assert.equal(presenter.combo, 0);
+});
+
+test('blocked releases provide visual feedback and leave score and combo intact', () => {
+  const { presenter, cues, calls } = setup();
+  presenter.beginDrag(1, 0);
+  presenter.beginDrag(1, 4);
+  presenter.moveDrag(1, 5);
+  presenter.endDrag(1, false, 5);
+  assert.deepEqual(cues, [
+    ['blocked', { index: 0 }],
+    ['touch', { index: 4 }],
+    ['blocked', { index: 4 }],
+  ]);
+  assert.deepEqual(calls, [['level', 0, 0]]);
+  assert.equal(presenter.board.tileAt(4).letter, 'A');
 });

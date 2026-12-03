@@ -1,10 +1,10 @@
 const PuzzleBoard = require('./puzzle-board');
 
 class PuzzlePresenter {
-  constructor(config, view, audio) {
+  constructor(config, view, notify) {
     this.config = config;
     this.view = view;
-    this.audio = audio;
+    this.notify = notify;
     this.score = 0;
     this.loadLevel(0);
   }
@@ -14,6 +14,7 @@ class PuzzlePresenter {
     this.board = new PuzzleBoard(this.config.levels[index]);
     this.pointerId = null;
     this.phase = 'playing';
+    this.combo = 0;
     this.view.showLevel(this.config.levels[index], index, this.board, this.score);
   }
 
@@ -25,7 +26,10 @@ class PuzzlePresenter {
     const index = this.view.board.indexAt(point);
     if (this.board.beginDrag(index)) {
       this.pointerId = pointerId;
+      this.notify('touch', { index });
       this.view.board.lift(this.board.tileAt(index).id);
+    } else if (this.board.tileAt(index)) {
+      this.notify('blocked', { index });
     }
   }
 
@@ -41,17 +45,24 @@ class PuzzlePresenter {
     }
   }
 
-  endDrag(pointerId, cancelled = false) {
+  endDrag(pointerId, cancelled = false, releasePoint = null) {
     if (this.pointerId !== pointerId || pointerId === null) {
       return;
     }
 
+    const { start, index: destination } = this.board.drag;
     this.pointerId = null;
     const { tileId, index, changed } = this.board.endDrag(cancelled);
     this.view.board.settle(tileId, index, cancelled);
     this.view.board.updateTiles(this.board.previewColors());
-    if (changed && !this.resolveNextWord()) {
-      this.audio.play('place');
+    if (changed) {
+      this.notify('snap', { index: destination });
+      if (!this.resolveNextWord()) {
+        this.combo = 0;
+        this.notify('place');
+      }
+    } else if (!cancelled && releasePoint !== null && this.view.board.indexAt(releasePoint) !== start) {
+      this.notify('blocked', { index: start });
     }
   }
 
@@ -68,7 +79,8 @@ class PuzzlePresenter {
 
     this.phase = 'resolving';
     const tiles = this.board.clearMatch(match);
-    this.audio.play('word');
+    this.combo += 1;
+    this.notify(this.combo > 1 ? 'combo' : 'word', { tiles, color: match.word.color, combo: this.combo });
     this.view.animateWord(tiles, () => {
       if (this.board.complete) {
         this.showCompletion();
@@ -83,11 +95,12 @@ class PuzzlePresenter {
     this.phase = 'rewarding';
     const { reward } = this.config;
     const hasNext = this.hasNextLevel;
-    this.audio.play('complete');
+    this.notify('complete');
     this.view.showCompletion(reward, hasNext, () => {
       if (!hasNext) {
         this.score += reward;
         this.view.setScore(this.score);
+        this.notify('reward');
       }
       this.phase = 'complete';
     });
@@ -95,16 +108,17 @@ class PuzzlePresenter {
 
   reset() {
     if (this.phase === 'playing' && this.pointerId === null) {
-      this.audio.play('button');
+      this.notify('button');
       this.loadLevel(this.levelIndex);
     }
   }
 
   advance() {
     if (this.phase === 'complete' && this.hasNextLevel) {
-      this.audio.play('button');
+      this.notify('button');
       this.score += this.config.reward;
       this.loadLevel(this.levelIndex + 1);
+      this.notify('reward');
     }
   }
 

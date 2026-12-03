@@ -59,7 +59,12 @@ Continue. Different reference levels and optional Challenge 1 and 2 mechanics
 are outside this branch.
 
 Audio uses the Kenney Interface Sounds pack (CC0), converted to MP3.
+The combo sound uses confirmation_003.ogg from the same pack.
+The original background loop starts after the first touch or click.
+Its volume is set to 0.12 and effects range from 0.32 to 0.46.
 https://kenney.nl/assets/interface-sounds
 See docs/kenney-interface-sounds-license.txt.
 
 Rendering uses PNG sprites and a bitmap font. Web Mobile runs with WebGL.
+
+See docs/feedback-review.md for cue routing and extension points.

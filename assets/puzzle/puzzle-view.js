@@ -1,5 +1,6 @@
 const BoardView = require('./board-view');
 const CompletionView = require('./completion-view');
+const PuzzleEffects = require('./puzzle-effects');
 
 class PuzzleView {
   constructor(root, config, actions, ui) {
@@ -16,6 +17,7 @@ class PuzzleView {
 
     this.board = new BoardView(this.game, layout.board, colors, motion, ui);
     this.flying = ui.node('Flying letters', this.game);
+    this.effects = new PuzzleEffects(this.game, ui, colors, motion);
     this.completion = new CompletionView(root, layout, colors, motion, actions.advance, ui);
 
     this.reset = ui.panel(this.game, 'Reset', layout.stage.x, layout.stage.y,
@@ -68,6 +70,7 @@ class PuzzleView {
     this.completion.hide();
     this.game.active = true;
     this.flying.destroyAllChildren();
+    this.effects.clear();
     this.stage.string = `LEVEL ${index + 1}`;
     this.topic.string = level.topic;
 
@@ -82,6 +85,35 @@ class PuzzleView {
 
   setScore(score) {
     this.score.string = String(score);
+  }
+
+  boardPosition(index) {
+    const { x, y } = this.board.positionFor(index);
+    return { x: x + this.board.root.x, y: y + this.board.root.y };
+  }
+
+  showFeedback(cue, details) {
+    switch (cue) {
+      case 'touch':
+      case 'blocked':
+      case 'snap':
+        this.effects.pulseCell(this.boardPosition(details.index), this.board.cellSize, cue);
+        break;
+      case 'word':
+      case 'combo': {
+        const points = details.tiles.map(({ index }) => this.boardPosition(index));
+        this.effects.match(points, this.colors[details.color].face);
+        if (cue === 'combo') {
+          this.effects.combo(details.combo, this.board.root.y - this.board.height / 2 - 35);
+        }
+        break;
+      }
+      case 'reward':
+        this.ui.pulse(this.scoreBadge, this.motion.rewardPulseSeconds, 1.18);
+        break;
+      default:
+        break;
+    }
   }
 
   animateWord(tiles, onFinished) {

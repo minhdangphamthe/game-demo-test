@@ -48,6 +48,13 @@ class PuzzleUi {
     return label;
   }
 
+  pulse(element, duration, scale) {
+    cc.Tween.stopAllByTarget(element);
+    element.scale = 1;
+    cc.tween(element).to(duration * 0.38, { scale }, { easing: 'quadOut' })
+      .to(duration * 0.62, { scale: 1 }, { easing: 'backOut' }).start();
+  }
+
   action(element, invoke) {
     const button = element.addComponent(cc.Button);
     button.transition = cc.Button.Transition.SCALE;

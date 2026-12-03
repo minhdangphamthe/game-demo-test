@@ -28,6 +28,11 @@ class WordMatcher {
   }
 
   findPrefix(cells, word) {
+    const anchor = cells[word.anchorIndex];
+    if (!anchor || anchor.letter !== word.text[0]) {
+      return [];
+    }
+
     const path = [word.anchorIndex];
     const visited = new Set(path);
     let best = path.slice();

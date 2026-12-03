@@ -18,8 +18,8 @@ class CompletionView {
       colors.panel, colors.border);
     ui.text(this.card, 'Reward label', 'REWARD', 0, 71, 18, colors.subdued);
 
-    const badge = ui.panel(this.card, 'Reward badge', 0, 3, 70, 70, colors.well, colors.border);
-    ui.sprite(badge, 'Reward icon', 'diamond', 0, 0, 33.12, 46, colors.amber.face);
+    this.badge = ui.panel(this.card, 'Reward badge', 0, 3, 70, 70, colors.well, colors.border);
+    ui.sprite(this.badge, 'Reward icon', 'diamond', 0, 0, 33.12, 46, colors.amber.face);
     this.reward = ui.text(this.card, 'Awarded points', '', 0, -64, 29, colors.amber.face);
 
     this.button = ui.panel(this.root, 'Continue', 0, 0, 260, 62, colors.mint.face);
@@ -38,6 +38,7 @@ class CompletionView {
     const { completionDelay, panelSeconds } = this.motion;
     this.root.active = true;
     this.title.opacity = 0;
+    this.title.scale = 0.86;
     this.card.opacity = 0;
     this.card.scale = 0.90;
     this.button.active = hasNext;
@@ -45,11 +46,14 @@ class CompletionView {
     this.continueButton.interactable = false;
     this.reward.string = `+${reward}`;
 
-    cc.tween(this.title).to(panelSeconds, { opacity: 255 })
+    cc.tween(this.title).to(panelSeconds, { opacity: 255, scale: 1 }, { easing: 'backOut' })
       .call(() => this.emitSparks()).start();
     cc.tween(this.card).delay(completionDelay)
       .to(panelSeconds, { opacity: 255, scale: 1 }, { easing: 'cubicOut' })
-      .call(onReady).start();
+      .call(() => {
+        this.ui.pulse(this.badge, this.motion.rewardPulseSeconds, 1.18);
+        onReady();
+      }).start();
 
     if (hasNext) {
       cc.tween(this.button).delay(completionDelay)

@@ -2,14 +2,14 @@
 
 ## Bắt đầu từ đâu
 
-- Repo `nomonkeylikegame-a11y/game-demo-test`. Nhánh chơi được là `demo/01-basic-gameplay`. Commit gameplay đã review và kiểm thử là `1c3b05b`. `main` là commit nền `d93b9b2`. [Nhánh Basic Gameplay](https://github.com/nomonkeylikegame-a11y/game-demo-test/tree/demo/01-basic-gameplay)
+- Repo `nomonkeylikegame-a11y/game-demo-test`. Nhánh chơi được là `demo/01-basic-gameplay`. Nhánh này có hai màn Basic. `main` là commit nền `d93b9b2`. [Nhánh Basic Gameplay](https://github.com/nomonkeylikegame-a11y/game-demo-test/tree/demo/01-basic-gameplay)
 - Mở `README.txt` để lấy hướng dẫn chạy, cách giải hai level và các giả định. Mở `docs/basic-gameplay-review.md` để xem đối chiếu frame, phát hiện code review và bảng chấm. [README](README.txt) · [Báo cáo](docs/basic-gameplay-review.md)
 - Phạm vi triển khai đã hoàn thành là **Basic Gameplay**. Challenge 1 và Challenge 2 hiện có tư liệu tham chiếu. Đề đánh dấu Challenge 2 là tùy chọn. Tiếp tục theo từng demo khi người dùng yêu cầu.
 - PDF chỉ định **Cocos Creator 2.4.15 và JavaScript**. Người dùng yêu cầu code gọn, tên rõ ràng, ít comment, có lint và kiểm thử thật. Mọi thay đổi gameplay hoặc UI cần có căn cứ từ yêu cầu đã duyệt, PDF hoặc video tương ứng.
 
 ## Khôi phục tư liệu
 
-Tư liệu nằm trong commit `505c7f0` trên nhánh cục bộ `reference/athena-materials`, thư mục `test-materials/`. Nhánh này được đóng thành file `athena-test-materials.bundle`. Khi chuyển phiên, gửi kèm bundle hoặc lấy lại từ link tải trong cuộc trò chuyện đã tạo nó. Bundle đã được clone thử thành công.
+Tư liệu nằm trong commit `a53dd8b` trên nhánh cục bộ `reference/athena-materials`, thư mục `test-materials/`. Nhánh này được đóng thành file `athena-test-materials.bundle`. Khi chuyển phiên, gửi kèm bundle hoặc lấy lại từ link tải trong cuộc trò chuyện đã tạo nó. Bundle đã được clone thử thành công.
 
 Trong checkout của repo, có thể nhập nhánh tư liệu và mở nó bằng worktree riêng.
 
@@ -60,3 +60,9 @@ Bản Web Mobile do Cocos Creator 2.4.15 xuất đã qua Chromium ở cả hai v
 - Khi triển khai giai đoạn tiếp theo, tạo nhánh demo riêng từ bản ổn định gần nhất, kiểm thử theo PDF và các frame tương ứng, rồi ghi kết quả thực tế và giới hạn xác minh. Điều kiện bàn giao theo đề là ZIP toàn project qua link cloud, kèm README có hướng dẫn build, chạy, test và giả định.
 
 Bảng tự chấm trong báo cáo dùng trọng số bằng nhau vì PDF không có thang điểm chính thức. Basic đạt 5/5 tiêu chí và toàn bộ phần bắt buộc hiện đạt 6/9. Challenge 1 và ZIP của bản đầy đủ còn thiếu. Challenge 2 được tính riêng là phần tùy chọn.
+
+## Feedback và kiểm thử mở rộng
+
+Nhánh này có 2 màn và 14 test Node. Presenter phát cue từ kết quả của model qua callback trong `puzzle-game.js`. View dùng `PuzzleEffects` cho các tween sprite và bitmap font. `PuzzleAudio` dùng bảng `sounds` trong cấu hình, thêm cue `combo` và nhạc nền loop 0.12. Callback này là điểm gắn thêm hiệu ứng, screen shake hoặc haptic adapter theo nền tảng. [Bảng cue và cách mở rộng](docs/feedback-review.md)
+
+Ảnh gameplay và audio mới đã được kiểm trên bản Netlify. Bộ so sánh với frame nguồn ở `test-materials/review/feedback/` trong bundle tư liệu.
