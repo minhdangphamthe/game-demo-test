@@ -3,7 +3,7 @@ const { mkdirSync } = require('node:fs');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
 
-const URL = process.env.GAME_URL || process.argv[2] || 'http://127.0.0.1:3000/challenge-1/';
+const URL = process.env.GAME_URL || process.argv[2] || 'http://127.0.0.1:3000/challenge-2/';
 const SCREENSHOTS = process.env.GAME_SCREENSHOTS;
 
 async function state(page) {
@@ -150,12 +150,96 @@ async function verifyChallengeLevels(page, drag, saveScreenshots) {
   const completed = await state(page);
   assert.deepEqual(completed.solved, ['SUN', 'SKY', 'MOON']);
   assert.ok(completed.tiles.every((tile) => tile === null));
-  assert.equal(completed.score, 40);
-  assert.equal(completed.continueVisible, false);
+  assert.equal(completed.score, 30);
+  assert.equal(completed.continueVisible, true);
   if (saveScreenshots) {
     await capture(page, '13-challenge-complete');
   }
 
+  return completed;
+}
+
+async function verifyBlocks(page, touch, drag, saveScreenshots) {
+  await tap(page, 'continue');
+  const coast = await state(page);
+  assert.equal(coast.level, 4);
+  assert.equal(coast.score, 40);
+  assert.deepEqual(coast.freezeBadges, [[13, '1']]);
+  if (saveScreenshots) {
+    await capture(page, '14-coast-start');
+  }
+
+  await drag(18, 17);
+  await drag(23, 22);
+  const locked = await state(page);
+  assert.deepEqual(locked.tiles, coast.tiles);
+  assert.deepEqual(locked.sounds, coast.sounds);
+
+  await drag(6, 1);
+  await waitForPhase(page, 'playing');
+  const thawed = await state(page);
+  assert.deepEqual(thawed.solved, ['SEA']);
+  assert.deepEqual(thawed.freezeBadges, []);
+  assert.deepEqual([thawed.tiles[13], thawed.tiles[18]], ['A', 'V']);
+  if (saveScreenshots) {
+    await capture(page, '15-coast-thawed');
+  }
+
+  await drag(18, 16);
+  const translated = await state(page);
+  assert.deepEqual([translated.tiles[11], translated.tiles[16]], ['A', 'V']);
+  assert.equal(translated.sounds.at(-1), 'place');
+  if (saveScreenshots) {
+    await page.waitForFunction(() => {
+      const game = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      const { board } = game.view;
+      return [13, 18].every((id) => {
+        const { element } = board.tiles.get(id);
+        return element.x === board.positionFor(id - 2).x && element.scale === 1;
+      });
+    });
+    await capture(page, '16-coast-pair-moved');
+  }
+
+  await drag(14, 12, 17);
+  await waitForPhase(page, 'playing');
+  assert.deepEqual((await state(page)).solved, ['SEA', 'WAVE']);
+
+  await drag(20, 21, 16);
+  await touch('touchStart', 19);
+  await touch('touchMove', 17);
+  const trio = await state(page);
+  assert.deepEqual([trio.tiles[17], trio.tiles[21], trio.tiles[22]], ['R', 'L', 'A']);
+  assert.deepEqual(trio.solved, ['SEA', 'WAVE']);
+  if (saveScreenshots) {
+    await page.waitForFunction(() => {
+      const game = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      const { board } = game.view;
+      return [19, 23, 24].every((id) => board.tiles.get(id).element.x === board.positionFor(id - 2).x);
+    });
+    await capture(page, '17-coast-trio-moved');
+  }
+
+  await touch('touchEnd');
+  await waitForPhase(page, 'resolving');
+  const flight = await state(page);
+  assert.equal(flight.flights.length, 12);
+  if (saveScreenshots) {
+    await page.waitForFunction((startY) => {
+      const game = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      return game.view.flying.children[7].y > startY + 10;
+    }, flight.flights[7]);
+    await capture(page, '18-coast-trio-flight');
+  }
+  await waitForPhase(page, 'complete');
+  const completed = await state(page);
+  assert.deepEqual(completed.solved, ['SEA', 'WAVE', 'CORAL']);
+  assert.ok(completed.tiles.every((tile) => tile === null));
+  assert.equal(completed.continueVisible, false);
+  assert.equal(completed.score, 50);
+  if (saveScreenshots) {
+    await capture(page, '19-all-levels-complete');
+  }
   return completed;
 }
 
@@ -369,17 +453,19 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     const sky = await state(page);
     assert.equal(sky.score, 10);
     assert.equal(sky.continueVisible, true);
-    const completed = await verifyChallengeLevels(page, drag, saveScreenshots);
+    await verifyChallengeLevels(page, drag, saveScreenshots);
+    const completed = await verifyBlocks(page, touch, drag, saveScreenshots);
     assert.deepEqual(completed.sounds, [
       'place', 'button', 'word', 'button', 'word', 'place', 'word', 'complete',
       'button', 'place', 'word', 'word', 'complete',
       'button', 'word', 'button', 'word', 'place', 'word', 'complete',
       'button', 'word', 'word', 'place', 'word', 'complete',
+      'button', 'word', 'place', 'word', 'place', 'word', 'complete',
     ]);
     await page.waitForFunction((expected) => window.audioStarts.length >= expected, completed.sounds.length);
     assert.deepEqual(await page.evaluate(() => window.audioStarts), completed.sounds);
     assert.deepEqual(errors, []);
-    console.log(`Basic and Challenge 1 touch, rewards and audio passed at ${viewport.width}×${viewport.height}`);
+    console.log(`All five levels, touch, rewards and audio passed at ${viewport.width}×${viewport.height}`);
   } finally {
     await page.close();
   }

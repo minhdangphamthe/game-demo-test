@@ -29,7 +29,7 @@ class WordMatcher {
 
   findPrefix(cells, word) {
     const anchor = cells[word.anchorIndex];
-    if (!anchor || anchor.freeze > 0) {
+    if (!anchor || anchor.freeze > 0 || anchor.letter !== word.text[0]) {
       return [];
     }
 
@@ -39,7 +39,14 @@ class WordMatcher {
 
     const search = (index) => {
       if (path.length === word.text.length) {
-        return true;
+        const completeBlocks = path.every((cell) => {
+          const { block } = cells[cell];
+          return !block || path.filter((member) => cells[member].block === block).length === block.ids.length;
+        });
+        if (completeBlocks) {
+          best = path.slice();
+        }
+        return completeBlocks;
       }
 
       const nextLetter = word.text[path.length];
@@ -51,7 +58,7 @@ class WordMatcher {
 
         visited.add(next);
         path.push(next);
-        if (path.length > best.length) {
+        if (path.length > best.length && path.length < word.text.length) {
           best = path.slice();
         }
         if (search(next)) {

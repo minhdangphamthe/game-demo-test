@@ -49,6 +49,21 @@ class BoardView {
     const { ui } = this;
     const element = ui.node(`Tile ${tile.id}`, this.root, x, y, edge, edge);
     const shadow = ui.panel(element, 'Tile depth', 0, 0, edge, edge, this.colors.tileShadow);
+    const links = [];
+    if (tile.block) {
+      const { ids } = tile.block;
+      const right = (tile.id + 1) % this.columns !== 0 && ids.includes(tile.id + 1);
+      const below = ids.includes(tile.id + this.columns);
+      const gap = this.layout.gap;
+      if (right) {
+        links.push(ui.sprite(element, 'Link right', 'rounded', this.cellSize / 2, 0,
+          gap * 3, edge * 0.32, this.colors.link));
+      }
+      if (below) {
+        links.push(ui.sprite(element, 'Link down', 'rounded', 0, -this.cellSize / 2,
+          edge * 0.32, gap * 3, this.colors.link));
+      }
+    }
     const face = ui.panel(element, 'Tile face', 0, 2, edge, edge - 4, this.colors.tile);
     const scale = this.cellSize / this.layout.cellSize;
     const letter = ui.text(element, 'Letter', tile.letter, 0, 2, 27 * scale, this.colors.ink);
@@ -57,16 +72,16 @@ class BoardView {
         12 * scale, this.colors.ink);
     }
 
-    const counter = tile.freeze > 0
+    const counter = tile.freeze > 0 && (!tile.block || tile.block.ids[0] === tile.id)
       ? ui.text(element, 'Freeze counter', '', edge * 0.30, edge * 0.28, 15 * scale, this.colors.ink)
       : null;
-    const visual = { tile, element, face, shadow, letter, counter, edge };
+    const visual = { tile, element, face, shadow, letter, counter, edge, links };
     this.tiles.set(tile.id, visual);
     this.paint(visual);
   }
 
   paint(visual, previewColor) {
-    const { tile, face, shadow, letter, counter } = visual;
+    const { tile, face, shadow, letter, counter, links } = visual;
     const colorName = previewColor || (tile.word && tile.word.color);
     if (visual.colorName === colorName && visual.freeze === tile.freeze) {
       return;
@@ -78,7 +93,11 @@ class BoardView {
     if (counter) {
       counter.string = String(tile.freeze);
       counter.node.active = frozen;
-      letter.node.opacity = frozen ? 150 : 255;
+    }
+
+    letter.node.opacity = frozen ? 150 : 255;
+    for (const link of links) {
+      this.ui.tint(link, frozen ? this.colors.ice.shadow : this.colors.link);
     }
 
     const palette = frozen ? this.colors.ice : this.colors[colorName];
@@ -148,7 +167,10 @@ class BoardView {
   }
 
   takeTile(tileId, index, parent) {
-    const { element, edge } = this.tiles.get(tileId);
+    const { element, edge, links } = this.tiles.get(tileId);
+    for (const link of links) {
+      link.active = false;
+    }
     cc.Tween.stopAllByTarget(element);
     const point = this.root.convertToWorldSpaceAR(this.positionFor(index));
     element.parent = parent;

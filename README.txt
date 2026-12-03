@@ -1,10 +1,10 @@
-WORD PUZZLE — BASIC GAMEPLAY AND CHALLENGE 1
+WORD PUZZLE — BASIC GAMEPLAY AND BOTH CHALLENGES
 
 Build and run
 =============
 1. Install Cocos Creator 2.4.15. In Cocos Dashboard, import this project folder.
 2. Open assets/scenes/basic-gameplay.fire and click Preview. The scene starts
-   with Basic Gameplay and advances to Challenge 1 through Continue.
+   with Basic Gameplay and advances to both Challenges through Continue.
 3. For Web Mobile, open Project > Build, select Web Mobile and use Basic
    Gameplay as the start scene. Click Build and serve the result over HTTP.
    Opening and building the Cocos project does not require npm.
@@ -47,10 +47,24 @@ SPACE — Challenge 1, 4 rows by 5 columns
 - Drag Y left two cells, then down one cell to clear SKY. The lower O thaws.
 - Drag the upper O down and the right-hand N down to clear MOON.
 
+COAST — Challenge 2, connected blocks
+- Try moving the frozen AV by dragging V left. The pair stays fixed.
+- Drag E up to clear SEA and unlock AV.
+- Drag V left two cells. A travels with it. Drag the right-edge E left two
+  cells, then down one to clear WAVE.
+- Drag the bottom-left O right one cell and up one. Drag R left two cells
+  to move the L-shaped group and clear CORAL.
+
+A pair or trio translates without rotating. Any member can start the drag.
+A move stops as soon as any member is blocked. A match clears a group when
+its path includes all members. The video shows rigid translation and
+full-group matches. COAST demonstrates group Freeze from the PDF. At zero,
+all members become movable together.
+
 Continue applies the ten-point reward and advances. The last board applies
-its reward when the card appears. A full playthrough ends at 40 points.
+its reward when the card appears. A full playthrough ends at 50 points.
 Progress resets on reload. The levels and visual assets are original. The
-project covers the required Basic and Challenge 1 gameplay.
+project covers Basic Gameplay, Challenge 1 and optional Challenge 2.
 
 Code and browser checks
 =======================
@@ -67,11 +81,12 @@ Project layout
 ==============
 assets/puzzle   MVP gameplay files, Cocos view and declarative level data
 assets/scenes   One entry scene
+assets/ui       PNG sprites and bitmap font
 tests           Model, presenter and browser checks
 docs            Frame comparisons and audio attribution
 
 Audio uses Kenney Interface Sounds (CC0), converted to MP3.
 https://kenney.nl/assets/interface-sounds
-See docs/kenney-interface-sounds-license.txt.
+See docs/kenney-interface-sounds-license.txt and docs/puzzle-sans-license.txt.
 
 Rendering uses PNG sprites and a bitmap font. Web Mobile runs with WebGL.

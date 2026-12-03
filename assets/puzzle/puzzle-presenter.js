@@ -25,7 +25,9 @@ class PuzzlePresenter {
     const index = this.view.board.indexAt(point);
     if (this.board.beginDrag(index)) {
       this.pointerId = pointerId;
-      this.view.board.lift(this.board.tileAt(index).id);
+      for (const { tile } of this.board.drag.members) {
+        this.view.board.lift(tile.id);
+      }
     }
   }
 
@@ -34,9 +36,11 @@ class PuzzlePresenter {
       return;
     }
 
-    const movement = this.board.moveDrag(this.view.board.indexAt(point));
-    if (movement) {
-      this.view.board.move(movement);
+    const movements = this.board.moveDrag(this.view.board.indexAt(point));
+    if (movements) {
+      for (const movement of movements) {
+        this.view.board.move(movement);
+      }
       this.view.board.updateTiles(this.board.previewColors());
     }
   }
@@ -47,8 +51,10 @@ class PuzzlePresenter {
     }
 
     this.pointerId = null;
-    const { tileId, index, changed } = this.board.endDrag(cancelled);
-    this.view.board.settle(tileId, index, cancelled);
+    const { tiles, changed } = this.board.endDrag(cancelled);
+    for (const { tileId, index } of tiles) {
+      this.view.board.settle(tileId, index, cancelled);
+    }
     this.view.board.updateTiles(this.board.previewColors());
     if (changed && !this.resolveNextWord()) {
       this.audio.play('place');

@@ -50,6 +50,25 @@ module.exports = {
         { text: 'MOON', anchor: [3, 1], color: 'coral' },
       ],
     },
+    {
+      topic: 'COAST',
+      board: [
+        ['S', null, 'A', '#', '#'],
+        [null, 'E', null, null, null],
+        ['W', null, null, 'A', 'E'],
+        ['C', null, null, 'V', 'R'],
+        ['O', null, null, 'L', 'A'],
+      ],
+      blocks: [
+        { cells: [[2, 3], [3, 3]], freeze: 1 },
+        { cells: [[3, 4], [4, 4], [4, 3]] },
+      ],
+      words: [
+        { text: 'SEA', anchor: [0, 0], color: 'amber' },
+        { text: 'WAVE', anchor: [2, 0], color: 'mint' },
+        { text: 'CORAL', anchor: [3, 0], color: 'coral' },
+      ],
+    },
   ],
   reward: 10,
   layout: {
@@ -83,6 +102,7 @@ module.exports = {
     mint: { face: '#8EE4BF', shadow: '#458E76' },
     amber: { face: '#FFD37D', shadow: '#AD792D' },
     ice: { face: '#C0EDFF', shadow: '#4D9DC5' },
+    link: '#527573',
     blue: { face: '#9FCDF6', shadow: '#547FA9' },
   },
   motion: {
