@@ -7,8 +7,10 @@ class PuzzleAudio {
     this.clips = new Map();
     this.playingEffects = new Set();
     this.disposed = false;
+  }
 
-    Object.entries({ ...sounds, music }).forEach(([key, sound]) => {
+  warmUp() {
+    Object.entries({ ...this.sounds, music: this.music }).forEach(([key, sound]) => {
       cc.resources.load(sound.asset, cc.AudioClip, (error, clip) => {
         if (!error && !this.disposed) {
           this.clips.set(key, clip);

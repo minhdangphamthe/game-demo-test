@@ -89,6 +89,14 @@ async function waitForButtonFlash(page, name) {
   }, name, { timeout: 4000 });
 }
 
+async function waitForLevelVisuals(page) {
+  await page.waitForFunction(() => {
+    const { cc } = window;
+    const { view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    return view.game.opacity === 255 && view.scoreBadge.scale === 1 && view.buttonFeedback.childrenCount === 0;
+  });
+}
+
 async function capture(page, name) {
   if (SCREENSHOTS) {
     mkdirSync(SCREENSHOTS, { recursive: true });
@@ -101,6 +109,16 @@ async function tap(page, target) {
   await page.touchscreen.tap(x, y);
 }
 
+async function waitForTileSkin(page, tileId, texture) {
+  await page.waitForFunction(({ tileId, texture }) => {
+    const { cc } = window;
+    const { view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const face = view.board.tiles.get(tileId)?.face;
+    const frame = view.ui.frames.get(texture);
+    return !!frame && face?.getComponent(cc.Sprite).spriteFrame === frame;
+  }, { tileId, texture });
+}
+
 async function verifyChallengeLevels(page, drag, saveScreenshots) {
   await tap(page, 'continue');
   const trees = await state(page);
@@ -109,7 +127,9 @@ async function verifyChallengeLevels(page, drag, saveScreenshots) {
   assert.deepEqual(trees.dimensions, [3, 4]);
   assert.deepEqual(trees.cutouts, [3, 8]);
   assert.deepEqual(trees.freezeBadges, [[9, '1']]);
+  await waitForTileSkin(page, 9, 'ice');
   if (saveScreenshots) {
+    await waitForLevelVisuals(page);
     await capture(page, '08-trees-frozen');
   }
 
@@ -124,6 +144,7 @@ async function verifyChallengeLevels(page, drag, saveScreenshots) {
   assert.deepEqual(thawed.solved, ['OAK']);
   assert.deepEqual(thawed.freezeBadges, []);
   assert.equal(thawed.tiles[9], 'I');
+  await waitForTileSkin(page, 9, 'tile-face');
   if (saveScreenshots) {
     await capture(page, '09-trees-thawed');
   }
@@ -150,6 +171,7 @@ async function verifyChallengeLevels(page, drag, saveScreenshots) {
   assert.deepEqual(space.cutouts, [0, 4, 15]);
   assert.deepEqual(space.freezeBadges, [[13, '1'], [17, '2']]);
   if (saveScreenshots) {
+    await waitForLevelVisuals(page);
     await capture(page, '10-space-frozen');
   }
 
@@ -195,7 +217,10 @@ async function verifyBlocks(page, touch, drag, saveScreenshots) {
   assert.equal(coast.level, 4);
   assert.equal(coast.score, 40);
   assert.deepEqual(coast.freezeBadges, [[13, '1']]);
+  await waitForTileSkin(page, 13, 'ice-pairV-0');
+  await waitForTileSkin(page, 19, 'block-elBottomRight-1');
   if (saveScreenshots) {
+    await waitForLevelVisuals(page);
     await capture(page, '14-coast-start');
   }
 
@@ -211,6 +236,7 @@ async function verifyBlocks(page, touch, drag, saveScreenshots) {
   assert.deepEqual(thawed.solved, ['SEA']);
   assert.deepEqual(thawed.freezeBadges, []);
   assert.deepEqual([thawed.tiles[13], thawed.tiles[18]], ['A', 'V']);
+  await waitForTileSkin(page, 13, 'block-pairV-0');
   if (saveScreenshots) {
     await capture(page, '15-coast-thawed');
   }
@@ -506,6 +532,11 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
     await waitForPhase(page, 'rewarding');
     const rewarding = await state(page);
     assert.equal(rewarding.continueReady, false);
+    assert.equal(await page.evaluate(() => {
+      const { cc } = window;
+      const { view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      return view.completion.button.opacity;
+    }), 0);
     await touch('touchStart', 'continue');
     await touch('touchEnd');
     const blockedContinue = await state(page);
@@ -561,6 +592,7 @@ async function verifyTouch(browser, viewport, saveScreenshots) {
       return game.view.scoreBadge.scale > 1.03;
     });
     if (saveScreenshots) {
+      await waitForLevelVisuals(page);
       await capture(page, '07-next-level');
     }
     await drag(7, 1);

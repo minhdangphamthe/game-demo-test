@@ -4,6 +4,7 @@ class PuzzlePresenter {
   constructor(config, view, notify) {
     this.config = config;
     this.view = view;
+    this.levels = config.levels;
     this.notify = notify;
     this.score = 0;
     this.loadLevel(0);
@@ -11,11 +12,25 @@ class PuzzlePresenter {
 
   loadLevel(index) {
     this.levelIndex = index;
-    this.board = new PuzzleBoard(this.config.levels[index]);
+    this.board = new PuzzleBoard(this.levels[index]);
     this.pointerId = null;
     this.phase = 'playing';
     this.combo = 0;
-    this.view.showLevel(this.config.levels[index], index, this.board, this.score);
+    this.view.showLevel(this.levels[index], index, this.board, this.score);
+    if (this.view.preloadLevel) {
+      this.view.preloadLevel(this.levels[index + 1]);
+    }
+  }
+
+  updateLevels(levels) {
+    const next = this.levelIndex + 1;
+    if (levels.length <= next || (!this.hasNextLevel && this.phase !== 'playing')) {
+      return;
+    }
+    this.levels = this.levels.slice(0, next).concat(levels.slice(next));
+    if (this.view.preloadLevel) {
+      this.view.preloadLevel(this.levels[next]);
+    }
   }
 
   beginDrag(pointerId, point) {
@@ -130,7 +145,7 @@ class PuzzlePresenter {
   }
 
   get hasNextLevel() {
-    return this.levelIndex + 1 < this.config.levels.length;
+    return this.levelIndex + 1 < this.levels.length;
   }
 }
 

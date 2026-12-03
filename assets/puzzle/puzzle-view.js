@@ -11,6 +11,7 @@ class PuzzleView {
     this.colors = colors;
     this.motion = motion;
     this.backdrop = ui.sprite(root, 'Backdrop', 'pixel', 0, 0, layout.width, layout.height, colors.background);
+    this.stars = ui.sprite(this.backdrop, 'Stars', 'background', 0, 0, layout.width, layout.height, '#0A1B23');
     this.game = ui.node('Gameplay', root);
     ui.sprite(this.game, 'Orbits', 'orbits', 0, -71, 560, 420, colors.orbit);
     this.makeTray();
@@ -21,7 +22,7 @@ class PuzzleView {
     this.completion = new CompletionView(root, layout, colors, motion, actions.advance, ui);
 
     this.reset = ui.panel(this.game, 'Reset', layout.stage.x, layout.stage.y,
-      layout.stage.width, layout.stage.height, colors.panel, colors.border);
+      layout.stage.width, layout.stage.height, colors.panel, colors.border, 'button');
     ui.sprite(this.reset, 'Reset icon', 'reset', 0, 0, 28, 28, colors.white);
     this.resetButton = ui.action(this.reset, actions.reset);
 
@@ -49,11 +50,12 @@ class PuzzleView {
     this.reset.y = stage.y + hudOffset;
     this.stage.node.y = stage.y + hudOffset;
     this.scoreBadge.y = score.y + hudOffset;
-    const trayOffset = extraHeight * tray.viewportOffset;
+    const trayOffset = Math.min(extraHeight * tray.viewportOffset, height / 3);
     this.tray.y = tray.y + trayOffset;
     this.flying.y = trayOffset;
     this.completion.fitViewport(visibleHeight);
     this.backdrop.setContentSize(width, visibleHeight);
+    this.stars.setContentSize(width, visibleHeight);
   }
 
   makeTray() {
@@ -68,8 +70,14 @@ class PuzzleView {
   }
 
   showLevel(level, index, board, score) {
+    this.preloadLevel(level);
     this.completion.hide();
     this.game.active = true;
+    if (this.levelIndex !== undefined && this.levelIndex !== index) {
+      this.game.opacity = 232;
+      cc.tween(this.game).to(this.motion.levelSeconds, { opacity: 255 }, { easing: 'quadOut' }).start();
+    }
+    this.levelIndex = index;
     this.resetButton.interactable = true;
     this.flying.destroyAllChildren();
     this.effects.clear();
@@ -83,6 +91,18 @@ class PuzzleView {
     this.setScore(score);
     this.board.show(board);
     this.board.updateTiles(board.previewColors());
+  }
+
+  preloadLevel(level) {
+    if (!level) {
+      return;
+    }
+    if (level.board.some((row) => row.some((cell) => cell === '#' || (cell && cell.freeze > 0)))) {
+      this.ui.preloadSkin('ice');
+    }
+    if (level.blocks && level.blocks.length) {
+      this.ui.preloadSkin('blocks');
+    }
   }
 
   setScore(score) {

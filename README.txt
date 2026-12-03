@@ -2,12 +2,11 @@ WORD PUZZLE — BASIC GAMEPLAY AND BOTH CHALLENGES
 
 Build and run
 =============
-1. Install Cocos Creator 2.4.15. In Cocos Dashboard, import this project folder.
-2. Open assets/scenes/basic-gameplay.fire and click Preview. The scene starts
-   with Basic Gameplay and advances to both Challenges through Continue.
-3. For Web Mobile, open Project > Build, select Web Mobile and use Basic
-   Gameplay as the start scene. Click Build and serve the result over HTTP.
-   Opening and building the Cocos project does not require npm.
+1. Install Cocos Creator 2.4.15 and import this folder in Cocos Dashboard.
+2. Open assets/scenes/loading.fire and click Preview. Loading preloads the
+   gameplay scene. Open basic-gameplay.fire to preview the board directly.
+3. For Web Mobile, set Loading as the start scene and include both scenes.
+   Click Build and serve the output over HTTP. Creator needs no npm packages.
 
 Controls and verification
 =========================
@@ -63,7 +62,7 @@ all members become movable together.
 
 Continue applies the ten-point reward and advances. The last board applies
 its reward when the card appears. A full playthrough ends at 50 points.
-Progress resets on reload. The levels and visual assets are original. The
+Progress resets on reload. The project uses original level layouts and adapted Athena textures. The
 project covers Basic Gameplay, Challenge 1 and optional Challenge 2.
 
 Gameplay feedback
@@ -92,9 +91,9 @@ and GAME_SCREENSHOTS for the browser screenshots directory.
 
 Project layout
 ==============
-assets/puzzle   MVP gameplay files, Cocos view and declarative level data
-assets/scenes   One entry scene
-assets/ui       PNG sprites and bitmap font
+assets/puzzle   MVP gameplay, Cocos views and levels.js
+assets/scenes   Loading and gameplay scenes
+assets/ui       Core sprite sheet and bitmap font
 tests           Model, presenter and browser checks
 docs            Frame comparisons and audio attribution
 
@@ -105,6 +104,26 @@ Its volume is set to 0.12 and effects range from 0.32 to 0.46.
 https://kenney.nl/assets/interface-sounds
 See docs/kenney-interface-sounds-license.txt and docs/puzzle-sans-license.txt.
 
-Rendering uses PNG sprites and a bitmap font. Web Mobile runs with WebGL.
+Gameplay uses atlas sprites and a bitmap font. Web Mobile uses WebGL.
 
 See docs/feedback-review.md for cue routing and extension points.
+
+
+Level catalog
+=============
+The shipped catalog is assets/puzzle/levels.js. Edit play order there.
+Set Level Update Url on the Puzzle Game component to an HTTPS endpoint
+serving {"version": 2, "levels": [...]}. Allow CORS for Web Mobile and
+revalidate the JSON in the CDN cache. Publish the full, ordered catalog
+with the same level shape as levels.js. The request starts after the board
+is available. A valid update affects upcoming levels in the current session.
+The current board and score stay intact. A missing, old or invalid response
+leaves the bundled levels available. Playtest each new layout before release.
+
+Art and visual verification
+===========================
+The core sheet uses recolored Athena background, tile, well and button art.
+Challenge branches add cutout, ice and connected-block artwork as needed.
+The source palette is adapted to the demo HUD and target color cues.
+https://drive.google.com/drive/folders/1QsUFRmBE_KTvF7jbRT0zwmatp7Z0QsnW
+See docs/visual-regression.md for frame comparisons.
