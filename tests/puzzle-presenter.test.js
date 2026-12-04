@@ -18,9 +18,12 @@ function setup() {
       updateTiles: () => {},
     },
     showLevel: (level, index, board, score) => calls.push(['level', index, score]),
-    animateWord: (tiles, finish) => {
+    animateWord: (tiles, { onFlight, onFinished }) => {
       calls.push(['word', tiles.map(({ tile }) => tile.letter).join('')]);
-      pending.push(finish);
+      pending.push(() => {
+        onFlight();
+        onFinished();
+      });
     },
     showCompletion: (reward, hasNext, onReady) => {
       calls.push(['completion', reward, hasNext]);
@@ -62,11 +65,11 @@ test('word, placement, completion, and continue fire in order and once', () => {
 
   assert.deepEqual(calls, [
     ['level', 0, 0],
-    ['sound', 'word'],
-    ['word', 'CAT'],
-    ['sound', 'place'],
-    ['sound', 'word'],
-    ['word', 'DOG'],
+    ['sound', 'touch'], ['sound', 'snap'], ['sound', 'word'], ['word', 'CAT'],
+    ['sound', 'fly'], ['sound', 'tray'],
+    ['sound', 'touch'], ['sound', 'snap'],
+    ['sound', 'touch'], ['sound', 'snap'], ['sound', 'word'], ['word', 'DOG'],
+    ['sound', 'fly'], ['sound', 'tray'],
     ['sound', 'complete'],
     ['completion', 10, true],
     ['sound', 'button'],
@@ -74,7 +77,7 @@ test('word, placement, completion, and continue fire in order and once', () => {
   ]);
 });
 
-test('cancel, blocked drops and secondary fingers produce no sound', () => {
+test('cancel, blocked drops and secondary fingers produce no drop sound', () => {
   const { presenter, calls } = setup();
   drag(presenter, 0, 1);
   drag(presenter, 4, 5);
@@ -85,7 +88,7 @@ test('cancel, blocked drops and secondary fingers produce no sound', () => {
   presenter.endDrag(1, true);
   assert.equal(presenter.board.tileAt(4).letter, 'A');
   assert.equal(presenter.board.tileAt(8).letter, 'O');
-  assert.deepEqual(calls, [['level', 0, 0]]);
+  assert.deepEqual(calls, [['level', 0, 0], ['sound', 'touch'], ['sound', 'touch']]);
 });
 
 test('the tray reserves a row for a matched drag and releases it on cancel', () => {
@@ -122,8 +125,8 @@ test('confirmed drops emit snap cues and consecutive words emit one combo cue', 
   presenter.advance();
 
   assert.deepEqual(cues.map(([cue]) => cue), [
-    'touch', 'snap', 'place', 'touch', 'snap', 'word',
-    'touch', 'snap', 'combo', 'complete', 'button', 'reward',
+    'touch', 'snap', 'touch', 'snap', 'word', 'fly', 'tray',
+    'touch', 'snap', 'combo', 'fly', 'tray', 'complete', 'button', 'reward',
   ]);
   assert.equal(cues.find(([cue]) => cue === 'combo')[1].combo, 2);
   assert.equal(presenter.score, 10);
@@ -141,7 +144,7 @@ test('blocked releases provide visual feedback and leave score and combo intact'
     ['touch', { index: 4 }],
     ['blocked', { index: 4 }],
   ]);
-  assert.deepEqual(calls, [['level', 0, 0]]);
+  assert.deepEqual(calls, [['level', 0, 0], ['sound', 'touch']]);
   assert.equal(presenter.board.tileAt(4).letter, 'A');
 });
 
@@ -186,4 +189,27 @@ test('an assisted touch keeps its grab offset through release', () => {
   assert.equal(presenter.board.drag.index, 1);
   presenter.endDrag(1, true);
   assert.ok(presenter.board.tileAt(4));
+});
+
+
+test('a matched tile enters flight from its rendered pose and keeps its cell as the settle target', (t) => {
+  const previous = global.cc;
+  t.after(() => { global.cc = previous; });
+  global.cc = { v2: () => ({}), Tween: { stopAllByTarget: () => {} } };
+  const element = {
+    convertToWorldSpaceAR: () => ({ x: 42, y: 17 }),
+    setPosition(position) { this.position = position; },
+  };
+  const parent = { convertToNodeSpaceAR: ({ x, y }) => ({ x: x - 10, y: y - 5 }) };
+  const face = { setContentSize: () => {} };
+  const view = Object.assign(Object.create(BoardView.prototype), {
+    tiles: new Map([[7, { element, face, edge: 40, height: 42 }]]),
+    positionFor: () => ({ x: 50, y: 20 }),
+    root: { convertToWorldSpaceAR: (point) => point },
+    ui: { setFrame: () => {} },
+  });
+  assert.deepEqual(view.takeTile(7, 1, parent).cell, { x: 40, y: 15 });
+  assert.deepEqual(element.position, { x: 32, y: 12 });
+  assert.equal(element.parent, parent);
+  assert.equal(view.tiles.has(7), false);
 });

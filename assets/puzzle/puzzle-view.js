@@ -216,7 +216,7 @@ class PuzzleView {
     }
   }
 
-  animateWord(tiles, onFinished) {
+  animateWord(tiles, { onFlight, onFinished }) {
     this.resetButton.interactable = false;
     const { baseline } = this.layout.result;
     const tileSize = this.trayTileSize;
@@ -226,13 +226,17 @@ class PuzzleView {
 
     const anticipation = Math.min(0.09, wordHoldSeconds);
     tiles.forEach(({ tile, index }, letterIndex) => {
-      const { element, edge } = this.board.takeTile(tile.id, index, this.flying);
+      const { element, edge, cell } = this.board.takeTile(tile.id, index, this.flying);
       const x = this.resultX(letterIndex, tiles.length);
       const scale = tileSize / edge;
       const tween = cc.tween(element)
-        .to(anticipation * 0.45, { scale: tile.block ? 1 : 1.06 }, { easing: 'quadOut' })
+        .to(anticipation * 0.45, { x: cell.x, y: cell.y, scale: tile.block ? 1 : 1.06 }, { easing: 'quadOut' })
         .to(anticipation * 0.55, { scale: 1 }, { easing: 'quadIn' })
-        .delay(wordHoldSeconds - anticipation + letterIndex * letterDelay)
+        .delay(wordHoldSeconds - anticipation + letterIndex * letterDelay);
+      if (letterIndex === 0) {
+        tween.call(onFlight);
+      }
+      tween
         .to(wordSeconds * 0.62, { x, y: baseline + 16, scale: scale * 1.08 }, { easing: 'cubicOut' })
         .to(wordSeconds * 0.38, { y: baseline, scale }, { easing: 'quadOut' })
         .call(() => {
