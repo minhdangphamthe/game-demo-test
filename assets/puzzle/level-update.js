@@ -21,6 +21,27 @@ function cellsAt(board, points) {
   return distinct.size === points.length ? distinct : null;
 }
 
+function hasRequiredLetters(board, words) {
+  const available = new Map();
+  for (const cell of board.flat()) {
+    const letter = typeof cell === 'string' ? cell : cell && cell.letter;
+    if (letter && LETTER.test(letter)) {
+      available.set(letter, (available.get(letter) || 0) + 1);
+    }
+  }
+
+  for (const { text } of words) {
+    for (const letter of text) {
+      const count = available.get(letter) || 0;
+      if (!count) {
+        return false;
+      }
+      available.set(letter, count - 1);
+    }
+  }
+  return true;
+}
+
 function validLevel(level, mechanics) {
   if (!level || typeof level.topic !== 'string' || !/^[A-Z][A-Z ]{0,11}$/.test(level.topic)) {
     return false;
@@ -58,7 +79,8 @@ function validLevel(level, mechanics) {
   }
 
   const anchors = cellsAt(board, words.map((word) => word.anchor));
-  if (!anchors || !words.every(({ text, anchor: [row, col] }) => board[row][col] === text[0])) {
+  if (!anchors || !hasRequiredLetters(board, words) ||
+      !words.every(({ text, anchor: [row, col] }) => board[row][col] === text[0])) {
     return false;
   }
 

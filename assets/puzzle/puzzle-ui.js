@@ -9,11 +9,13 @@ const insets = {
 };
 
 class PuzzleUi {
-  constructor(texture, font, motion) {
+  constructor(texture, font, motion, displayFont, displayMetrics) {
     this.frames = new Map();
     this.pending = new Map();
     this.loading = new Set();
     this.font = font;
+    this.displayFont = displayFont || font;
+    this.displayMetrics = displayMetrics;
     this.motion = motion;
     this.addSheet(texture, regions.ui);
   }
@@ -121,11 +123,11 @@ class PuzzleUi {
     return panel;
   }
 
-  text(parent, name, value, x, y, size, fill) {
+  text(parent, name, value, x, y, size, fill, font = this.font) {
     const element = this.node(name, parent, x, y);
     this.tint(element, fill);
     const label = element.addComponent(cc.Label);
-    label.font = this.font;
+    label.font = font;
     label.fontSize = size;
     label.lineHeight = Math.ceil(size * 1.18);
     label.string = value;

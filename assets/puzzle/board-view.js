@@ -1,4 +1,4 @@
-const { drawGridOutline, cellSkin } = require('./board-skins');
+const { drawGridOutline } = require('./board-skins');
 
 class BoardView {
   constructor(parent, layout, colors, motion, ui) {
@@ -28,7 +28,7 @@ class BoardView {
     const frame = ui.node('Board frame', this.root);
     const cutout = board.cells.some((_, index) => !board.isPlayable(index));
     if (cutout) {
-      drawGridOutline(frame, board, this.cellSize, this.cellHeight);
+      drawGridOutline(frame, board, this.cellSize, this.cellHeight, colors.panel);
     } else {
       ui.panel(frame, 'Outline', 0, 0, this.width + padding * 2, this.height + padding * 2,
         colors.panel, colors.border);
@@ -39,10 +39,6 @@ class BoardView {
       }
 
       const { x, y } = this.positionFor(index);
-      if (cutout) {
-        ui.sprite(frame, 'Grid skin', cellSkin(board, index), x, y,
-          this.cellSize, this.cellHeight, colors.white, 'well');
-      }
       ui.sprite(frame, 'Cell well', 'well', x, y, edge - 2, height - 3, colors.well);
       if (tile) {
         this.createTile(tile, x, y, edge, height);
@@ -127,6 +123,40 @@ class BoardView {
       return -1;
     }
     return row * this.columns + column;
+  }
+
+  pick(point, board) {
+    const index = this.indexAt(point);
+    if (board.tileAt(index) || (index >= 0 && !board.isPlayable(index)) ||
+        this.minPickSize <= Math.min(this.cellSize, this.cellHeight)) {
+      return { index, offset: null };
+    }
+
+    const local = this.root.convertToNodeSpaceAR(point);
+    const radius = (size) => Math.min(size, Math.max(size, this.minPickSize) / 2);
+    const radiusX = radius(this.cellSize);
+    const radiusY = radius(this.cellHeight);
+    let nearest = index;
+    let distance = Infinity;
+    for (let cell = 0; cell < board.cells.length; cell += 1) {
+      if (!board.canPick(cell)) {
+        continue;
+      }
+      const center = this.positionFor(cell);
+      const gap = Math.hypot((center.x - local.x) / radiusX, (center.y - local.y) / radiusY);
+      if (gap <= 1 && gap < distance) {
+        nearest = cell;
+        distance = gap;
+      } else if (gap === distance) {
+        nearest = index;
+      }
+    }
+
+    if (nearest === index) {
+      return { index, offset: null };
+    }
+    const center = this.root.convertToWorldSpaceAR(this.positionFor(nearest));
+    return { index: nearest, offset: { x: point.x - center.x, y: point.y - center.y } };
   }
 
   positionFor(index) {

@@ -15,6 +15,7 @@ class PuzzlePresenter {
     this.levelIndex = index;
     this.board = new PuzzleBoard(this.levels[index]);
     this.pointerId = null;
+    this.dragOffset = null;
     this.phase = 'playing';
     this.combo = 0;
     this.view.showLevel(this.levels[index], index, this.board, this.score);
@@ -46,9 +47,10 @@ class PuzzlePresenter {
       return;
     }
 
-    const index = this.view.board.indexAt(point);
+    const { index, offset } = this.view.board.pick(point, this.board);
     if (this.board.beginDrag(index)) {
       this.pointerId = pointerId;
+      this.dragOffset = offset;
       this.notify('touch', { index });
       this.view.board.lift(this.board.tileAt(index).id);
     } else if (this.board.tileAt(index)) {
@@ -56,18 +58,24 @@ class PuzzlePresenter {
     }
   }
 
+  dragPosition(point) {
+    const offset = this.dragOffset;
+    return offset ? { x: point.x - offset.x, y: point.y - offset.y } : point;
+  }
+
   moveDrag(pointerId, point) {
     if (this.pointerId !== pointerId) {
       return;
     }
 
-    const index = this.view.board.indexAt(point);
+    const position = this.dragPosition(point);
+    const index = this.view.board.indexAt(position);
     const movement = this.board.moveDrag(index);
     if (movement) {
       this.view.board.move(movement);
       this.view.board.updateTiles(this.board.previewColors());
     } else if (index === this.board.drag.index && this.view.board.follow) {
-      this.view.board.follow(this.board, point);
+      this.view.board.follow(this.board, position);
     }
   }
 
@@ -77,7 +85,9 @@ class PuzzlePresenter {
     }
 
     const { start, index: destination } = this.board.drag;
+    const position = releasePoint === null ? null : this.dragPosition(releasePoint);
     this.pointerId = null;
+    this.dragOffset = null;
     const { tileId, index, changed } = this.board.endDrag(cancelled);
     this.view.board.settle(tileId, index, cancelled);
     this.view.board.updateTiles(this.board.previewColors());
@@ -87,7 +97,7 @@ class PuzzlePresenter {
         this.combo = 0;
         this.notify('place');
       }
-    } else if (!cancelled && releasePoint !== null && this.view.board.indexAt(releasePoint) !== start) {
+    } else if (!cancelled && position !== null && this.view.board.indexAt(position) !== start) {
       this.notify('blocked', { index: start });
     }
   }

@@ -1,3 +1,5 @@
+const CurvedLabel = require('./curved-label');
+
 class CompletionView {
   constructor(parent, layout, colors, motion, onContinue, ui) {
     this.ui = ui;
@@ -15,7 +17,6 @@ class CompletionView {
       this.shade.opacity = 207;
     }
 
-    this.sparks = ui.node('Completion sparks', this.root);
     const { cardWidth, cardHeight } = this.layout;
     this.title = ui.node('Title', this.root);
     if (this.daylight) {
@@ -23,8 +24,8 @@ class CompletionView {
     } else {
       ui.sprite(this.title, 'Title rule', 'pixel', 0, -26, 310, 1, '#A58F91');
     }
-    ui.text(this.title, 'Completion title', 'LEVEL COMPLETED', 0, this.daylight ? 6 : 0,
-      this.daylight ? 24 : 31, colors.white);
+    const titleText = ui.node('Completion title', this.title, 0, 4).addComponent(CurvedLabel);
+    titleText.setText('LEVEL COMPLETED', ui.displayFont, ui.displayMetrics, 24, this.layout.titleRise, colors.white);
 
     this.card = ui.panel(this.root, 'Reward card', 0, 0, cardWidth, cardHeight,
       this.daylight ? colors.hud : '#141131', this.daylight ? colors.border : '#8D82DE');
@@ -49,6 +50,7 @@ class CompletionView {
     ui.sprite(this.button, 'Fill', 'button', 0, 0, 278, 69, '#36C793');
     ui.text(this.button, 'Continue label', 'CONTINUE', 0, 2, 32, colors.white);
     this.continueButton = ui.action(this.button, onContinue);
+    this.sparks = ui.node('Completion sparks', this.root);
   }
 
   fitViewport(height) {

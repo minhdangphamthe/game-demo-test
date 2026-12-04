@@ -79,6 +79,7 @@ class PuzzleView {
     this.settings.y = stage.y + hudOffset;
     this.reset.y = stage.y + hudOffset;
     const scale = Math.min(frame.width / width, frame.height / height);
+    this.board.minPickSize = this.layout.board.minTouchTarget / scale;
     const gap = Math.min(MAX_CONTROL_GAP, CONTROL_GAP_PX / scale);
     this.reset.x = Math.max(stage.x, stage.settingsX + stage.width + gap);
     this.stageBadge.y = stage.y + hudOffset;

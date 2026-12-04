@@ -10,11 +10,11 @@ module.exports = {
     stage: { settingsX: -192, x: -138, y: 363, width: 47, height: 51, font: 21 },
     score: { x: 167, y: 364, width: 99, height: 39, iconX: 35, textX: -15 },
     tray: { x: 0, y: 224, viewportOffset: 0.35, width: 321, height: 146, topicWidth: 0 },
-    board: { x: 0, y: 13, cellSize: 40, aspect: 1.12, maxWidth: 276, maxHeight: 267,
+    board: { minTouchTarget: 44, x: 1, y: 13, cellSize: 40, aspect: 1.12, maxWidth: 276, maxHeight: 267,
       gap: 2, padding: 5, font: 25, badge: 9 },
     result: { tileSize: 27, tileGap: 2, baseline: 190, rowGap: 36 },
     completion: {
-      titleYRatio: 0.360, titleStartScale: 0.20, titlePause: 0.05, cardYRatio: 0.01, cardWidth: 336, cardHeight: 260, buttonYRatio: -0.28,
+      titleYRatio: 0.360, titleRise: 7, titleStartScale: 0.20, titlePause: 0.05, cardYRatio: 0.01, cardWidth: 336, cardHeight: 260, buttonYRatio: -0.28,
       bursts: [[
         { at: 0.68, hold: 0.42, points: [
           [1, 539, 5, 'warm'], [276, 587, 21, 'white'], [152, 593, 21, 'blue'], [279, 626, 51, 'warm'],

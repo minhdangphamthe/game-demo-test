@@ -1,20 +1,13 @@
-function cellSkin(board, index) {
-  const { columns } = board;
-  const column = index % columns;
-  const vertical = !board.isPlayable(index - columns) ? 'Top'
-    : !board.isPlayable(index + columns) ? 'Bot' : '';
-  const horizontal = column === 0 || !board.isPlayable(index - 1) ? 'Left'
-    : column === columns - 1 || !board.isPlayable(index + 1) ? 'Right' : '';
-
-  if (vertical && horizontal) {
-    return 'BG_Corner_' + vertical + horizontal;
-  }
-
-  return vertical || horizontal ? 'BG_Edge_' + (vertical || horizontal) : 'BG_Center';
-}
-
-function drawGridOutline(node, board, width, height) {
+function drawGridOutline(node, board, width, height, fill) {
   const { columns, rows } = board;
+  const background = new cc.Node('Board fill');
+  const frame = new cc.Node('Board outline');
+  node.addChild(background);
+  node.addChild(frame);
+  const backing = background.addComponent(cc.Graphics);
+  const outline = frame.addComponent(cc.Graphics);
+  const xAt = (x) => (x - columns / 2) * width;
+  const yAt = (y) => (rows / 2 - y) * height;
   const edges = [];
   const add = (x0, y0, x1, y1) => edges.push({ x0, y0, x1, y1 });
   board.cells.forEach((_, index) => {
@@ -23,6 +16,7 @@ function drawGridOutline(node, board, width, height) {
     }
     const x = index % columns;
     const y = Math.floor(index / columns);
+    backing.rect(xAt(x), yAt(y + 1), width, height);
     if (!board.isPlayable(index - columns)) {
       add(x, y, x + 1, y);
     }
@@ -36,6 +30,8 @@ function drawGridOutline(node, board, width, height) {
       add(x, y + 1, x, y);
     }
   });
+  backing.fillColor = cc.color().fromHEX(fill);
+  backing.fill();
 
   const paths = [];
   while (edges.length) {
@@ -48,24 +44,30 @@ function drawGridOutline(node, board, width, height) {
       const index = edges.findIndex(({ x0, y0 }) => x0 === x1 && y0 === y1);
       edge = (x1 === start.x0 && y1 === start.y0) || index === -1 ? null : edges.splice(index, 1)[0];
     }
-    paths.push(path);
+    paths.push(path.slice(0, -1));
   }
 
-  const outline = node.addComponent(cc.Graphics);
+  const radius = Math.min(width, height) * 0.14;
   outline.lineJoin = cc.Graphics.LineJoin.ROUND;
-  for (const [lineWidth, color, drop] of [[15, '#7D502F', 2], [15, '#DD9345', 0],
-    [11, '#FFE1A4', 0], [7, '#A85D29', 0], [4, '#C77D41', 0]]) {
+  for (const [lineWidth, color, drop] of [[21, '#7D502F', 2], [21, '#DD9345', 0],
+    [15, '#FFE1A4', 0], [10, '#A85D29', 0], [5, '#C77D41', 0]]) {
     outline.lineWidth = lineWidth;
     outline.strokeColor = cc.color().fromHEX(color);
     for (const path of paths) {
       path.forEach(([x, y], index) => {
-        const pointX = (x - columns / 2) * width;
-        const pointY = (rows / 2 - y) * height - drop;
+        const [beforeX, beforeY] = path[(index + path.length - 1) % path.length];
+        const [afterX, afterY] = path[(index + 1) % path.length];
+        const pointX = xAt(x);
+        const pointY = yAt(y) - drop;
+        const entryX = pointX + Math.sign(beforeX - x) * radius;
+        const entryY = pointY + Math.sign(y - beforeY) * radius;
         if (index === 0) {
-          outline.moveTo(pointX, pointY);
+          outline.moveTo(entryX, entryY);
         } else {
-          outline.lineTo(pointX, pointY);
+          outline.lineTo(entryX, entryY);
         }
+        outline.quadraticCurveTo(pointX, pointY, pointX + Math.sign(afterX - x) * radius,
+          pointY + Math.sign(y - afterY) * radius);
       });
       outline.close();
     }
@@ -73,4 +75,4 @@ function drawGridOutline(node, board, width, height) {
   }
 }
 
-module.exports = { cellSkin, drawGridOutline };
+module.exports = { drawGridOutline };

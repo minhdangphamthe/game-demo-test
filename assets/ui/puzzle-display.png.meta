@@ -1,0 +1,38 @@
+{
+  "ver": "2.3.7",
+  "uuid": "2b07aee8-1cb7-50a9-9197-f85f61d02955",
+  "importer": "texture",
+  "type": "sprite",
+  "wrapMode": "clamp",
+  "filterMode": "bilinear",
+  "premultiplyAlpha": false,
+  "genMipmaps": false,
+  "packable": false,
+  "width": 1024,
+  "height": 384,
+  "platformSettings": {},
+  "subMetas": {
+    "puzzle-display": {
+      "ver": "1.0.6",
+      "uuid": "514062e0-ea9c-5dde-88b1-c4db1c384ab3",
+      "importer": "sprite-frame",
+      "rawTextureUuid": "2b07aee8-1cb7-50a9-9197-f85f61d02955",
+      "trimType": "custom",
+      "trimThreshold": 1,
+      "rotated": false,
+      "offsetX": 0,
+      "offsetY": 0,
+      "trimX": 0,
+      "trimY": 0,
+      "width": 1024,
+      "height": 384,
+      "rawWidth": 1024,
+      "rawHeight": 384,
+      "borderTop": 0,
+      "borderBottom": 0,
+      "borderLeft": 0,
+      "borderRight": 0,
+      "subMetas": {}
+    }
+  }
+}
