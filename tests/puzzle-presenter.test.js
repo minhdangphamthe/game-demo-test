@@ -3,6 +3,7 @@ const test = require('node:test');
 const config = { ...require('../assets/puzzle/puzzle-config'), levels: require('./fixtures/levels') };
 const PuzzlePresenter = require('../assets/puzzle/puzzle-presenter');
 const BoardView = require('../assets/puzzle/board-view');
+const PuzzleView = require('../assets/puzzle/puzzle-view');
 
 function setup() {
   const calls = [];
@@ -212,4 +213,16 @@ test('a matched tile enters flight from its rendered pose and keeps its cell as 
   assert.deepEqual(element.position, { x: 32, y: 12 });
   assert.equal(element.parent, parent);
   assert.equal(view.tiles.has(7), false);
+});
+
+
+test('source-aligned tray slots still contain long words', () => {
+  const { layout } = config;
+  const view = Object.assign(Object.create(PuzzleView.prototype), {
+    layout,
+    trayTiles: { width: layout.tray.width - 6 },
+    trayTileSize: layout.result.tileSize,
+  });
+  assert.equal(view.resultX(0, 3), layout.result.x);
+  assert.ok(view.resultX(7, 8) + view.trayTileSize / 2 <= view.trayTiles.width / 2);
 });
