@@ -80,8 +80,8 @@ class PuzzlePresenter {
       const preview = this.board.findMatch();
       const matchingTiles = preview && new Set(preview.path.map((cell) => this.board.tileAt(cell).id));
       this.view.board.updateTiles(this.board.previewColors(), matchingTiles);
-      if (preview) {
-        this.prepareThaw();
+      if (preview && this.willThaw() && this.view.preloadThaw) {
+        this.view.preloadThaw();
       }
       if (this.view.previewTray) {
         this.view.previewTray(Boolean(preview));
@@ -135,7 +135,22 @@ class PuzzlePresenter {
     }
 
     this.phase = 'resolving';
-    const thawing = this.prepareThaw();
+    const thawing = this.willThaw();
+    const pending = thawing && this.view.preloadThaw && this.view.preloadThaw();
+    if (pending) {
+      const board = this.board;
+      pending.then(() => {
+        if (this.board === board && this.phase === 'resolving') {
+          this.commitMatch(match, thawing);
+        }
+      });
+    } else {
+      this.commitMatch(match, thawing);
+    }
+    return true;
+  }
+
+  commitMatch(match, thawing) {
     const tiles = this.board.clearMatch(match);
     const lastWord = this.board.complete;
     if (lastWord && this.view.preloadCompletion) {
@@ -157,15 +172,10 @@ class PuzzlePresenter {
         }
       },
     });
-    return true;
   }
 
-  prepareThaw() {
-    const thawing = this.board.cells.some((tile) => tile && tile.freeze === 1);
-    if (thawing && this.view.preloadThaw) {
-      this.view.preloadThaw();
-    }
-    return thawing;
+  willThaw() {
+    return this.board.cells.some((tile) => tile && tile.freeze === 1);
   }
 
   showCompletion() {
