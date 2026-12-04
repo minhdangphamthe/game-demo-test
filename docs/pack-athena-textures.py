@@ -33,17 +33,19 @@ def place_art(sheet, rect, source):
     sheet.paste(source.resize((width, height), Image.Resampling.LANCZOS), (x, y))
 
 
-def gradient(size, stops):
+def gradient(size, stops, horizontal=False):
     width, height = size
     image = Image.new("RGBA", size)
     draw = ImageDraw.Draw(image)
-    for row in range(height):
-        t = row / (height - 1)
+    length = width if horizontal else height
+    for index in range(length):
+        t = index / (length - 1)
         for (start, first), (end, last) in zip(stops, stops[1:]):
             if t <= end:
                 ratio = (t - start) / (end - start)
                 tint = tuple(round(a + (b - a) * ratio) for a, b in zip(first, last))
-                draw.line((0, row, width - 1, row), fill=tint + (255,))
+                span = (index, 0, index, height - 1) if horizontal else (0, index, width - 1, index)
+                draw.line(span, fill=tint + (255,))
                 break
     return image
 
@@ -105,9 +107,24 @@ def draw_badges(sheet, regions):
     title = Image.new("RGBA", (270, 58))
     d = ImageDraw.Draw(title)
     d.polygon([(22, 1), (249, 1), (269, 28), (249, 57), (22, 57), (0, 28)], fill="#e4e8ff")
-    d.polygon([(23, 4), (247, 4), (264, 28), (247, 53), (23, 53), (5, 28)], fill="#8489d2")
+    face = Image.new("L", title.size)
+    ImageDraw.Draw(face).polygon([(23, 4), (247, 4), (264, 28), (247, 53), (23, 53), (5, 28)], fill=255)
+    surface = gradient(title.size, [(0, (93, 78, 190)), (.43, (154, 144, 233)),
+                                    (.76, (114, 167, 225)), (1, (55, 164, 210))], horizontal=True)
+    title.paste(surface, mask=face)
     d.line((24, 5, 246, 5), fill="#6ed8fb", width=3)
     place_art(sheet, regions["reward-title"], title)
+
+    size = (76, 76)
+    button = Image.new("RGBA", size)
+    layers = ImageDraw.Draw(button)
+    layers.rounded_rectangle((0, 0, 75, 75), radius=22, fill="#433b4c")
+    layers.rounded_rectangle((5, 4, 70, 69), radius=18, fill="#eafaf3")
+    layers.rounded_rectangle((8, 7, 67, 66), radius=15, fill="#26976b")
+    mask = rounded_mask(size, (10, 9, 65, 63), 13)
+    surface = gradient(size, [(0, (75, 225, 161)), (.70, (50, 198, 140)), (1, (45, 175, 119))])
+    button.paste(surface, mask=mask)
+    place_art(sheet, regions["continue-button"], button)
 
 
 def draw_icons(sheet, regions):

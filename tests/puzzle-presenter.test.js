@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const config = { ...require('../assets/puzzle/puzzle-config'), levels: require('./fixtures/levels') };
 const PuzzlePresenter = require('../assets/puzzle/puzzle-presenter');
+const BoardView = require('../assets/puzzle/board-view');
 
 function setup() {
   const calls = [];
@@ -10,6 +11,7 @@ function setup() {
   const view = {
     board: {
       indexAt: (index) => index,
+      pick: (index) => ({ index, offset: null }),
       lift: () => {},
       move: () => {},
       settle: () => {},
@@ -86,6 +88,18 @@ test('cancel, blocked drops and secondary fingers produce no sound', () => {
   assert.deepEqual(calls, [['level', 0, 0]]);
 });
 
+test('the tray reserves a row for a matched drag and releases it on cancel', () => {
+  const { presenter } = setup();
+  const preview = [];
+  presenter.view.previewTray = (raised) => preview.push(raised);
+  presenter.beginDrag(1, 4);
+  presenter.moveDrag(1, 1);
+  assert.equal(presenter.board.solvedWords.length, 0);
+  presenter.cancelDrag();
+  assert.deepEqual(preview, [true, false]);
+  assert.equal(presenter.board.solvedWords.length, 0);
+});
+
 test('reset clears solved words, restores tiles and plays one button sound', () => {
   const { presenter, calls, pending } = setup();
   drag(presenter, 4, 1);
@@ -129,4 +143,47 @@ test('blocked releases provide visual feedback and leave score and combo intact'
   ]);
   assert.deepEqual(calls, [['level', 0, 0]]);
   assert.equal(presenter.board.tileAt(4).letter, 'A');
+});
+
+
+test('near touches assist selection without stealing a direct hit or choosing between ties', () => {
+  const view = Object.assign(Object.create(BoardView.prototype), {
+    width: 90, height: 30, columns: 3, rows: 1, cellSize: 30, cellHeight: 30, minPickSize: 44,
+    root: { convertToNodeSpaceAR: (point) => point, convertToWorldSpaceAR: (point) => point },
+    positionFor: (index) => ({ x: (index - 1) * 30, y: 0 }),
+  });
+  const tiles = [{}, null, {}];
+  const board = {
+    cells: tiles,
+    tileAt: (index) => tiles[index],
+    isPlayable: (index) => index >= 0 && index < tiles.length,
+    canPick: (index) => Boolean(tiles[index] && !tiles[index].word),
+  };
+
+  assert.deepEqual(view.pick({ x: -14, y: 0 }, board), { index: 0, offset: { x: 16, y: 0 } });
+  assert.deepEqual(view.pick({ x: -47, y: 0 }, board), { index: 0, offset: { x: -17, y: 0 } });
+  view.minPickSize = 60;
+  assert.deepEqual(view.pick({ x: 0, y: 0 }, board), { index: 1, offset: null });
+  tiles[1] = { word: true };
+  assert.deepEqual(view.pick({ x: -14, y: 0 }, board), { index: 1, offset: null });
+});
+
+test('an assisted touch keeps its grab offset through release', () => {
+  const { presenter } = setup();
+  const view = presenter.view.board;
+  view.pick = () => ({ index: 4, offset: { x: 16, y: 0 } });
+  view.indexAt = ({ x }) => x < 16 ? 4 : 1;
+  const point = { x: 16, y: 0 };
+
+  presenter.beginDrag(1, point);
+  presenter.moveDrag(1, point);
+  presenter.endDrag(1, false, point);
+  assert.equal(presenter.board.solvedWords.length, 0);
+  assert.ok(presenter.board.tileAt(4));
+
+  presenter.beginDrag(1, point);
+  presenter.moveDrag(1, { x: 46, y: 0 });
+  assert.equal(presenter.board.drag.index, 1);
+  presenter.endDrag(1, true);
+  assert.ok(presenter.board.tileAt(4));
 });

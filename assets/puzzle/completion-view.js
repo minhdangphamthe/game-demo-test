@@ -15,7 +15,6 @@ class CompletionView {
       this.shade.opacity = 207;
     }
 
-    this.sparks = ui.node('Completion sparks', this.root);
     const { cardWidth, cardHeight } = this.layout;
     this.title = ui.node('Title', this.root);
     if (this.daylight) {
@@ -23,14 +22,14 @@ class CompletionView {
     } else {
       ui.sprite(this.title, 'Title rule', 'pixel', 0, -26, 310, 1, '#A58F91');
     }
-    ui.text(this.title, 'Completion title', 'LEVEL COMPLETED', 0, this.daylight ? 6 : 0,
-      this.daylight ? 24 : 31, colors.white);
+    const title = ui.text(this.title, 'Completion title', 'LEVEL COMPLETED', 0, 0, 34, colors.white);
+    title.node.scaleX = 1.06;
 
     this.card = ui.panel(this.root, 'Reward card', 0, 0, cardWidth, cardHeight,
       this.daylight ? colors.hud : '#141131', this.daylight ? colors.border : '#8D82DE');
     ui.sprite(this.card, 'Reward heading', 'reward-title', 0, cardHeight / 2,
       this.daylight ? 240 : 294, 62, colors.white);
-    ui.text(this.card, 'Reward label', 'YOU EARNED', 0, cardHeight / 2, 29, colors.white);
+    ui.text(this.card, 'Reward label', 'YOU EARNED', 0, cardHeight / 2, 43, colors.white, ui.displayFont);
     if (!this.daylight) {
       this.rewardLight = ui.sprite(this.card, 'Reward glow', 'reward-light', 0, 20, 390, 299, colors.white);
     }
@@ -44,11 +43,10 @@ class CompletionView {
     ui.sprite(points, 'Reward currency', this.daylight ? 'coin' : 'crystal', -42, 0, 33, 35, colors.white);
     this.reward = ui.text(points, 'Awarded points', '', 7, 0, 23, colors.white);
 
-    this.button = ui.sprite(this.root, 'Continue', 'rounded', 0, 0, 295, 83, '#443A4E');
-    ui.sprite(this.button, 'Rim', 'rounded', 0, 0, 284, 73, '#EFF7E9');
-    ui.sprite(this.button, 'Fill', 'button', 0, 0, 278, 69, '#36C793');
-    ui.text(this.button, 'Continue label', 'CONTINUE', 0, 2, 32, colors.white);
+    this.button = ui.sprite(this.root, 'Continue', 'continue-button', 0, 0, 308, 83, colors.white);
+    ui.text(this.button, 'Continue label', 'CONTINUE', 0, 2, 44, colors.white, ui.displayFont);
     this.continueButton = ui.action(this.button, onContinue);
+    this.sparks = ui.node('Completion sparks', this.root);
   }
 
   fitViewport(height) {
@@ -79,6 +77,7 @@ class CompletionView {
         .to(panelSeconds, { opacity: 255 }, { easing: 'cubicOut' }).start();
     }
     const rewardSequence = cc.tween(this.card).delay(completionDelay)
+      .call(() => this.emitRewardSparks())
       .to(panelSeconds, { opacity: 255, scale: 1 }, { easing: 'cubicOut' })
       .call(() => this.ui.pulse(this.badge, this.motion.rewardPulseSeconds, 1.12));
 
@@ -106,6 +105,26 @@ class CompletionView {
     }
     this.sparks.children.forEach((spark) => cc.Tween.stopAllByTarget(spark));
     this.sparks.destroyAllChildren();
+  }
+
+  emitRewardSparks() {
+    const { count, travelSeconds, holdSeconds } = this.layout.rewardBurst;
+    for (let index = 0; index < count; index += 1) {
+      const angle = (index + 0.5) * Math.PI * 2 / count;
+      const x = Math.cos(angle) * this.card.width * 0.50;
+      const y = Math.sin(angle) * this.card.height * 0.62;
+      const warm = index % 3 === 0;
+      const size = this.card.height * (warm ? 0.12 : 0.052);
+      const spark = this.ui.sprite(this.sparks, 'Reward spark', warm ? 'star' : 'glint',
+        this.card.x + x * 0.56, this.card.y + y * 0.56, size, size, warm ? '#FFAA73' : '#FFFFFF');
+      spark.opacity = 0;
+      spark.scale = 0.55;
+      cc.tween(spark)
+        .to(travelSeconds, { x: this.card.x + x, y: this.card.y + y, opacity: 235, scale: 1 }, { easing: 'quadOut' })
+        .delay(holdSeconds)
+        .to(travelSeconds, { opacity: 0, scale: 0.65 }, { easing: 'quadIn' })
+        .call(() => spark.destroy()).start();
+    }
   }
 
   emitSparks(levelIndex) {

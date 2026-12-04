@@ -26,13 +26,22 @@ class PuzzleBoard {
     this.drag = null;
   }
 
+  isPlayable(index) {
+    return index >= 0 && index < this.cells.length;
+  }
+
   tileAt(index) {
     return this.cells[index];
   }
 
+  canPick(index) {
+    const tile = this.tileAt(index);
+    return Boolean(tile && !tile.word);
+  }
+
   beginDrag(index) {
     const tile = this.tileAt(index);
-    if (this.drag || !tile || tile.word) {
+    if (this.drag || !this.canPick(index)) {
       return false;
     }
 

@@ -10,11 +10,12 @@ module.exports = {
     stage: { settingsX: -204, x: -148, y: 389, width: 47, height: 50, font: 25 },
     score: { x: 168, y: 389, width: 115, height: 39, iconX: -40, textX: 16 },
     tray: { x: -2, y: 258, viewportOffset: 0.35, width: 372, height: 131, topicWidth: 128 },
-    board: { x: -2, y: 1, cellSize: 62, aspect: 1.05, maxWidth: 371, maxHeight: 293,
+    board: { minTouchTarget: 44, x: -2, y: 1, cellSize: 62, aspect: 1.05, maxWidth: 371, maxHeight: 293,
       gap: 5, padding: 5, font: 29, badge: 12 },
     result: { tileSize: 29, tileGap: 3, baseline: 243, rowGap: 34 },
     completion: {
-      titleYRatio: 0.32, cardYRatio: 0.005, cardWidth: 418, cardHeight: 299, buttonYRatio: -0.30,
+      titleYRatio: 0.32, cardYRatio: 0.005, cardWidth: 438, cardHeight: 313, buttonYRatio: -0.30,
+      rewardBurst: { count: 10, travelSeconds: 0.35, holdSeconds: 0.30 },
       bursts: [
         [{ at: 0.55, hold: 0.15, points: [
           [258, 536, 15, 'white'], [264, 541, 9, 'white'], [113, 649, 8, 'white'], [79, 685, 33, 'warm'],

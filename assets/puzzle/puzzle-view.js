@@ -79,6 +79,7 @@ class PuzzleView {
     this.settings.y = stage.y + hudOffset;
     this.reset.y = stage.y + hudOffset;
     const scale = Math.min(frame.width / width, frame.height / height);
+    this.board.minPickSize = this.layout.board.minTouchTarget / scale;
     const gap = Math.min(MAX_CONTROL_GAP, CONTROL_GAP_PX / scale);
     this.reset.x = Math.max(stage.x, stage.settingsX + stage.width + gap);
     this.stageBadge.y = stage.y + hudOffset;
@@ -118,6 +119,7 @@ class PuzzleView {
     this.resetButton.interactable = true;
     this.flying.destroyAllChildren();
     this.trayTiles.destroyAllChildren();
+    this.trayPreview = false;
     this.effects.clear();
     this.stage.string = `LEVEL ${level.number || index + 1}`;
     this.topic.string = level.topic;
@@ -201,15 +203,26 @@ class PuzzleView {
     }
   }
 
+  previewTray(raised) {
+    if (raised === this.trayPreview) {
+      return;
+    }
+    this.trayPreview = raised;
+    const offset = raised ? this.trayRowGap : -this.trayRowGap;
+    for (const tile of this.trayTiles.children) {
+      cc.Tween.stopAllByTarget(tile);
+      tile.trayY = (tile.trayY === undefined ? tile.y : tile.trayY) + offset;
+      cc.tween(tile).to(this.motion.snapSeconds, { y: tile.trayY }, { easing: 'quadOut' }).start();
+    }
+  }
+
   animateWord(tiles, onFinished) {
     this.resetButton.interactable = false;
     const { baseline } = this.layout.result;
     const tileSize = this.trayTileSize;
     const { wordHoldSeconds, wordSeconds, letterDelay } = this.motion;
-    for (const letter of this.trayTiles.children) {
-      cc.tween(letter).delay(wordHoldSeconds)
-        .to(wordSeconds, { y: letter.y + this.trayRowGap }, { easing: 'cubicOut' }).start();
-    }
+    this.previewTray(true);
+    this.trayPreview = false;
 
     const anticipation = Math.min(0.09, wordHoldSeconds);
     tiles.forEach(({ tile, index }, letterIndex) => {

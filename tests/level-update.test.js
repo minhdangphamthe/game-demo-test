@@ -16,6 +16,15 @@ test('a level catalog accepts a newer version and rejects an old or malformed ve
   assert.equal(getUpdatedLevels(update, config), null);
 });
 
+test('a catalog cannot require more copies of a letter than its board contains', () => {
+  const update = catalog();
+  const word = update.levels[1].words[0];
+  word.text = word.text[0] + 'ZZ';
+  assert.equal(getUpdatedLevels(update, config), null);
+  word.text = word.text[0].repeat(8);
+  assert.equal(getUpdatedLevels(update, config), null);
+});
+
 test('catalog updates preserve the active board and apply to future levels', () => {
   const stages = [];
   const preloaded = [];

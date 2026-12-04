@@ -205,6 +205,9 @@
     "font": {
       "__uuid__": "a534316a-e617-471d-ba7d-2a0a5a9937a5"
     },
+    "displayFont": {
+      "__uuid__": "3159f992-b900-546a-b20d-9782f852b9a6"
+    },
     "texture": {
       "__uuid__": "fa28c825-1ee8-5159-a41e-d27a881082e8"
     }

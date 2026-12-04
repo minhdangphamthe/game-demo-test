@@ -12,6 +12,7 @@ module.exports = cc.Class({
     texture: cc.Texture2D,
     levelUpdateUrl: '',
     font: cc.BitmapFont,
+    displayFont: cc.BitmapFont,
   },
 
   onLoad() {
@@ -19,7 +20,7 @@ module.exports = cc.Class({
       throw new Error('Word Puzzle requires WebGL.');
     }
 
-    const ui = new PuzzleUi(this.texture, this.font, config.motion);
+    const ui = new PuzzleUi(this.texture, this.font, config.motion, this.displayFont);
     this.view = new PuzzleView(this.node, config, {
       reset: () => this.presenter.reset(),
       advance: () => this.presenter.advance(),

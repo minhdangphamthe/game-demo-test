@@ -1,7 +1,6 @@
 const assert = require('node:assert/strict');
 const { mkdirSync, readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
-const { setTimeout: wait } = require('node:timers/promises');
 
 const { chromium } = require('playwright');
 
@@ -205,6 +204,10 @@ async function observeSequences(page) {
       if (!completion.root.active) {
         return;
       }
+      const { button, card, sparks, title } = completion;
+      const display = game.view.daylight ? title.getChildByName('Completion title') : card.getChildByName('Reward label');
+      entry.displayFont = game.displayFont !== game.font && display?.getComponent(cc.Label)?.font === game.displayFont;
+      entry.sparkLayer = [title, card, button].every((node) => node.getSiblingIndex() < sparks.getSiblingIndex());
       const now = performance.now();
       if (entry.title === undefined && completion.title.opacity > 0) {
         entry.title = now;
@@ -260,7 +263,10 @@ async function run() {
     const touch = isTouch ? await page.context().newCDPSession(page) : null;
     const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(url);
+    if (output) {
+      await page.clock.install();
+    }
+    await page.goto(url, { waitUntil: 'commit', timeout: 60000 });
     await page.waitForFunction((mode) => {
       const game = window.cc?.director?.getScene()?.getChildByName('Game')?.getComponent('puzzle-game');
       if (game?.presenter.phase !== 'playing') {
@@ -268,7 +274,7 @@ async function run() {
       }
       const { frames } = game.view.ui;
       return frames.has(mode === 'basic' ? 'galaxy' : 'ice') && (mode !== 'blocks' || frames.has('block-pairV-0'));
-    }, demo);
+    }, demo, { timeout: 75000 });
 
     const layouts = [await checkLayout(page, viewport)];
     if (!output) {
@@ -281,13 +287,21 @@ async function run() {
     await observeSequences(page);
     const points = await screenPoints(page);
     const lead = 500;
+    let replayTime = -lead;
+    const advanceReplay = async (seconds) => {
+      const nextTime = Math.round(seconds * 1000);
+      if (nextTime > replayTime) {
+        await page.clock.runFor(nextTime - replayTime);
+        replayTime = nextTime;
+      }
+    };
     if (output) {
+      await page.clock.pauseAt(Date.now() + 60000);
       await startCapture(page, frames.map((frame) => frame.ptsSeconds), lead);
     }
-    const start = performance.now() + lead;
     for (const [seconds, action, target] of route) {
       if (output) {
-        await wait(Math.max(0, start + seconds * 1000 - performance.now()));
+        await advanceReplay(seconds);
       } else if (action === 'press' || action === 'continue') {
         const phase = action === 'press' ? 'playing' : 'complete';
         await page.waitForFunction((expected) => window.cc.director.getScene().getChildByName('Game')
@@ -296,7 +310,9 @@ async function run() {
       await enter(page, touch, points, action, target);
     }
     if (output) {
+      await advanceReplay(frames.at(-1).ptsSeconds + 0.21);
       await saveCaptures(page, frames, output);
+      await page.clock.resume();
     }
     const checkpoint = await getState(page);
     assert.deepEqual(checkpoint, { phase: 'playing', level: 2, score: 440, solved: [] });
@@ -314,11 +330,14 @@ async function run() {
     for (let level = 0; level < 4; level += 1) {
       const entry = sequences[level];
       assert.ok(entry?.title <= entry?.sparks && entry?.sparks < entry?.reward, JSON.stringify(sequences));
+      assert.equal(entry.displayFont, true, `Display font on level ${level}`);
+      assert.equal(entry.sparkLayer, true, `Spark layer on level ${level}`);
       if (level) {
         assert.equal(entry?.transition, true);
       }
     }
-    const proof = { engine, input: isTouch ? 'touch' : 'mouse', viewport, layouts, sequences, checkpoint, final };
+    const proof = { engine, clock: output ? 'virtual' : 'realtime', input: isTouch ? 'touch' : 'mouse',
+      viewport, layouts, sequences, checkpoint, final };
     console.log(demo, JSON.stringify(proof));
     if (output) {
       writeFileSync(join(output, 'completion.json'), JSON.stringify(proof, null, 2) + '\n');

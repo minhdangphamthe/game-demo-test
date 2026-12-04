@@ -74,6 +74,40 @@ class BoardView {
     return row * this.columns + column;
   }
 
+  pick(point, board) {
+    const index = this.indexAt(point);
+    if (board.tileAt(index) || (index >= 0 && !board.isPlayable(index)) ||
+        this.minPickSize <= Math.min(this.cellSize, this.cellHeight)) {
+      return { index, offset: null };
+    }
+
+    const local = this.root.convertToNodeSpaceAR(point);
+    const radius = (size) => Math.min(size, Math.max(size, this.minPickSize) / 2);
+    const radiusX = radius(this.cellSize);
+    const radiusY = radius(this.cellHeight);
+    let nearest = index;
+    let distance = Infinity;
+    for (let cell = 0; cell < board.cells.length; cell += 1) {
+      if (!board.canPick(cell)) {
+        continue;
+      }
+      const center = this.positionFor(cell);
+      const gap = Math.hypot((center.x - local.x) / radiusX, (center.y - local.y) / radiusY);
+      if (gap <= 1 && gap < distance) {
+        nearest = cell;
+        distance = gap;
+      } else if (gap === distance) {
+        nearest = index;
+      }
+    }
+
+    if (nearest === index) {
+      return { index, offset: null };
+    }
+    const center = this.root.convertToWorldSpaceAR(this.positionFor(nearest));
+    return { index: nearest, offset: { x: point.x - center.x, y: point.y - center.y } };
+  }
+
   positionFor(index) {
     const { cellSize } = this;
     const column = index % this.columns;
