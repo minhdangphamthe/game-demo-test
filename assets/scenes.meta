@@ -3,5 +3,11 @@
   "uuid": "48bfbbfc-80c5-4c21-8f3b-0f8c52aeb754",
   "importer": "folder",
   "isBundle": false,
+  "bundleName": "",
+  "priority": 1,
+  "compressionType": {},
+  "optimizeHotUpdate": {},
+  "inlineSpriteFrames": {},
+  "isRemoteBundle": {},
   "subMetas": {}
 }
