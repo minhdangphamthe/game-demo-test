@@ -56,33 +56,33 @@
     "0": {
       "displayFont": true,
       "sparkLayer": true,
-      "title": 80256,
-      "sparks": 80272,
-      "reward": 81392
+      "title": 80224,
+      "sparks": 80240,
+      "reward": 81360
     },
     "1": {
       "transition": true,
       "displayFont": true,
       "sparkLayer": true,
-      "title": 95200,
-      "sparks": 95216,
-      "reward": 96336
+      "title": 95168,
+      "sparks": 95184,
+      "reward": 96304
     },
     "2": {
       "transition": true,
       "displayFont": true,
       "sparkLayer": true,
-      "title": 99988,
-      "sparks": 100001,
-      "reward": 101122
+      "title": 99939,
+      "sparks": 99953,
+      "reward": 101074
     },
     "3": {
       "transition": true,
       "displayFont": true,
       "sparkLayer": true,
-      "title": 103556,
-      "sparks": 103569,
-      "reward": 104690
+      "title": 103509,
+      "sparks": 103523,
+      "reward": 104643
     }
   },
   "checkpoint": {
