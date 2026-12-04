@@ -1,4 +1,4 @@
-const wordFlight = { hold: 0.14, travel: 0.17, stagger: 0.10, easing: 'quadOut' };
+const wordFlight = { hold: 0.122, travel: 0.155, stagger: 0.10, easing: 'quadOut' };
 
 module.exports = {
   levelVersion: 1,
@@ -13,9 +13,9 @@ module.exports = {
     score: { x: 168, y: 389, width: 115, height: 39, iconX: -40, textX: 16,
       icon: 'reward-crystal', iconHeight: 39 },
     tray: { x: -2, y: 258, viewportOffset: 0.35, width: 372, height: 131, topicWidth: 128 },
-    board: { minTouchTarget: 44, x: -2, y: 1, cellSize: 62, aspect: 1.05, maxWidth: 371, maxHeight: 293,
+    board: { minTouchTarget: 44, x: -2, y: 7, cellSize: 62, aspect: 1.05, maxWidth: 371, maxHeight: 293,
       gap: 5, padding: 5, font: 29, badge: 12 },
-    result: { x: -44, tileSize: 32, tileGap: 2, baseline: 245, rowGap: 38 },
+    result: { x: -44, tileSize: 31, tileGap: 3, baseline: 245, rowGap: 38 },
     completion: {
       titleYRatio: 0.32, cardYRatio: 0.005, cardWidth: 418, cardHeight: 299, buttonYRatio: -0.30,
       rewardStartScale: 0.55, rewardPopScale: 1.045, rewardSettleSeconds: 0.34,
@@ -37,10 +37,10 @@ module.exports = {
     white: '#FFFFFF',
     coral: { face: '#EF7463', shadow: '#A6534A' },
     mint: { face: '#38BE75', shadow: '#288C59' },
-    blue: { face: '#2B64F2', shadow: '#174899' },
+    blue: { face: '#2867FF', shadow: '#174899' },
     amber: { face: '#FA8200', shadow: '#BA5420' },
-    pink: { face: '#F529B3', shadow: '#AF2088' },
-    green: { face: '#78DF28', shadow: '#44AC1C' },
+    pink: { face: '#F332B8', shadow: '#AF2088' },
+    green: { face: '#73E02D', shadow: '#44AC1C' },
     teal: { face: '#46D7D7', shadow: '#279D9F' },
     purple: { face: '#9639E7', shadow: '#63239B' },
   },
@@ -49,7 +49,7 @@ module.exports = {
     snapSeconds: 0.11,
     slideSeconds: 0.07,
     wordFlight,
-    lastWordFlight: { ...wordFlight, settleDelay: 0.18 },
+    lastWordFlight: { ...wordFlight, settleDelay: 0.213 },
     completionDelay: 1.42,
     levelSeconds: 0.18,
     panelSeconds: 0.28,
