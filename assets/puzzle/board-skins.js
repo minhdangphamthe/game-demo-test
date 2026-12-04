@@ -52,18 +52,12 @@ function scatterIce(view, origin, edge, height) {
 }
 
 function breakIce(view, { element, edge, height }) {
-  const board = view.root;
-  const layer = view.effectsLayer;
-  const origin = layer.convertToNodeSpaceAR(element.convertToWorldSpaceAR(cc.v2(0, height * 0.50)));
-  if (view.ui.frames.has('ice-shard-0')) {
-    scatterIce(view, origin, edge, height);
+  if (!view.ui.frames.has('ice-shard-0')) {
     return;
   }
-  view.ui.prepareEffect('ice').then(() => {
-    if (board === view.root && cc.isValid(board, true) && board.activeInHierarchy) {
-      scatterIce(view, origin, edge, height);
-    }
-  }).catch(() => {});
+  const layer = view.effectsLayer;
+  const origin = layer.convertToNodeSpaceAR(element.convertToWorldSpaceAR(cc.v2(0, height * 0.50)));
+  scatterIce(view, origin, edge, height);
 }
 
 module.exports = { makeFrame, breakIce };

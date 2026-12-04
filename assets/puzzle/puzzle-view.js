@@ -204,6 +204,9 @@ class PuzzleView {
   }
 
   preloadThaw() {
+    if (!this.motion.thawFlight || this.ui.frames.has('ice-shard-0')) {
+      return null;
+    }
     return this.ui.prepareEffect('ice').catch(() => {});
   }
 
