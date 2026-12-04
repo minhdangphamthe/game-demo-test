@@ -71,6 +71,7 @@ module.exports = {
     snapSeconds: 0.11,
     slideSeconds: 0.07,
     wordFlight: { hold: 0.18, travel: 0.34, stagger: 0.09, easing: 'quintOut' },
+    lastWordStagger: 0.05,
     revealWordTogether: true,
     completionDelay: 2.75,
     levelSeconds: 0.18,
