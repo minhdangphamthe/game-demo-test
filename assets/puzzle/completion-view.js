@@ -1,3 +1,9 @@
+const SPARK_GROUPS = [
+  { texture: 'win-star', count: 7, first: 0.19, span: 0.96, speed: [0.64, 0.88], size: [36, 66] },
+  { texture: 'glint', count: 13, first: 0.20, span: 1.04, speed: [0.65, 0.92], size: [7, 19] },
+  { texture: 'win-ember', count: 16, first: 0.25, span: 1.40, speed: [0.51, 0.76], size: [27, 59] },
+];
+
 class CompletionView {
   constructor(parent, layout, colors, motion, onContinue, ui) {
     this.ui = ui;
@@ -5,151 +11,132 @@ class CompletionView {
     this.root.active = false;
     this.layout = layout.completion;
     this.motion = motion;
-    this.colors = colors;
-
-    this.daylight = layout.backdrop === 'sky';
     this.centerX = layout.tray.x;
-    this.shade = ui.sprite(this.root, 'Completion backdrop', this.daylight ? 'night' : 'pixel',
-      0, 0, layout.width, layout.height, this.daylight ? colors.white : '#000000');
-    if (!this.daylight) {
-      this.shade.opacity = 207;
-    }
+    this.designHeight = layout.height;
 
-    const { cardWidth, cardHeight } = this.layout;
+    this.shade = ui.sprite(this.root, 'Completion backdrop', 'shade',
+      0, 0, layout.width, layout.height, '#000000');
+    this.shade.opacity = 207;
+
+    const { cardWidth, cardHeight, glowSize } = this.layout;
     this.title = ui.node('Title', this.root);
-    if (this.daylight) {
-      ui.sprite(this.title, 'Banner', 'banner', 0, 0, 316, 64, colors.white);
-    } else {
-      ui.sprite(this.title, 'Title rule', 'pixel', 0, -26, 310, 1, '#A58F91');
-    }
+    ui.sprite(this.title, 'Title rule', 'shade', 0, -26, 310, 1, '#A58F91');
     const title = ui.text(this.title, 'Completion title', 'LEVEL COMPLETED', 0, 0, 34, colors.white);
     title.node.scaleX = 1.06;
 
-    this.card = ui.panel(this.root, 'Reward card', 0, 0, cardWidth, cardHeight,
-      this.daylight ? colors.hud : '#141131', this.daylight ? colors.border : '#8D82DE');
-    ui.sprite(this.card, 'Reward heading', 'reward-title', 0, cardHeight / 2,
-      this.daylight ? 240 : 294, 62, colors.white);
-    ui.text(this.card, 'Reward label', 'YOU EARNED', 0, cardHeight / 2, 43, colors.white, ui.displayFont);
-    if (!this.daylight) {
-      this.rewardLight = ui.sprite(this.card, 'Reward glow', 'reward-light', 0, 20, 390, 299, colors.white);
-    }
+    this.card = ui.sprite(this.root, 'Reward card', 'reward-card', 0, 0, cardWidth, cardHeight, colors.white);
     this.badge = ui.node('Reward badge', this.card, 0, 10);
-    for (const [x, y, size] of [[-17, -13, 38], [13, 16, 44], [21, -19, 34], [-22, 16, 43]]) {
-      ui.sprite(this.badge, 'Reward icon', this.daylight ? 'coin' : 'crystal',
-        x, y, size, size, colors.white);
+    this.rewardLight = ui.sprite(this.badge, 'Reward glow', 'reward-light', 0, 0, glowSize, glowSize, colors.white);
+    for (const [x, y, size, angle] of [[-25, 16, 57, -9], [24, 0, 53, -4], [-17, -14, 61, 8]]) {
+      const icon = ui.sprite(this.badge, 'Reward icon', 'reward-crystal', x, y, size, size, colors.white);
+      icon.angle = angle;
     }
-    const points = ui.panel(this.card, 'Reward amount', 0, -cardHeight * 0.30, 134, 35,
-      this.daylight ? colors.hudBorder : '#27145B');
-    ui.sprite(points, 'Reward currency', this.daylight ? 'coin' : 'crystal', -42, 0, 33, 35, colors.white);
-    this.reward = ui.text(points, 'Awarded points', '', 7, 0, 23, colors.white);
+    const points = ui.sprite(this.card, 'Reward amount', 'reward-amount',
+      0, -cardHeight * 0.30, 134, 35, colors.white);
+    ui.sprite(points, 'Reward currency', 'reward-crystal', -45, 0, 40, 40, colors.white);
+    this.reward = ui.text(points, 'Awarded points', '', 7, 0, 34, colors.white, ui.displayFont);
 
-    this.button = ui.sprite(this.root, 'Continue', 'continue-button', 0, 0, 308, 83, colors.white);
-    ui.text(this.button, 'Continue label', 'CONTINUE', 0, 2, 44, colors.white, ui.displayFont);
+    ui.sprite(this.card, 'Reward heading', 'reward-title', 0, cardHeight / 2, 294, 62, colors.white);
+    const heading = ui.text(this.card, 'Reward label', 'YOU EARNED', 0, cardHeight / 2, 40, colors.white, ui.displayFont);
+    heading.node.scaleX = 0.88;
+
+    this.button = ui.sprite(this.root, 'Continue', 'continue-button', 0, 0, 296, 83, colors.white);
+    ui.text(this.button, 'Continue label', 'CONTINUE', 0, 2, 39, colors.white, ui.displayFont);
     this.continueButton = ui.action(this.button, onContinue);
+    this.continueButton.disabledColor = this.continueButton.normalColor;
     this.sparks = ui.node('Completion sparks', this.root);
   }
 
-  fitViewport(height) {
+  fitViewport(height, width) {
     const { titleYRatio, cardYRatio, buttonYRatio } = this.layout;
-    this.shade.height = height;
+    this.shade.setContentSize(width, height);
     this.title.setPosition(this.centerX, titleYRatio * height);
     this.card.setPosition(this.centerX, cardYRatio * height);
     this.button.setPosition(this.centerX, buttonYRatio * height);
   }
 
   show(reward, hasNext, onReady, levelIndex) {
-    const { completionDelay, panelSeconds, continueRevealDelay } = this.motion;
+    const { completionDelay, panelSeconds } = this.motion;
+    const { rewardStartScale, rewardPopScale, rewardSettleSeconds, glowDegreesPerSecond } = this.layout;
     this.root.active = true;
     this.title.opacity = 0;
-    this.title.scale = 0.86;
+    this.title.scale = 0.20;
     this.card.opacity = 0;
-    this.card.scale = 0.90;
-    this.button.active = false;
+    this.card.scale = rewardStartScale;
     this.button.opacity = 0;
+    this.button.scale = rewardStartScale;
+    this.button.active = false;
     this.continueButton.interactable = false;
     this.reward.string = `+${reward}`;
+    this.rewardLight.angle = 0;
 
     cc.tween(this.title).to(panelSeconds, { opacity: 255, scale: 1 }, { easing: 'backOut' }).start();
     this.emitSparks(levelIndex);
-    if (this.rewardLight) {
-      this.rewardLight.opacity = 0;
-      cc.tween(this.rewardLight).delay(completionDelay)
-        .to(panelSeconds, { opacity: 255 }, { easing: 'cubicOut' }).start();
-    }
-    const rewardSequence = cc.tween(this.card).delay(completionDelay)
-      .call(() => this.emitRewardSparks())
-      .to(panelSeconds, { opacity: 255, scale: this.layout.rewardPopScale }, { easing: 'cubicOut' })
-      .call(() => this.ui.pulse(this.badge, this.motion.rewardPulseSeconds, 1.12));
-    const settle = cc.tween().to(this.layout.rewardSettleSeconds, { scale: 1 }, { easing: 'quadIn' });
-
+    const reveal = () => cc.tween().parallel(
+      cc.tween().to(0.09, { opacity: 255 }, { easing: 'quadOut' }),
+      cc.tween().to(panelSeconds, { scale: rewardPopScale }, { easing: 'cubicOut' }),
+    );
+    cc.tween(this.rewardLight)
+      .repeatForever(cc.tween().to(360 / glowDegreesPerSecond, { angle: -360 }).set({ angle: 0 }))
+      .start();
+    cc.tween(this.card).delay(completionDelay).then(reveal())
+      .call(() => {
+        this.ui.pulse(this.badge, this.motion.rewardPulseSeconds, 1.07);
+        if (!hasNext) {
+          onReady();
+        }
+      })
+      .to(rewardSettleSeconds, { scale: 1 }, { easing: 'quadOut' }).start();
     if (hasNext) {
-      const revealButton = cc.tween().delay(continueRevealDelay).call(() => {
+      cc.tween(this.button).delay(completionDelay).call(() => {
         this.button.active = true;
-        cc.tween(this.button).to(panelSeconds, { opacity: 255 }, { easing: 'cubicOut' })
-          .call(() => {
-            this.continueButton.interactable = true;
-            onReady();
-          }).start();
-      });
-      rewardSequence.parallel(settle, revealButton);
-    } else {
-      rewardSequence.call(onReady).then(settle);
+        this.button.opacity = 0;
+      }).then(reveal()).call(() => {
+        this.continueButton.interactable = true;
+        onReady();
+      }).to(rewardSettleSeconds, { scale: 1 }, { easing: 'quadOut' }).start();
     }
-    rewardSequence.start();
   }
 
   hide() {
     this.root.active = false;
-    for (const node of [this.title, this.card, this.badge, this.button, this.rewardLight]) {
-      if (node) {
-        cc.Tween.stopAllByTarget(node);
-      }
+    for (const node of [this.title, this.card, this.badge, this.button, this.rewardLight, ...this.sparks.children]) {
+      cc.Tween.stopAllByTarget(node);
     }
-    this.sparks.children.forEach((spark) => cc.Tween.stopAllByTarget(spark));
     this.sparks.destroyAllChildren();
   }
 
-  emitRewardSparks() {
-    const { count, travelSeconds, holdSeconds } = this.layout.rewardBurst;
-    for (let index = 0; index < count; index += 1) {
-      const angle = (index + 0.5) * Math.PI * 2 / count;
-      const x = Math.cos(angle) * this.card.width * 0.50;
-      const y = Math.sin(angle) * this.card.height * 0.62;
-      const warm = index % 3 === 0;
-      const size = this.card.height * (warm ? 0.12 : 0.052);
-      const spark = this.ui.sprite(this.sparks, 'Reward spark', warm ? 'star' : 'glint',
-        this.card.x + x * 0.56, this.card.y + y * 0.56, size, size, warm ? '#FFAA73' : '#FFFFFF');
-      spark.opacity = 0;
-      spark.scale = 0.55;
-      cc.tween(spark)
-        .to(travelSeconds, { x: this.card.x + x, y: this.card.y + y, opacity: 235, scale: 1 }, { easing: 'quadOut' })
-        .delay(holdSeconds)
-        .to(travelSeconds, { opacity: 0, scale: 0.65 }, { easing: 'quadIn' })
-        .call(() => spark.destroy()).start();
-    }
-  }
-
   emitSparks(levelIndex) {
-    const { bursts } = this.layout;
-    const waves = bursts[Math.min(bursts.length - 1, levelIndex)];
-    const palette = { warm: this.daylight ? '#FFE879' : '#FFAA73', blue: '#76DAFF', white: '#FFFFFF' };
-    for (const { at, hold, points } of waves) {
-      points.forEach(([x, y, size, color], index) => {
-        const targetX = x - this.shade.width / 2;
-        const targetY = this.shade.height / 2 - y;
-        const originY = -this.shade.height / 2 - size;
-        const travel = Math.min(at, (targetY - originY) / (this.shade.height * 0.62));
-        const delay = at - travel;
-        const drift = (index % 2 === 0 ? -1 : 1) * travel * 31;
-        const shape = color === 'white' && size <= 25 ? 'glint' : 'star';
-        const star = this.ui.sprite(this.sparks, 'Spark', shape, targetX - drift, originY, size, size, palette[color]);
-        star.opacity = 0;
-        const flight = cc.tween().to(travel, { x: targetX, y: targetY, angle: 15 - index % 7 * 5 });
-        const fadeIn = cc.tween().to(Math.min(travel, 0.07), { opacity: 255 });
-        cc.tween(star).delay(delay).parallel(flight, fadeIn)
-          .delay(hold).to(0.17, { y: targetY + 58, scale: 0.68, opacity: 0 }, { easing: 'quadIn' })
-          .call(() => star.destroy()).start();
-      });
+    let seed = levelIndex + 1;
+    const random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 0x100000000;
+    };
+    const vary = (min, max) => min + (max - min) * random();
+    const { width, height } = this.shade;
+    for (const group of SPARK_GROUPS) {
+      for (let index = 0; index < group.count; index += 1) {
+        const progress = (index + random()) / group.count;
+        const delay = group.first + Math.pow(progress, 1.4) * group.span;
+        const size = vary(...group.size);
+        const startX = vary(-0.49, 0.49) * width;
+        const startY = -height / 2 - size / 2;
+        const travel = (height + size) / (this.designHeight * vary(...group.speed));
+        const drift = travel * vary(-0.11, 0.15) * this.layout.cardWidth;
+        const color = group.texture === 'win-star'
+          ? (index % 3 === 1 ? '#FFF0C9' : '#FF774F') : '#FFFFFF';
+        const spark = this.ui.sprite(this.sparks, 'Spark', group.texture, startX, startY, size, size, color);
+        spark.opacity = 0;
+        spark.angle = vary(-30, 30);
+        const rise = cc.tween().to(travel, {
+          x: startX + drift, y: height / 2 + size / 2, angle: spark.angle + vary(-75, 75),
+        });
+        const fadeOut = 0.28;
+        const fade = cc.tween().to(0.08, { opacity: vary(183, 255) })
+          .delay(travel - 0.08 - fadeOut)
+          .to(fadeOut, { opacity: 0, scale: 0.78 }, { easing: 'quadIn' });
+        cc.tween(spark).delay(delay).parallel(rise, fade).call(() => spark.destroy()).start();
+      }
     }
   }
 }

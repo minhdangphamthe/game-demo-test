@@ -252,7 +252,8 @@ async function run() {
   const output = process.env.GAME_SCREENSHOTS;
   const url = process.argv[2] || 'http://127.0.0.1:7456/';
   const isTouch = process.env.GAME_TOUCH === '1';
-  const manifest = JSON.parse(readFileSync(join(__dirname, '../docs/screenshots/video/manifest.json'), 'utf8'));
+  const source = process.env.GAME_REFERENCE_MANIFEST || join(__dirname, '../docs/screenshots/video/manifest.json');
+  const manifest = JSON.parse(readFileSync(source, 'utf8'));
   const { width, height, frames } = manifest;
   const args = process.env.CHROMIUM_SOFTWARE_GL
     ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [];

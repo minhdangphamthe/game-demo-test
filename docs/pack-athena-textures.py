@@ -171,19 +171,99 @@ def draw_icons(sheet, regions):
 
 
 def draw_reward_light(sheet, regions):
-    size = 116
+    size = regions["reward-light"][2]
     image = Image.new("RGBA", (size, size))
     pixels = []
     for y in range(size):
         for x in range(size):
-            horizontal, vertical = x - size / 2, y - size / 2
+            horizontal, vertical = x + 0.5 - size / 2, y + 0.5 - size / 2
             radius = math.hypot(horizontal, vertical) / (size / 2)
             angle = math.atan2(vertical, horizontal)
-            spokes = (0.5 + 0.5 * math.cos(angle * 13)) ** 4
-            strength = max(0, 1 - radius) ** 1.65
-            pixels.append((77, 112, 251, round(200 * strength * (0.40 + 0.60 * spokes))))
+            beams = (0.5 + 0.5 * math.cos(9 * angle + 0.4 * math.sin(3 * angle))) ** 3
+            highlights = (0.5 + 0.5 * math.cos(14 * angle + 0.5)) ** 5
+            strength = max(0, 1 - radius / 0.90) ** 1.65
+            pixels.append((54, 96, 255, round(strength * (46 + 170 * beams + 36 * highlights))))
     image.putdata(pixels)
     place_art(sheet, regions["reward-light"], image)
+
+
+def draw_reward_card(sheet, regions):
+    _, _, width, height = regions["reward-card"]
+    scale = 3
+    width, height = width * scale, height * scale
+    size = (width, height)
+    border = gradient(size, [(0, (45, 143, 231)), (.55, (131, 125, 239)), (1, (174, 130, 242))], horizontal=True)
+    fade = gradient(size, [(0, (0, 0, 0)), (.75, (220, 220, 220)), (1, (255, 255, 255))]).convert("L")
+    border = Image.composite(Image.new("RGBA", size, "#ADA1F9"), border, fade)
+    inset = rounded_mask(size, (0, 0, width - 1, height - 1), 16 * scale)
+    border.putalpha(inset)
+    fill = Image.new("RGBA", size, "#15132F")
+    margin = round(2.5 * scale)
+    border.paste(fill, mask=rounded_mask(size, (margin, margin, width - margin - 1, height - margin - 1), 14 * scale))
+    place_art(sheet, regions["reward-card"], border)
+
+    _, _, width, height = regions["reward-amount"]
+    strip = Image.new("RGBA", (width, height))
+    pen = ImageDraw.Draw(strip)
+    for x in range(width):
+        progress = x / (width - 1)
+        alpha = min(1, progress * 5, (1 - progress) * 2.2)
+        pen.line((x, 1, x, height - 2), fill=(102, 49, 243, round(230 * alpha)))
+    place_art(sheet, regions["reward-amount"], strip)
+
+
+def draw_reward_crystal(sheet, regions):
+    size = (128, 128)
+    orbits = Image.new("L", size)
+    lobes = Image.new("L", size)
+    ring = Image.new("L", size)
+    ImageDraw.Draw(ring).ellipse((13, 43, 114, 82), outline=255, width=7)
+    body = Image.new("L", size)
+    ImageDraw.Draw(body).ellipse((13, 43, 114, 82), fill=255)
+    for angle in (9, 69, 129):
+        orbits = ImageChops.lighter(orbits, ring.rotate(angle, resample=Image.Resampling.BICUBIC))
+        lobes = ImageChops.lighter(lobes, body.rotate(angle, resample=Image.Resampling.BICUBIC))
+    image = Image.new("RGBA", size)
+    image.paste("#3F429D", (0, 4, 128, 128), lobes.filter(ImageFilter.MaxFilter(13)).crop((0, 0, 128, 124)))
+    surface = gradient(size, [(0, (114, 207, 184)), (.55, (169, 226, 240)), (1, (204, 192, 237))], horizontal=True)
+    image.paste(surface, mask=lobes)
+    image.paste("#D1F6FF", mask=orbits.filter(ImageFilter.MaxFilter(9)))
+    image.paste("#326D96", mask=orbits.filter(ImageFilter.MaxFilter(5)))
+    image.paste("#8EE5F1", mask=orbits)
+    draw = ImageDraw.Draw(image)
+    draw.ellipse((47, 46, 80, 79), fill="#548DB8", outline="#CCFAFF", width=3)
+    draw.regular_polygon((64, 63, 12), n_sides=6, rotation=30, fill="#B9F5FF")
+    place_art(sheet, regions["reward-crystal"], image)
+
+
+def draw_win_sparks(sheet, regions):
+    size = (128, 128)
+    star_mask = Image.new("L", size)
+    points = []
+    for index in range(10):
+        angle = index * math.pi / 5 - math.pi / 2
+        radius = 47 if index % 2 == 0 else 22
+        points.append((64 + radius * math.cos(angle), 64 + radius * math.sin(angle)))
+    ImageDraw.Draw(star_mask).polygon(points, fill=255)
+    star = Image.new("RGBA", size, "#FFB870")
+    star.putalpha(star_mask.filter(ImageFilter.GaussianBlur(13)).point(lambda value: round(value * 0.65)))
+    face = Image.new("RGBA", size, "#FFF6E2")
+    face.putalpha(star_mask)
+    star.alpha_composite(face)
+    place_art(sheet, regions["win-star"], star)
+
+    ember = Image.new("RGBA", size, "#FFC363")
+    glow = []
+    for y in range(128):
+        for x in range(128):
+            dist = math.hypot(x - 64, y - 64) / 64
+            glow.append(round(148 * max(0, 1 - dist) ** 2))
+    mask = Image.new("L", size)
+    mask.putdata(glow)
+    ember.putalpha(mask)
+    ImageDraw.Draw(ember).polygon([(64, 51), (68, 60), (76, 64), (68, 68),
+                                  (64, 77), (60, 68), (51, 64), (60, 60)], fill="#FFF4CC")
+    place_art(sheet, regions["win-ember"], ember)
 
 
 def draw_controls(sheet, regions, button):
@@ -233,6 +313,9 @@ def pack_ui(textures, destination, regions):
     draw_badges(sheet, regions)
     draw_icons(sheet, regions)
     draw_reward_light(sheet, regions)
+    draw_reward_card(sheet, regions)
+    draw_reward_crystal(sheet, regions)
+    draw_win_sparks(sheet, regions)
     sheet.save(destination, optimize=True)
 
 

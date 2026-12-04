@@ -1,6 +1,7 @@
 module.exports = {
   ui: {
     pixel: [2, 2, 4, 4],
+    shade: [3, 3, 2, 2],
     rounded: [10, 2, 48, 48],
     reset: [62, 2, 30, 30],
     diamond: [96, 2, 36, 50],
@@ -8,10 +9,16 @@ module.exports = {
     glint: [241, 2, 52, 52],
     'button-paper': [300, 2, 48, 50],
     'button-blue': [352, 2, 48, 50],
+    'reward-card': [8, 111, 418, 299],
     well: [118, 421, 60, 60],
     'tile-face': [246, 421, 60, 60],
     button: [310, 421, 48, 48],
     'continue-button': [376, 421, 76, 76],
+    'reward-light': [8, 494, 128, 128],
+    'reward-crystal': [141, 508, 88, 88],
+    'reward-amount': [236, 508, 134, 35],
+    'win-star': [240, 550, 64, 64],
+    'win-ember': [307, 550, 64, 64],
     'galaxy': [516, 2, 486, 868],
     'sky': [2, 627, 4, 256],
     'night': [10, 627, 4, 256],
@@ -26,6 +33,5 @@ module.exports = {
     'tray-light': [326, 695, 76, 76],
     'tray-dark': [407, 698, 72, 72],
     'board-dark': [326, 778, 64, 64],
-    'reward-light': [394, 778, 116, 116],
   },
 };
