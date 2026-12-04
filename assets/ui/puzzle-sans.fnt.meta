@@ -1,6 +1,7 @@
 {
-  "ver": "2.1.0",
+  "ver": "2.1.2",
   "uuid": "a534316a-e617-471d-ba7d-2a0a5a9937a5",
+  "importer": "bitmap-font",
   "textureUuid": "36188e0f-1384-45f9-b915-c78424f181f3",
   "fontSize": 40,
   "subMetas": {}
