@@ -23,7 +23,7 @@ class PuzzleUi {
 
   addSheet(texture, entries) {
     for (const [name, [x, y, width, height]] of Object.entries(entries)) {
-      const frame = new cc.SpriteFrame(texture, cc.rect(x, y, width, height));
+      const frame = new cc.SpriteFrame(texture, cc.rect(x, y, width, height), false, cc.v2(), cc.size(width, height));
       if (insets[name]) {
         const [top, bottom, sides] = insets[name];
         frame.insetTop = top;
@@ -125,13 +125,15 @@ class PuzzleUi {
   }
 
   text(parent, name, value, x, y, size, fill, font = this.font) {
-    const element = this.node(name, parent, x, y);
+    const element = new cc.Node(name);
+    element.setPosition(x, y);
     this.tint(element, fill);
     const label = element.addComponent(cc.Label);
     label.font = font;
     label.fontSize = size;
     label.lineHeight = Math.ceil(size * 1.18);
     label.string = value;
+    parent.addChild(element);
     return label;
   }
 

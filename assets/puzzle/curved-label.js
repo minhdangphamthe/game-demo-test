@@ -15,7 +15,6 @@ module.exports = cc.Class({
         const x = left + width / 2;
         const relative = x / halfWidth;
         const glyph = new cc.Node('Glyph');
-        this.node.addChild(glyph);
         glyph.setPosition(x, rise * (1 - relative * relative));
         glyph.angle = Math.atan(-2 * rise * relative / halfWidth) * 180 / Math.PI;
         glyph.color = cc.color().fromHEX(color);
@@ -24,6 +23,7 @@ module.exports = cc.Class({
         label.fontSize = size;
         label.lineHeight = Math.ceil(size * 1.18);
         label.string = character;
+        this.node.addChild(glyph);
       }
       left += width;
     }

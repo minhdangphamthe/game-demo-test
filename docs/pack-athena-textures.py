@@ -196,7 +196,8 @@ def draw_controls(sheet, regions, button):
 def pack_ui(textures, destination, regions):
     sheet = Image.new("RGBA", (1024 if "galaxy" in regions else 512, 896))
     old = read(destination)
-    for name in ("pixel", "rounded", "diamond", "pulse"):
+    baked = [name for name in regions if name.startswith("grid-rim-")]
+    for name in ("pixel", "rounded", "diamond", "pulse", *baked):
         x, y, width, height = regions[name]
         sheet.paste(old.crop((x, y, x + width, y + height)), (x, y))
     core = textures

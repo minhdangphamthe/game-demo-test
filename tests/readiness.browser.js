@@ -15,6 +15,15 @@ const wantedSkins = PuzzleUi.levelSkins(config.levels[0]).map((name) =>
 async function firstBoard(context) {
   await context.addInitScript((names) => {
     window.loadingFrames = [];
+    window.canvasTextDraws = 0;
+    const canvas = window.CanvasRenderingContext2D.prototype;
+    for (const name of ['fillText', 'strokeText']) {
+      const draw = canvas[name];
+      canvas[name] = function (...args) {
+        window.canvasTextDraws += 1;
+        return draw.apply(this, args);
+      };
+    }
     let observing = false;
     function observe() {
       const { cc } = window;
@@ -94,19 +103,24 @@ async function checkLoading(browser) {
       return {
         progress: loader.fill.fillRange,
         sprite: loader.fill instanceof cc.Sprite && loader.fill.type === cc.Sprite.Type.FILLED,
-        bold: loader.status.enableBold && loader.logo.enableBold,
+        bitmap: loader.status.font instanceof cc.BitmapFont && loader.status.font === loader.logo.font,
+        fontName: loader.status.font.name,
         text: loader.status.string,
       };
     });
     assert.equal(appearance.sprite, true);
-    assert.equal(appearance.bold, true);
+    assert.equal(appearance.bitmap, true);
+    assert.equal(appearance.fontName, 'loading-sans');
     assert.match(appearance.text, /^LOADING\.\.\. \d+%$/);
     if (process.env.GAME_LOADING_SCREENSHOT) {
       await page.screenshot({ path: process.env.GAME_LOADING_SCREENSHOT });
     }
     release();
     await page.waitForFunction(() => window.boardReadyAt);
-    const { frames, entered } = await page.evaluate(() => ({ frames: window.loadingFrames, entered: window.gameEnteredAt }));
+    const { frames, entered, canvasTextDraws } = await page.evaluate(() => ({
+      frames: window.loadingFrames, entered: window.gameEnteredAt, canvasTextDraws: window.canvasTextDraws,
+    }));
+    assert.equal(canvasTextDraws, 0, 'Canvas 2D painted text during startup');
     const completed = frames.filter(({ ratio }) => ratio === 1);
     assert.ok(frames.every(({ ratio }, i) => i === 0 || ratio >= frames[i - 1].ratio), 'Progress must not go backward');
     assert.ok(new Set(frames.map(({ ratio }) => ratio)).size > 3, 'Progress did not render intermediate steps');
@@ -114,7 +128,7 @@ async function checkLoading(browser) {
     assert.equal(completed[0].text, 'LOADING... 100%');
     const handoffMs = entered - completed[0].time;
     assert.ok(handoffMs >= 0 && handoffMs < 100, 'The game did not enter immediately after 100%');
-    return { appearance, renderedSteps: new Set(frames.map(({ ratio }) => ratio)).size, handoffMs: Math.round(handoffMs), frames };
+    return { appearance, renderedSteps: new Set(frames.map(({ ratio }) => ratio)).size, handoffMs: Math.round(handoffMs), canvasTextDraws, frames };
   } finally {
     release();
     await context.close();
