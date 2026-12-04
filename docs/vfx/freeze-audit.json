@@ -1,23 +1,32 @@
 {
   "demo": "freeze",
   "transport": "local Web Mobile files",
+  "touchAssist": {
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "pickedFromAdjacentEmptyCell": true,
+    "tileStayedInPlaceOnTap": true
+  },
   "words": [
     "PEA",
     "LILY"
   ],
+  "continueWithOverlaidStar": true,
   "events": {
-    "blocked": 299.2999999821186,
-    "combo": 352.19999998807907,
-    "pick": 370.39999997615814,
-    "snap": 458,
-    "shards": 12083.699999988079,
-    "flight": 12854.799999982119,
-    "title": 23438,
-    "sparks": 23594.59999999404,
-    "sparkBurst": 24080.899999976158,
-    "card": 26344.5,
-    "rewardReady": 26866.5,
-    "score": 39496
+    "pick": 309.30000001192093,
+    "blocked": 318.2000000178814,
+    "combo": 361.80000001192093,
+    "snap": 414.80000001192093,
+    "shards": 711.7000000178814,
+    "flight": 1478.5999999940395,
+    "title": 4412.4000000059605,
+    "sparks": 4566,
+    "sparkBurst": 5048,
+    "card": 7326.0999999940395,
+    "rewardReady": 7845.5,
+    "score": 18451.70000001788
   },
   "passed": true,
   "pageErrors": []

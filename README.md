@@ -17,6 +17,21 @@ UI, layout, position, and transformation against the corresponding
 native Web Mobile replay. The geometry target is 90% in each metric for every frame.
 The evidence images retain the original colors.
 
+The published Web Mobile release has 79 of 105 checkpoints at 90% or higher
+in all four geometry metrics. Each report contains 35 native-resolution pairs.
+
+- [Basic Gameplay checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/01-basic-gameplay/docs/video-parity/README.md) passed 24 of 35. The replay finished four levels at 460 points.
+- [Dynamic Grid and Freeze checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/02-dynamic-grid-freeze/docs/video-parity/README.md) passed 20 of 35. The replay finished two levels at 380 points.
+- [Connected Blocks checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/03-connected-blocks/docs/video-parity/README.md) passed all 35. The replay finished two levels at 360 points.
+
+All three demos passed the 320 × 568 assisted-touch check and an actual
+Continue tap with a star drawn over the button. The [responsive evidence](docs/responsive)
+records 182 checks across portrait and landscape viewports, with zero flagged layouts.
+The completion replays verified the display fonts and spark ordering on all
+eight levels. Freeze and Connected Blocks also verified the curved title.
+
+[Open the three demos on Netlify](https://effulgent-tapioca-04a078.netlify.app/)
+
 `docs/extract-video-frames.py` regenerates the reference PNGs from the MOVs.
 Each branch's `README.txt` explains how to build, play, and reproduce parity.
 

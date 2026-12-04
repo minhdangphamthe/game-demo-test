@@ -1,21 +1,31 @@
 {
   "demo": "basic",
   "transport": "local Web Mobile files",
+  "touchAssist": {
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "pickedFromAdjacentEmptyCell": true,
+    "tileStayedInPlaceOnTap": true
+  },
   "words": [
     "ONE",
     "TWO"
   ],
+  "continueWithOverlaidStar": true,
   "events": {
-    "blocked": 7242.9000000059605,
-    "combo": 7296.5,
-    "pick": 7314.5,
-    "snap": 7439.5999999940395,
-    "flight": 7637.5999999940395,
-    "title": 9237.5,
-    "sparks": 9269.40000000596,
-    "card": 10520.59999999404,
-    "rewardReady": 10911.800000011921,
-    "score": 11126.59999999404
+    "pick": 351.89999997615814,
+    "blocked": 375.2999999821186,
+    "combo": 440.5,
+    "snap": 547,
+    "flight": 757.6999999880791,
+    "title": 11746,
+    "sparks": 11777.799999982119,
+    "sparkBurst": 12898.299999982119,
+    "card": 13038.699999988079,
+    "rewardReady": 13248.299999982119,
+    "score": 13646.199999988079
   },
   "passed": true,
   "pageErrors": []
