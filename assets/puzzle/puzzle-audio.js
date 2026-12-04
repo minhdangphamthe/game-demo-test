@@ -3,7 +3,6 @@ class PuzzleAudio {
     this.sounds = sounds;
     this.music = music;
     this.musicId = null;
-    this.musicRequested = false;
     this.muted = false;
     this.clips = new Map();
     this.playingEffects = new Set();
@@ -46,8 +45,7 @@ class PuzzleAudio {
   }
 
   startMusic() {
-    this.musicRequested = true;
-    if (this.disposed || this.muted || this.musicId !== null) {
+    if (this.disposed || this.muted || !this.music || this.musicId !== null) {
       return;
     }
     this.loadClip(this.music.asset).then((clip) => {
@@ -68,7 +66,7 @@ class PuzzleAudio {
     }
     if (this.musicId !== null) {
       cc.audioEngine.setVolume(this.musicId, this.muted ? 0 : this.music.volume);
-    } else if (this.musicRequested && !this.muted) {
+    } else if (!this.muted) {
       this.startMusic();
     }
     return !this.muted;

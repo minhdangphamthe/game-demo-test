@@ -39,9 +39,12 @@ class PuzzleView {
 
     const { stage, score } = layout;
     this.settings = this.makeControl('Settings', stage.settingsX, 'gear');
+    const muteBadge = ui.panel(this.settings, 'Muted badge', 0, -stage.height / 2 - 12,
+      58, 22, colors.hud, colors.hudBorder);
+    ui.text(muteBadge, 'Muted label', 'MUTED', 0, 0, 13, colors.hudInk);
+    muteBadge.active = false;
     ui.action(this.settings, () => {
-      const enabled = actions.toggleSound();
-      this.settings.getChildByName('Control icon').opacity = enabled ? 255 : 140;
+      muteBadge.active = !actions.toggleSound();
     });
     this.reset = this.makeControl('Reset', stage.x, 'reset');
     this.resetButton = ui.action(this.reset, actions.reset);
