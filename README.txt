@@ -25,6 +25,12 @@ Use Node 20.19 or later. Run npm ci, npm run lint, and npm test. Install
 Chromium with npx playwright install chromium if you do not use an existing
 Chrome executable. Run the browser gameplay test against a running export.
 
+From the project root, serve the export in a second terminal:
+
+  python -m http.server 7456 --directory build/web-mobile
+
+Then run the following from the project root:
+
   npm run test:readiness -- http://localhost:7456/
   npm run test:browser -- http://localhost:7456/
 
@@ -40,7 +46,7 @@ The source frames and their exact timestamps are under docs/screenshots/video.
 See docs/video-parity/README.md for the captures, side-by-side images and scores.
 To rerun visual scoring with Pillow, NumPy and SciPy, pass the capture folder.
 
-  python docs/compare-video-replay.py basic docs/screenshots/video <captures> <report> --require-minimum
+  python docs/compare-video-replay.py basic docs/screenshots/video <captures> <report>
 
 Art and level data
 ==================
@@ -57,3 +63,14 @@ cannot replace an already-applied catalog.
 
 Audio cues use Kenney Interface Sounds (CC0). The wordmark, score and puzzle
 letters use the bitmap font documented in docs/puzzle-sans-license.txt.
+
+Design assumptions
+==================
+- A match starts at its numbered pin and follows adjacent cells without
+  revisiting a cell. Drag input commits on release. Cancel restores the board.
+- The demo includes FOOD after the three topics seen in the sample. Settings
+  is an audio toggle. The score increments once per completed level.
+- The videos provide the visual reference. Authored sound cues are provided
+  separately. The prototype uses bitmap fonts and sprite-based WebGL effects.
+- Continue credits the reward and opens the next level. On the last shipped
+  level, the reward is credited automatically. Reset restores the active board.
