@@ -17,10 +17,10 @@ UI, layout, position, and transformation against the corresponding
 native Web Mobile replay. The geometry target is 90% in each metric for every frame.
 The evidence images retain the original colors.
 
-The published Web Mobile release has 79 of 105 checkpoints at 90% or higher
+The published Web Mobile release has 80 of 105 checkpoints at 90% or higher
 in all four geometry metrics. Each report contains 35 native-resolution pairs.
 
-- [Basic Gameplay checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/01-basic-gameplay/docs/video-parity/README.md) passed 24 of 35. The replay finished four levels at 460 points.
+- [Basic Gameplay checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/01-basic-gameplay/docs/video-parity/README.md) passed 25 of 35. The replay finished four levels at 460 points.
 - [Dynamic Grid and Freeze checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/02-dynamic-grid-freeze/docs/video-parity/README.md) passed 20 of 35. The replay finished two levels at 380 points.
 - [Connected Blocks checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/03-connected-blocks/docs/video-parity/README.md) passed all 35. The replay finished two levels at 360 points.
 
@@ -46,7 +46,7 @@ The stills compare individual effects at their visible phases.
 
 Each demo links its ordered verification report from `HANDOFF.md`. Checked items are implemented. The first item is a measured performance gate.
 
-- [ ] Reach a playable board in under one second on the target startup profile.
+- [x] Reach a playable board in under one second on the target startup profile. The 15 Windows Chrome visits at 390 × 844 over loopback took 313–888 ms. [Basic](docs/readiness/basic.json) · [Freeze](docs/readiness/freeze.json) · [Connected Blocks](docs/readiness/blocks.json)
 - [x] Show a loading logo and progress bar.
 - [x] Preload the gameplay scene and upcoming level skins.
 - [x] Pack UI sprites into shared sheets.
