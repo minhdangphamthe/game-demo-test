@@ -57,18 +57,18 @@
       "displayFont": true,
       "curvedTitle": true,
       "sparkLayer": true,
-      "title": 92736,
-      "sparks": 92752,
-      "reward": 95489
+      "title": 92656,
+      "sparks": 92672,
+      "reward": 95410
     },
     "1": {
       "transition": true,
       "displayFont": true,
       "curvedTitle": true,
       "sparkLayer": true,
-      "title": 98996,
-      "sparks": 99009,
-      "reward": 101746
+      "title": 98916,
+      "sparks": 98931,
+      "reward": 101666
     }
   },
   "checkpoint": {
