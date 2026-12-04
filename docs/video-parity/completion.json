@@ -1,14 +1,80 @@
 {
   "engine": "2.4.15",
+  "clock": "virtual",
   "input": "mouse",
   "viewport": {
     "width": 452,
     "height": 812
   },
+  "layouts": [
+    {
+      "viewport": {
+        "width": 452,
+        "height": 812
+      },
+      "boxes": {
+        "settings": [
+          11,
+          18,
+          58,
+          69
+        ],
+        "reset": [
+          65,
+          18,
+          112,
+          69
+        ],
+        "level": [
+          153,
+          19,
+          299,
+          68
+        ],
+        "score": [
+          344,
+          22,
+          448,
+          63
+        ],
+        "tray": [
+          66,
+          109,
+          387,
+          255
+        ],
+        "board": [
+          147,
+          326,
+          307,
+          460
+        ]
+      }
+    }
+  ],
+  "sequences": {
+    "0": {
+      "displayFont": true,
+      "curvedTitle": true,
+      "sparkLayer": true,
+      "title": 122048,
+      "sparks": 122192,
+      "reward": 124801
+    },
+    "1": {
+      "transition": true,
+      "displayFont": true,
+      "curvedTitle": true,
+      "sparkLayer": true,
+      "title": 128707,
+      "sparks": 128848,
+      "reward": 131457
+    }
+  },
   "checkpoint": {
     "phase": "complete",
     "level": 0,
-    "score": 370,
+    "score": 360,
     "solved": [
       "PEA",
       "LILY"
@@ -16,11 +82,12 @@
   },
   "final": {
     "phase": "complete",
-    "level": 0,
-    "score": 370,
+    "level": 1,
+    "score": 380,
     "solved": [
-      "PEA",
-      "LILY"
+      "SUN",
+      "SKY",
+      "MOON"
     ]
   }
 }
