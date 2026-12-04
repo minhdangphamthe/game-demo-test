@@ -11,3 +11,5 @@ The five Windows Chrome visits for each demo use a 390 × 844 touch viewport and
 | Basic Gameplay | 350–777 ms | 72–167 ms | 11 ms | [Screenshot](basic-loading.png) · [Trace](basic.json) |
 | Dynamic Grid and Freeze | 403–810 ms | 101–164 ms | 19 ms | [Screenshot](freeze-loading.png) · [Trace](freeze.json) |
 | Connected Blocks | 388–744 ms | 92–166 ms | 39 ms | [Screenshot](blocks-loading.png) · [Trace](blocks.json) |
+
+On the [published site](https://6b1233aca4515b32c8993357--effulgent-tapioca-04a078.netlify.app/), all 15 Chrome visits spent 189–1,295 ms in the Loading scene. The 100% frame handed off within 13–22 ms. Full navigation took 2,115–5,635 ms, including time before the Loading scene appears. The deployed files and the three missing splash-image routes were also verified. [Live trace](live.json)

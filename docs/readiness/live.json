@@ -1,0 +1,134 @@
+{
+  "deploy": "https://6b1233aca4515b32c8993357--effulgent-tapioca-04a078.netlify.app/",
+  "matchedFiles": 121,
+  "noSplashFile": [
+    "basic",
+    "freeze",
+    "blocks"
+  ],
+  "demos": {
+    "basic": {
+      "visits": [
+        {
+          "ready": 4863,
+          "response": 1479,
+          "loadingMs": 1003,
+          "engine": "2.4.15"
+        },
+        {
+          "ready": 5344,
+          "response": 1411,
+          "loadingMs": 1295,
+          "engine": "2.4.15"
+        },
+        {
+          "ready": 4705,
+          "response": 1401,
+          "loadingMs": 1035,
+          "engine": "2.4.15"
+        },
+        {
+          "ready": 4531,
+          "response": 1388,
+          "loadingMs": 1025,
+          "engine": "2.4.15"
+        },
+        {
+          "ready": 2115,
+          "response": 1193,
+          "loadingMs": 189,
+          "engine": "2.4.15"
+        }
+      ],
+      "handoffMs": 13,
+      "renderedSteps": 12,
+      "completionFrame": {
+        "time": 4584.799999982119,
+        "ratio": 1,
+        "text": "LOADING... 100%"
+      }
+    },
+    "freeze": {
+      "visits": [
+        {
+          "ready": 5635,
+          "response": 1717,
+          "loadingMs": 937,
+          "engine": "2.4.15"
+        },
+        {
+          "ready": 4461,
+          "response": 1386,
+          "loadingMs": 949,
+          "engine": "2.4.15"
+        },
+        {
+          "ready": 2124,
+          "response": 1187,
+          "loadingMs": 200,
+          "engine": "2.4.15"
+        },
+        {
+          "ready": 4713,
+          "response": 1445,
+          "loadingMs": 991,
+          "engine": "2.4.15"
+        },
+        {
+          "ready": 4555,
+          "response": 1396,
+          "loadingMs": 908,
+          "engine": "2.4.15"
+        }
+      ],
+      "handoffMs": 21,
+      "renderedSteps": 11,
+      "completionFrame": {
+        "time": 2220.800000011921,
+        "ratio": 1,
+        "text": "LOADING... 100%"
+      }
+    },
+    "blocks": {
+      "visits": [
+        {
+          "ready": 5051,
+          "response": 1446,
+          "loadingMs": 1009,
+          "engine": "2.4.15"
+        },
+        {
+          "ready": 4951,
+          "response": 1394,
+          "loadingMs": 1033,
+          "engine": "2.4.15"
+        },
+        {
+          "ready": 4509,
+          "response": 1401,
+          "loadingMs": 878,
+          "engine": "2.4.15"
+        },
+        {
+          "ready": 4859,
+          "response": 1390,
+          "loadingMs": 891,
+          "engine": "2.4.15"
+        },
+        {
+          "ready": 4676,
+          "response": 1393,
+          "loadingMs": 1027,
+          "engine": "2.4.15"
+        }
+      ],
+      "handoffMs": 22,
+      "renderedSteps": 12,
+      "completionFrame": {
+        "time": 4522.0999999940395,
+        "ratio": 1,
+        "text": "LOADING... 100%"
+      }
+    }
+  }
+}
