@@ -1,6 +1,13 @@
 # Athena Studio test submission
 
-The submission ZIP contains three standalone Cocos Creator 2.4.15 projects, a root `README.txt`, and a source revision manifest. Start with the root README, then open the folder for the scenario you want to review. [Download the source ZIP](https://github.com/minhdangphamthe/game-demo-test/releases/download/athena-test-submission/athena-word-puzzle-submission.zip)
+Start with the root `README.txt`, then open the source branch for the scenario you want to review. Each branch is a standalone Cocos Creator 2.4.15 project with its own instructions. [Build, run and test instructions](../README.txt)
+
+## Submission checklist
+
+- [x] The three project sources are present and the optional Connected Blocks challenge is included.
+- [x] `README.txt` documents how to build, run and test the solution and explains the design assumptions.
+- [ ] Package the complete projects and `README.txt` as a ZIP.
+- [ ] Upload that ZIP to cloud storage and verify that the reviewer can download it.
 
 ## Review the prototype
 
@@ -14,4 +21,4 @@ The board model and word matcher run in plain JavaScript. The presenter coordina
 
 The project READMEs provide commands for unit tests, startup checks and a complete browser replay. The repo records the measurements from the visual reviews, including remaining differences in individual particles and flight frames. Startup measurements cited in the repo used a local server. [Letter-flight review](https://github.com/minhdangphamthe/game-demo-test/blob/main/docs/matching-flight-polish.md) · [Challenge win review](https://github.com/minhdangphamthe/game-demo-test/blob/main/docs/challenge-win.md) · [Startup evidence](https://github.com/minhdangphamthe/game-demo-test/blob/main/docs/readiness/README.md) · [Art sources](https://github.com/minhdangphamthe/game-demo-test/blob/main/docs/win-vfx-art.md)
 
-Submit the public ZIP link with the application. The playable links are useful for reviewing the mechanics in a browser.
+The official submission calls for the cloud download link to the source ZIP. The playable links let reviewers try the mechanics in a browser.

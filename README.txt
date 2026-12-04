@@ -5,20 +5,19 @@ Environment
 ===========
 Cocos Creator 2.4.15, JavaScript, Web Mobile with WebGL.
 
-Project folders in the submission ZIP
-=====================================
+Projects to include in the submission
+====================================
 01-basic-gameplay   NUMBER, FARM, MUSIC, FOOD (levels 4-7)
 02-dynamic-freeze   PLANT, SPACE (levels 8-9)
 03-connected-blocks COLORS, COAST (levels 33-34)
 
 Each folder is a self-contained Creator project. Open projects individually.
-See the README.txt inside each project for its controls, test commands and
-scenario-specific assumptions. SOURCE-REVISIONS.txt identifies the commits
-used to produce this archive.
+See docs/submission.md for the source branches. Each branch's README.txt
+covers its controls, test commands and scenario-specific assumptions.
 
 Build and run
 =============
-1. Extract the ZIP to a local folder. Import the chosen project in Creator.
+1. Check out one demo branch. Import its project folder in Creator.
 2. For Preview, open assets/scenes/loading.fire and press Play.
 3. For an export, choose Web Mobile and select Loading as the start scene.
    Include Loading and Basic Gameplay. Build to build/web-mobile.
@@ -59,6 +58,6 @@ Design assumptions
 
 Review material
 ===============
-See SUBMISSION.md for requirement coverage, the playable build links and
+See docs/submission.md for requirement coverage, the playable build links and
 verification boundaries. The project docs contain the recorded video parity
 reports and source manifests.
