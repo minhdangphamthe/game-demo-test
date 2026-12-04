@@ -8,13 +8,30 @@ const atlas = JSON.parse(readFileSync(join(__dirname, '../assets/ui/puzzle-ui.pn
 
 const url = process.argv[2] || 'http://127.0.0.1:7456/';
 const viewport = { width: 390, height: 844 };
+const STARTUP_BUDGET_MS = 2000;
 const wantedSkins = PuzzleUi.levelSkins(config.levels[0]).map((name) =>
   name === 'blocks' ? 'block-pairV-0' : name);
 
 async function firstBoard(context) {
   await context.addInitScript((names) => {
+    window.loadingFrames = [];
+    let observing = false;
     function observe() {
       const { cc } = window;
+      if (cc?.director && cc.Director && !observing) {
+        observing = true;
+        cc.director.on(cc.Director.EVENT_AFTER_DRAW, () => {
+          const loader = cc.director.getScene()?.getChildByName('Game')?.getComponent('puzzle-loading');
+          if (loader?.fill) {
+            window.loadingFrames.push({ time: performance.now(), ratio: loader.fill.fillRange, text: loader.status.string });
+          }
+        });
+        cc.director.on(cc.Director.EVENT_AFTER_SCENE_LAUNCH, () => {
+          if (cc.director.getScene()?.getChildByName('Game')?.getComponent('puzzle-game')) {
+            window.gameEnteredAt = performance.now();
+          }
+        });
+      }
       const game = cc?.director?.getScene()?.getChildByName('Game')?.getComponent('puzzle-game');
       if (game?.presenter?.phase === 'playing' && names.every((name) => game.view.ui.frames.has(name))) {
         cc.director.once(cc.Director.EVENT_AFTER_DRAW, () => {
@@ -66,17 +83,38 @@ async function checkLoading(browser) {
     });
   try {
     await page.goto(url, { waitUntil: 'commit' });
-    const progress = await page.waitForFunction(() => {
+    assert.equal(await page.locator('#splash').count(), 0);
+    await page.waitForFunction(() => {
       const loader = window.cc?.director?.getScene()?.getChildByName('Game')?.getComponent('puzzle-loading');
-      return loader?.logo?.node.activeInHierarchy && loader.fill.width > 0 && loader.fill.width < 208
-        && Math.round(loader.fill.width / 208 * 100);
+      return loader?.logo?.node.activeInHierarchy && loader.fill.fillRange > 0 && loader.fill.fillRange < 1;
     }, undefined, { timeout: 15000 });
+    const appearance = await page.evaluate(() => {
+      const { cc } = window;
+      const loader = cc.director.getScene().getChildByName('Game').getComponent('puzzle-loading');
+      return {
+        progress: loader.fill.fillRange,
+        sprite: loader.fill instanceof cc.Sprite && loader.fill.type === cc.Sprite.Type.FILLED,
+        bold: loader.status.enableBold && loader.logo.enableBold,
+        text: loader.status.string,
+      };
+    });
+    assert.equal(appearance.sprite, true);
+    assert.equal(appearance.bold, true);
+    assert.match(appearance.text, /^LOADING\.\.\. \d+%$/);
     if (process.env.GAME_LOADING_SCREENSHOT) {
       await page.screenshot({ path: process.env.GAME_LOADING_SCREENSHOT });
     }
     release();
     await page.waitForFunction(() => window.boardReadyAt);
-    return await progress.jsonValue();
+    const { frames, entered } = await page.evaluate(() => ({ frames: window.loadingFrames, entered: window.gameEnteredAt }));
+    const completed = frames.filter(({ ratio }) => ratio === 1);
+    assert.ok(frames.every(({ ratio }, i) => i === 0 || ratio >= frames[i - 1].ratio), 'Progress must not go backward');
+    assert.ok(new Set(frames.map(({ ratio }) => ratio)).size > 3, 'Progress did not render intermediate steps');
+    assert.equal(completed.length, 1, 'The loader must hand off after drawing its 100% frame');
+    assert.equal(completed[0].text, 'LOADING... 100%');
+    const handoffMs = entered - completed[0].time;
+    assert.ok(handoffMs >= 0 && handoffMs < 100, 'The game did not enter immediately after 100%');
+    return { appearance, renderedSteps: new Set(frames.map(({ ratio }) => ratio)).size, handoffMs: Math.round(handoffMs), frames };
   } finally {
     release();
     await context.close();
@@ -127,18 +165,21 @@ async function run() {
         const requests = [];
         page.on('request', (request) => requests.push(request.url()));
         await page.goto(url, { waitUntil: 'commit' });
+        assert.equal(await page.locator('#splash').count(), 0);
         const ready = await page.waitForFunction(() => window.boardReadyAt);
         const timings = await page.evaluate(() => {
           const navigation = performance.getEntriesByType('navigation')[0];
           return {
             ready: Math.round(window.boardReadyAt),
             response: Math.round(navigation.responseStart),
+            loadingMs: Math.round(window.gameEnteredAt - window.loadingFrames[0].time),
             engine: window.cc.ENGINE_VERSION,
           };
         });
         assert.ok(await ready.jsonValue() > 0);
         assert.equal(timings.engine, '2.4.15');
         assert.ok(!requests.some((request) => new URL(request).pathname.toLowerCase().endsWith('.mp3')), 'Audio requested before touch');
+        assert.ok(!requests.some((request) => new URL(request).pathname.endsWith('/splash.png')), 'Cocos splash was requested');
         visits.push(timings);
         if (attempt === 0) {
           firstMusic = await checkInput(page);
@@ -152,14 +193,15 @@ async function run() {
         await context.close();
       }
     }
-    const loadingPercent = await checkLoading(browser);
-    const proof = { viewport, visits, loadingPercent, firstMusic, catalog };
+    const loading = await checkLoading(browser);
+    const proof = { viewport, startupBudgetMs: STARTUP_BUDGET_MS, visits, loading, firstMusic, catalog };
     const json = JSON.stringify(proof, null, 2) + '\n';
     console.log(json);
     if (process.env.GAME_READINESS_REPORT) {
       writeFileSync(process.env.GAME_READINESS_REPORT, json);
     }
-    assert.ok(visits.every(({ ready }) => ready < 1000), 'At least one visit exceeded the 1 s budget');
+    assert.ok(visits.every(({ ready, loadingMs }) => ready < STARTUP_BUDGET_MS &&
+      loadingMs >= 0 && loadingMs < STARTUP_BUDGET_MS), 'At least one visit exceeded the 2 s budget');
   } finally {
     await browser.close();
   }

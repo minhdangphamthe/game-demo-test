@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const PuzzleUi = require('../assets/puzzle/puzzle-ui');
 const { levels } = require('../assets/puzzle/puzzle-config');
 
-test('the loader opens the prepared scene even while optional skins are still downloading', (t) => {
+test('the loader smooths real progress and enters immediately after reaching full fill', (t) => {
   const previous = global.cc;
   t.after(() => { global.cc = previous; });
   const prefetches = [];
@@ -29,19 +29,32 @@ test('the loader opens the prepared scene even while optional skins are still do
   };
   const loader = {
     ...require('../assets/puzzle/puzzle-loading'),
-    fill: { width: 0 },
+    fill: { fillRange: 0 },
     status: { string: '' },
   };
   loader.loadGame();
-  assert.equal(loader.status.string, 'LOADING');
+  assert.equal(loader.status.string, 'LOADING... 0%');
   assert.deepEqual(prefetches, PuzzleUi.levelSkins(levels[0]).map((name) => 'skins/' + name));
   update(1, 2);
-  assert.equal(loader.fill.width, 104);
+  loader.update(1 / 60);
+  assert.ok(loader.fill.fillRange > 0 && loader.fill.fillRange < 0.5);
   update(1, 4);
-  assert.equal(loader.fill.width, 104);
+  loader.update(1);
+  assert.equal(loader.fill.fillRange, 0.5);
+
+  update(2, 2);
+  loader.update(1);
+  assert.equal(loader.fill.fillRange, 0.99);
+  assert.equal(loader.status.string, 'LOADING... 99%');
   assert.deepEqual(shown, []);
+
   const scene = {};
   finish(null, scene);
-  assert.equal(loader.fill.width, 208);
+  assert.deepEqual(shown, []);
+  loader.update(1 / 60);
+  assert.equal(loader.fill.fillRange, 1);
+  assert.equal(loader.status.string, 'LOADING... 100%');
+  assert.deepEqual(shown, [scene]);
+  loader.update(1 / 60);
   assert.deepEqual(shown, [scene]);
 });

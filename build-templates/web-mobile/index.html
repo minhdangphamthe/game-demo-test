@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="screen-orientation" content="portrait">
+  <meta name="x5-orientation" content="portrait">
+  <title>Word Puzzle</title>
+  <link rel="stylesheet" href="style-mobile.css">
+  <link rel="icon" href="favicon.ico">
+</head>
+<body>
+  <canvas id="GameCanvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
+  <script src="src/settings.js" charset="utf-8"></script>
+  <script src="main.js" charset="utf-8"></script>
+  <script>
+    (function () {
+      function loadScript(url, onLoad) {
+        var script = document.createElement('script');
+        script.src = url;
+        script.onload = onLoad;
+        document.body.appendChild(script);
+      }
+
+      var debug = window._CCSettings.debug;
+      if (typeof VConsole !== 'undefined') {
+        window.vConsole = new VConsole();
+      }
+      loadScript(debug ? 'cocos2d-js.js' : 'cocos2d-js-min.js', function () {
+        if (window.CC_PHYSICS_BUILTIN || window.CC_PHYSICS_CANNON) {
+          loadScript(debug ? 'physics.js' : 'physics-min.js', window.boot);
+        } else {
+          window.boot();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
