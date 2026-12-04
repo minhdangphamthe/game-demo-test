@@ -17,7 +17,7 @@ Run `node tools/sync-core.cjs` from main to copy the shared modules to the three
 
 ## Sprite-based rendering
 
-Web Mobile starts in WebGL. The playable board frame is assembled from baked edge and corner sprites, and the tray uses an image stencil. Game text and the bold Loading captions use bitmap fonts. The outline and loading font are generated offline with `docs/make-board-rim.py` and `docs/make-bitmap-font.py`.
+Web Mobile starts in WebGL. The playable board frame is assembled from baked edge and corner sprites, and the tray uses an image stencil. Game text and the bold Loading captions use bitmap fonts. The outline and loading font are generated offline with `docs/make-board-rim.py` and `docs/make-bitmap-font.py`. [Rendering audit](docs/rendering.json).
 
 ## Video verification
 
@@ -56,7 +56,7 @@ The stills compare individual effects at their visible phases. [Interaction audi
 
 Each demo links its ordered verification report from `HANDOFF.md`. Checked items are implemented. The first item is a measured performance gate.
 
-- [x] Reach a playable board in under two seconds. All 15 Windows Chrome visits at 390 × 844 over loopback took 351–796 ms. The visible Loading scene took 75–176 ms. [Startup and sprite progress evidence](docs/readiness/README.md)
+- [x] Reach a playable board in under two seconds. All 15 Windows Chrome visits at 390 × 844 over loopback took 388–876 ms. The visible Loading scene took 131–176 ms. [Startup and sprite progress evidence](docs/readiness/README.md)
 - [x] Show a loading logo and progress bar.
 - [x] Preload the gameplay scene and upcoming level skins.
 - [x] Pack UI sprites into shared sheets.

@@ -1,0 +1,77 @@
+{
+  "target": "WebGL",
+  "demos": {
+    "basic": {
+      "game": {
+        "board": {
+          "webgl": true,
+          "sprites": 40,
+          "graphics": 0,
+          "systemLabels": 0,
+          "vectorMasks": 0,
+          "canvasTextDraws": 0,
+          "canvasTextSamples": []
+        },
+        "completion": {
+          "webgl": true,
+          "sprites": 50,
+          "graphics": 0,
+          "systemLabels": 0,
+          "vectorMasks": 0,
+          "canvasTextDraws": 0,
+          "canvasTextSamples": []
+        }
+      },
+      "loaderBitmapFont": "loading-sans",
+      "loaderCanvasTextDraws": 0
+    },
+    "freeze": {
+      "game": {
+        "board": {
+          "webgl": true,
+          "sprites": 79,
+          "graphics": 0,
+          "systemLabels": 0,
+          "vectorMasks": 0,
+          "canvasTextDraws": 0,
+          "canvasTextSamples": []
+        },
+        "completion": {
+          "webgl": true,
+          "sprites": 79,
+          "graphics": 0,
+          "systemLabels": 0,
+          "vectorMasks": 0,
+          "canvasTextDraws": 0,
+          "canvasTextSamples": []
+        }
+      },
+      "loaderBitmapFont": "loading-sans",
+      "loaderCanvasTextDraws": 0
+    },
+    "blocks": {
+      "game": {
+        "board": {
+          "webgl": true,
+          "sprites": 130,
+          "graphics": 0,
+          "systemLabels": 0,
+          "vectorMasks": 0,
+          "canvasTextDraws": 0,
+          "canvasTextSamples": []
+        },
+        "completion": {
+          "webgl": true,
+          "sprites": 130,
+          "graphics": 0,
+          "systemLabels": 0,
+          "vectorMasks": 0,
+          "canvasTextDraws": 0,
+          "canvasTextSamples": []
+        }
+      },
+      "loaderBitmapFont": "loading-sans",
+      "loaderCanvasTextDraws": 0
+    }
+  }
+}
