@@ -17,6 +17,15 @@
         384
       ],
       "rgbaSha256": "df1a718238a687aa28b578b56838901bf2dab81f4d2bfbd33be157c5c0193195"
+    },
+    {
+      "asset": "assets/ui/loading-sans.png",
+      "built": "assets/main/native/82/823da2e7-246e-5f9d-905d-0dacaf2a3ca5.png",
+      "size": [
+        384,
+        192
+      ],
+      "rgbaSha256": "0dcaa36f294974742558f840c59df8211e83afa1af3996b3b406b5929367d938"
     }
   ],
   "verifiedAudio": [
