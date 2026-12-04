@@ -12,7 +12,7 @@ module.exports = {
     tray: { x: -2, y: 258, viewportOffset: 0.35, width: 372, height: 131, topicWidth: 128 },
     board: { minTouchTarget: 44, x: -2, y: 1, cellSize: 62, aspect: 1.05, maxWidth: 371, maxHeight: 293,
       gap: 5, padding: 5, font: 29, badge: 12 },
-    result: { tileSize: 29, tileGap: 3, baseline: 243, rowGap: 34 },
+    result: { x: -44, tileSize: 32, tileGap: 2, baseline: 245, rowGap: 38 },
     completion: {
       titleYRatio: 0.32, cardYRatio: 0.005, cardWidth: 418, cardHeight: 299, buttonYRatio: -0.30,
       rewardPopScale: 1.045, rewardSettleSeconds: 0.34,
