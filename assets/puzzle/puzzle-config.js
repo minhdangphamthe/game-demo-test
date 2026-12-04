@@ -1,3 +1,5 @@
+const linkedWordFlight = { hold: 0.13, travel: 0.15, stagger: 0.104, easing: 'quadOut', settleDelay: 0.16 };
+
 module.exports = {
   levelVersion: 1,
   mechanics: 2,
@@ -70,7 +72,8 @@ module.exports = {
     tileLift: 1.08,
     snapSeconds: 0.11,
     slideSeconds: 0.07,
-    wordFlight: { hold: 0.13, travel: 0.15, stagger: 0.104, easing: 'quadOut', settleDelay: 0.16 },
+    wordFlight: { ...linkedWordFlight, hold: 0.10, settleDelay: 0.19 },
+    linkedWordFlight,
     lastWordFlight: { hold: 0, travel: 0.17, stagger: 0.102, easing: 'quadOut', settleDelay: 0.12 },
     revealWordTogether: true,
     completionDelay: 2.75,
