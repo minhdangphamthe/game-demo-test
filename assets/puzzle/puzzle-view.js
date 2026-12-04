@@ -36,6 +36,7 @@ class PuzzleView {
     }
 
     this.effects = new PuzzleEffects(this.game, ui, colors, motion);
+    this.board.effectsLayer = this.effects.root;
     this.completion = new CompletionView(root, layout, colors, motion, actions.advance, ui);
 
     const { stage, score } = layout;

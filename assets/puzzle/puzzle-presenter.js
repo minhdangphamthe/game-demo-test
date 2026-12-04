@@ -80,6 +80,9 @@ class PuzzlePresenter {
       const preview = this.board.findMatch();
       const matchingTiles = preview && new Set(preview.path.map((cell) => this.board.tileAt(cell).id));
       this.view.board.updateTiles(this.board.previewColors(), matchingTiles);
+      if (preview) {
+        this.prepareThaw();
+      }
       if (this.view.previewTray) {
         this.view.previewTray(Boolean(preview));
       }
@@ -132,10 +135,7 @@ class PuzzlePresenter {
     }
 
     this.phase = 'resolving';
-    const thawing = this.board.cells.some((tile) => tile && tile.freeze === 1);
-    if (thawing && this.view.preloadThaw) {
-      this.view.preloadThaw();
-    }
+    const thawing = this.prepareThaw();
     const tiles = this.board.clearMatch(match);
     const lastWord = this.board.complete;
     if (lastWord && this.view.preloadCompletion) {
@@ -158,6 +158,14 @@ class PuzzlePresenter {
       },
     });
     return true;
+  }
+
+  prepareThaw() {
+    const thawing = this.board.cells.some((tile) => tile && tile.freeze === 1);
+    if (thawing && this.view.preloadThaw) {
+      this.view.preloadThaw();
+    }
+    return thawing;
   }
 
   showCompletion() {
