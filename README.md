@@ -13,7 +13,11 @@ Each branch includes its source-frame manifest, browser replay and video parity 
 
 [shared/puzzle](shared/puzzle) is the source of truth for the three demos. It owns the board model, word matcher, game loop, input, letter flights, common UI, loading, level updates, and sound routing. Level data enables cutouts, frozen tiles, and linked groups. Each demo provides its own level layouts, board skin, completion art, and animation settings.
 
-Run `node tools/sync-core.cjs` from main to copy the shared modules to the three existing demo worktrees (`.worktrees/basic`, `.worktrees/freeze`, and `.worktrees/blocks`). Run `node tools/sync-core.cjs --check` to detect divergence. The copies are tracked in each demo branch so Cocos Creator can build a checkout of that branch independently. [Shared-module and replay verification](docs/shared-core.json).
+Run `node tools/sync-core.cjs` from main to copy the shared modules to the three existing demo worktrees (`.worktrees/basic`, `.worktrees/freeze`, and `.worktrees/blocks`). Freeze and Connected Blocks share the Challenge completion view and its art packer from [shared/challenge](shared/challenge). Run `node tools/sync-core.cjs --check` to detect divergence. Each demo branch can build independently in Cocos Creator. [Shared-module and replay verification](docs/shared-core.json)
+
+## Level packs and prefabs
+
+The gameplay screen discovers levels under `assets/resources/levels` and instantiates the board and pieces from Cocos prefabs. An artist can edit the shared prefab templates or add a level-specific board, cell, tile or blocker prefab. [Level pack authoring](docs/level-packs.md)
 
 ## Sprite-based rendering
 

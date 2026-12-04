@@ -88,7 +88,7 @@
     }
   },
   "challengeSha256": {
-    "completion-view.js": "92deec4b453e34170b20e1e8d76a4f16c691999171654bcbaf212d672c7ee588",
+    "completion-view.js": "d07a906a51d30e64d7b0d10a02944018fe608bd35ca705045a90fe1c41b0ed80",
     "paint_challenge_win.py": "7f2549b352b149cf480221567bd253953e46f2cdbb3a511d56dbaffd23a05db3"
   }
 }

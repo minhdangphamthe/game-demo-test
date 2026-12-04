@@ -22,7 +22,6 @@ class CompletionView {
     this.title = this.root.getChildByName('Title');
     ui.bindSprite(this.title.getChildByName('Banner'), 'banner', 320, 68, colors.white);
     const titleSlot = this.title.getChildByName('Completion title');
-    titleSlot.getChildByName('Preview').active = false;
     const titleText = titleSlot.addComponent(CurvedLabel);
     titleText.setText('LEVEL COMPLETED', ui.displayFont, ui.displayMetrics, 23, titleRise, '#F3F6D6');
 
