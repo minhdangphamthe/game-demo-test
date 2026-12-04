@@ -334,7 +334,7 @@ async function audit(browser, demo) {
       const node = scene?.getChildByName('Game');
       const loader = node?.getComponent('puzzle-loading');
       const presenter = node?.getComponent('puzzle-game')?.presenter;
-      return { name: scene?.name, progress: loader?.fill?.width, attempt: loader?.attempt,
+      return { name: scene?.name, progress: loader?.fill?.fillRange, attempt: loader?.attempt,
         phase: presenter?.phase, level: presenter?.levelIndex };
     }).catch(() => null);
     process.exitCode = 1;

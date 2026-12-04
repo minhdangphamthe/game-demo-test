@@ -3,34 +3,111 @@
     "width": 390,
     "height": 844
   },
+  "startupBudgetMs": 2000,
   "visits": [
     {
-      "ready": 1200,
+      "ready": 777,
       "response": 3,
+      "loadingMs": 72,
       "engine": "2.4.15"
     },
     {
-      "ready": 382,
+      "ready": 350,
       "response": 2,
+      "loadingMs": 141,
       "engine": "2.4.15"
     },
     {
-      "ready": 346,
+      "ready": 374,
       "response": 2,
+      "loadingMs": 167,
       "engine": "2.4.15"
     },
     {
-      "ready": 370,
+      "ready": 390,
       "response": 2,
+      "loadingMs": 155,
       "engine": "2.4.15"
     },
     {
-      "ready": 447,
-      "response": 3,
+      "ready": 387,
+      "response": 2,
+      "loadingMs": 141,
       "engine": "2.4.15"
     }
   ],
-  "loadingPercent": 73,
+  "loading": {
+    "appearance": {
+      "progress": 0.20039999999999986,
+      "sprite": true,
+      "bold": true,
+      "text": "LOADING... 20%"
+    },
+    "renderedSteps": 11,
+    "handoffMs": 11,
+    "frames": [
+      {
+        "time": 212.30000001192093,
+        "ratio": 0,
+        "text": "LOADING... 0%"
+      },
+      {
+        "time": 213.59999999403954,
+        "ratio": 0,
+        "text": "LOADING... 0%"
+      },
+      {
+        "time": 224.59999999403954,
+        "ratio": 0.10019999999999993,
+        "text": "LOADING... 10%"
+      },
+      {
+        "time": 240.90000000596046,
+        "ratio": 0.20039999999999986,
+        "text": "LOADING... 20%"
+      },
+      {
+        "time": 257.19999998807907,
+        "ratio": 0.3,
+        "text": "LOADING... 30%"
+      },
+      {
+        "time": 273.30000001192093,
+        "ratio": 0.4001999999999999,
+        "text": "LOADING... 40%"
+      },
+      {
+        "time": 290.09999999403954,
+        "ratio": 0.4998,
+        "text": "LOADING... 49%"
+      },
+      {
+        "time": 306,
+        "ratio": 0.6,
+        "text": "LOADING... 60%"
+      },
+      {
+        "time": 324.40000000596046,
+        "ratio": 0.7001999999999999,
+        "text": "LOADING... 70%"
+      },
+      {
+        "time": 339.59999999403954,
+        "ratio": 0.8003999999999999,
+        "text": "LOADING... 80%"
+      },
+      {
+        "time": 356.59999999403954,
+        "ratio": 0.9,
+        "text": "LOADING... 90%"
+      },
+      {
+        "time": 372.80000001192093,
+        "ratio": 1,
+        "text": "LOADING... 100%"
+      }
+    ]
+  },
   "firstMusic": "03fe58d1-25cd-4027-8611-ee5e3f1b6ff5.mp3",
   "catalog": {
     "applied": true,
