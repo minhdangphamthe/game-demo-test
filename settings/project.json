@@ -3,8 +3,14 @@
   "design-resolution-height": 856,
   "fit-width": true,
   "fit-height": true,
-  "group-list": ["default"],
-  "collision-matrix": [[false]],
+  "group-list": [
+    "default"
+  ],
+  "collision-matrix": [
+    [
+      false
+    ]
+  ],
   "start-scene": "current",
   "excluded-modules": [
     "3D",
