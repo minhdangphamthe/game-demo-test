@@ -6,7 +6,7 @@ const levels = require('./fixtures/levels');
 function slide(board, from, ...steps) {
   assert.equal(board.beginDrag(from), true);
   for (const target of steps) {
-    assert.equal(board.moveDrag(target).toIndex, target);
+    assert.equal(board.moveDrag(target)[0].toIndex, target);
   }
   assert.equal(board.endDrag().changed, true);
 }
@@ -27,7 +27,7 @@ test('cutouts stop straight slides and break a word path', () => {
   assert.equal(board.isPlayable(2), false);
   assert.equal(board.beginDrag(2), false);
   assert.equal(board.beginDrag(0), true);
-  assert.deepEqual(board.moveDrag(4), { tileId: 0, fromIndex: 0, toIndex: 1 });
+  assert.deepEqual(board.moveDrag(4), [{ tileId: 0, fromIndex: 0, toIndex: 1 }]);
   assert.equal(board.moveDrag(4), null);
   board.endDrag();
 

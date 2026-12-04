@@ -3,6 +3,7 @@ const regions = require('./sprite-regions');
 const insets = {
   rounded: [12, 12, 12],
   button: [12, 12, 12],
+  'continue-button': [27, 27, 27],
   'tray-light': [38, 18, 18],
   'tray-dark': [18, 18, 18],
   'board-dark': [11, 11, 11],

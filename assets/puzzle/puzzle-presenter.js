@@ -52,7 +52,9 @@ class PuzzlePresenter {
       this.pointerId = pointerId;
       this.dragOffset = offset;
       this.notify('touch', { index });
-      this.view.board.lift(this.board.tileAt(index).id);
+      for (const { tile } of this.board.drag.members) {
+        this.view.board.lift(tile.id);
+      }
     } else if (this.board.tileAt(index)) {
       this.notify('blocked', { index });
     }
@@ -70,12 +72,16 @@ class PuzzlePresenter {
 
     const position = this.dragPosition(point);
     const index = this.view.board.indexAt(position);
-    const movement = this.board.moveDrag(index);
-    if (movement) {
-      this.view.board.move(movement);
-      this.view.board.updateTiles(this.board.previewColors());
+    const movements = this.board.moveDrag(index);
+    if (movements) {
+      for (const movement of movements) {
+        this.view.board.move(movement);
+      }
+      const preview = this.board.findMatch();
+      const matchingTiles = preview && new Set(preview.path.map((cell) => this.board.tileAt(cell).id));
+      this.view.board.updateTiles(this.board.previewColors(), matchingTiles);
       if (this.view.previewTray) {
-        this.view.previewTray(Boolean(this.board.findMatch()));
+        this.view.previewTray(Boolean(preview));
       }
     } else if (index === this.board.drag.index && this.view.board.follow) {
       this.view.board.follow(this.board, position);
@@ -91,9 +97,11 @@ class PuzzlePresenter {
     const position = releasePoint === null ? null : this.dragPosition(releasePoint);
     this.pointerId = null;
     this.dragOffset = null;
-    const { tileId, index, changed } = this.board.endDrag(cancelled);
-    this.view.board.settle(tileId, index, cancelled);
-    this.view.board.updateTiles(this.board.previewColors());
+    const { tiles, changed } = this.board.endDrag(cancelled);
+    for (const { tileId, index } of tiles) {
+      this.view.board.settle(tileId, index, cancelled);
+    }
+    this.refreshBoard();
     if (changed) {
       this.notify('snap', { index: destination });
       if (this.resolveNextWord()) {
@@ -112,6 +120,10 @@ class PuzzlePresenter {
     this.endDrag(this.pointerId, true);
   }
 
+  refreshBoard() {
+    this.view.board.updateTiles(this.board.previewColors());
+  }
+
   resolveNextWord() {
     const match = this.board.findMatch();
     if (!match) {
@@ -126,17 +138,17 @@ class PuzzlePresenter {
     this.notify(this.combo > 1 ? 'combo' : 'word', { tiles, color: match.word.color, combo: this.combo });
     this.view.animateWord(tiles, {
       thawing,
+      refreshBoard: () => this.refreshBoard(),
       onFlight: () => this.notify('fly'),
       onFinished: () => {
         this.notify('tray');
         if (this.board.complete) {
           this.showCompletion();
-        } else {
-          this.resolveNextWord();
+        } else if (!this.resolveNextWord()) {
+          this.refreshBoard();
         }
       },
     });
-    this.view.board.updateTiles(this.board.previewColors());
     return true;
   }
 

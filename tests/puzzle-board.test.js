@@ -12,7 +12,7 @@ function makeBoard(board, text, otherWords = []) {
 
 function slide(board, from, to) {
   assert.equal(board.beginDrag(from), true);
-  assert.equal(board.moveDrag(to).toIndex, to);
+  assert.equal(board.moveDrag(to)[0].toIndex, to);
   assert.equal(board.endDrag().changed, true);
 }
 
@@ -36,11 +36,11 @@ test('pins and empty cells cannot start a drag', () => {
 test('a long drag stops at the last free cell before an obstruction', () => {
   const board = makeBoard([['A', null, 'B', null, 'C', null]], 'ABC');
   assert.equal(board.beginDrag(2), true);
-  assert.deepEqual(board.moveDrag(5), { tileId: 2, fromIndex: 2, toIndex: 3 });
+  assert.deepEqual(board.moveDrag(5), [{ tileId: 2, fromIndex: 2, toIndex: 3 }]);
   assert.equal(board.moveDrag(5), null);
-  assert.equal(board.moveDrag(1).toIndex, 1);
+  assert.equal(board.moveDrag(1)[0].toIndex, 1);
   assert.equal(board.moveDrag(0), null);
-  assert.equal(board.endDrag().index, 1);
+  assert.equal(board.endDrag().tiles[0].index, 1);
   assert.equal(board.tileAt(4).letter, 'C');
 });
 
@@ -59,7 +59,7 @@ test('cancelling restores the original cell without resolving a preview', () => 
   board.beginDrag(4);
   board.moveDrag(1);
   assert.equal(board.previewColors().get(4), 'coral');
-  assert.deepEqual(board.endDrag(true), { tileId: 4, index: 4, changed: false });
+  assert.deepEqual(board.endDrag(true), { tiles: [{ tileId: 4, index: 4 }], changed: false });
   assert.equal(board.tileAt(1), null);
   assert.equal(board.findMatch(), null);
 });
@@ -115,8 +115,8 @@ test('the SKY level solves with a bent word and a turn during a drag', () => {
   clearWord(board, 'SUN');
 
   assert.equal(board.beginDrag(2), true);
-  assert.equal(board.moveDrag(1).toIndex, 1);
-  assert.equal(board.moveDrag(7).toIndex, 7);
+  assert.equal(board.moveDrag(1)[0].toIndex, 1);
+  assert.equal(board.moveDrag(7)[0].toIndex, 7);
   assert.equal(board.endDrag().changed, true);
   clearWord(board, 'FOG');
   assert.equal(board.remainingWords.length, 0);

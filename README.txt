@@ -14,6 +14,12 @@ Build and run
    A word clear ticks the ice counter. At zero the letter thaws in place.
    Matching letters fly into the tray. Reset restores the same level.
 
+Shared gameplay
+===============
+The shared modules are synchronized from shared/puzzle on main. This branch
+contains the copies needed for a standalone Creator build. Edit the shared
+source on main and run node tools/sync-core.cjs there to update all demos.
+
 Tests and video proof
 =====================
 Use Node 20.19 or later. Run npm ci, npm run lint, and npm test. Install
