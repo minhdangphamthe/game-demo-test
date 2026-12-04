@@ -179,6 +179,17 @@ test('an assisted touch keeps its grab offset through release', () => {
   assert.ok(presenter.board.tileAt(4));
 });
 
+test('a completed preview reserves a tray row until the drag is cancelled', () => {
+  const { presenter } = setup();
+  const preview = [];
+  presenter.view.previewTray = (raised) => preview.push(raised);
+  presenter.beginDrag(1, 4);
+  presenter.moveDrag(1, 1);
+  assert.equal(presenter.board.solvedWords.length, 0);
+  presenter.cancelDrag();
+  assert.deepEqual(preview, [true, false]);
+});
+
 
 test('a matched tile enters flight from its rendered pose and keeps its cell as the settle target', (t) => {
   const previous = global.cc;

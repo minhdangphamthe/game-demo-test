@@ -119,6 +119,7 @@ class PuzzleView {
     this.resetButton.interactable = true;
     this.flying.destroyAllChildren();
     this.trayTiles.destroyAllChildren();
+    this.trayPreview = false;
     this.effects.clear();
     this.stage.string = `LEVEL ${level.number || index + 1}`;
     this.topic.string = level.topic;
@@ -132,10 +133,9 @@ class PuzzleView {
     this.renderSolvedWords(level.solved || []);
   }
 
-  resultX(index, length) {
+  resultX(index) {
     const { tileGap, x } = this.layout.result;
-    const first = x === undefined ? -(length - 1) / 2 : 0;
-    return (x || 0) + (index + first) * (this.trayTileSize + tileGap);
+    return x + index * (this.trayTileSize + tileGap);
   }
 
   resultY() {
@@ -147,7 +147,7 @@ class PuzzleView {
     const size = this.trayTileSize;
     words.forEach(({ text, color }, row) => {
       text.split('').forEach((letter, index) => {
-        const x = this.resultX(index, text.length);
+        const x = this.resultX(index);
         const y = this.resultY() + (words.length - row - 1) * this.trayRowGap;
         const tile = ui.sprite(this.trayTiles, 'Solved letter', 'tile-face', x, y,
           size, size * 1.10, colors[color].face);
@@ -202,6 +202,17 @@ class PuzzleView {
     }
   }
 
+  previewTray(raised) {
+    if (raised === this.trayPreview) {
+      return;
+    }
+    this.trayPreview = raised;
+    const offset = raised ? this.trayRowGap : -this.trayRowGap;
+    for (const tile of this.trayTiles.children) {
+      tile.y += offset;
+    }
+  }
+
   animateWord(tiles, { onFlight, onFinished, thawing }) {
     this.resetButton.interactable = false;
     const { baseline } = this.layout.result;
@@ -209,15 +220,13 @@ class PuzzleView {
     const hold = thawing ? this.motion.thawHoldSeconds : this.motion.wordHoldSeconds;
     const travel = thawing ? this.motion.thawWordSeconds : this.motion.wordSeconds;
     const stagger = thawing ? this.motion.thawLetterDelay : this.motion.letterDelay;
-    for (const letter of this.trayTiles.children) {
-      cc.tween(letter).delay(hold)
-        .to(travel, { y: letter.y + this.trayRowGap }, { easing: 'cubicOut' }).start();
-    }
+    this.previewTray(true);
+    this.trayPreview = false;
 
     const anticipation = Math.min(0.09, hold);
     tiles.forEach(({ tile, index }, letterIndex) => {
       const { element, edge, cell } = this.board.takeTile(tile.id, index, this.flying);
-      const x = this.resultX(letterIndex, tiles.length);
+      const x = this.resultX(letterIndex);
       const scale = tileSize / edge;
       const tween = cc.tween(element)
         .to(anticipation * 0.45, { x: cell.x, y: cell.y, scale: tile.block ? 1 : 1.06 }, { easing: 'quadOut' })
@@ -227,8 +236,7 @@ class PuzzleView {
         tween.call(onFlight);
       }
       tween
-        .to(travel * 0.62, { x, y: baseline + 16, scale: scale * 1.08 }, { easing: 'cubicOut' })
-        .to(travel * 0.38, { y: baseline, scale }, { easing: 'quadOut' })
+        .to(travel, { x, y: baseline, scale }, { easing: thawing ? 'cubicOut' : 'quintOut' })
         .call(() => {
           element.parent = this.trayTiles;
           element.setPosition(x, this.resultY());

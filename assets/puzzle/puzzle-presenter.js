@@ -74,6 +74,9 @@ class PuzzlePresenter {
     if (movement) {
       this.view.board.move(movement);
       this.view.board.updateTiles(this.board.previewColors());
+      if (this.view.previewTray) {
+        this.view.previewTray(Boolean(this.board.findMatch()));
+      }
     } else if (index === this.board.drag.index && this.view.board.follow) {
       this.view.board.follow(this.board, position);
     }
@@ -93,11 +96,15 @@ class PuzzlePresenter {
     this.view.board.updateTiles(this.board.previewColors());
     if (changed) {
       this.notify('snap', { index: destination });
-      if (!this.resolveNextWord()) {
-        this.combo = 0;
+      if (this.resolveNextWord()) {
+        return;
       }
+      this.combo = 0;
     } else if (!cancelled && position !== null && this.view.board.indexAt(position) !== start) {
       this.notify('blocked', { index: start });
+    }
+    if (this.view.previewTray) {
+      this.view.previewTray(false);
     }
   }
 
