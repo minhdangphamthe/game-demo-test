@@ -10,14 +10,19 @@ const PROGRESS_PER_SECOND = 6;
 module.exports = cc.Class({
   extends: cc.Component,
 
+  properties: {
+    font: cc.BitmapFont,
+  },
+
   onLoad() {
+    if (cc.game.renderType !== cc.game.RENDER_TYPE_WEBGL) {
+      throw new Error('Word Puzzle requires WebGL.');
+    }
     cc.view.setDesignResolutionSize(WIDTH, HEIGHT, cc.ResolutionPolicy.SHOW_ALL);
     this.node.setContentSize(WIDTH, HEIGHT);
     this.node.setPosition(WIDTH / 2, HEIGHT / 2);
 
-    this.texture = new cc.Texture2D();
-    this.texture.initWithData(new Uint8Array([255, 255, 255, 255]), cc.Texture2D.PixelFormat.RGBA8888, 1, 1);
-    this.pixel = new cc.SpriteFrame(this.texture);
+    this.pixel = new cc.SpriteFrame(this.font.spriteFrame.getTexture(), cc.rect(0, 0, 2, 2));
     this.logo = this.text('WORD PUZZLE', 42, 42, '#F1F8F3');
     this.logo.node.name = 'Word Puzzle Logo';
     this.bar('Loading track', '#36555A');
@@ -114,17 +119,16 @@ module.exports = cc.Class({
     const node = new cc.Node();
     node.y = y;
     node.color = cc.color().fromHEX(color);
-    this.node.addChild(node);
     const label = node.addComponent(cc.Label);
+    label.font = this.font;
     label.fontSize = size;
-    label.enableBold = true;
-    label.lineHeight = size + 5;
+    label.lineHeight = Math.ceil(size * 1.18);
     label.string = value;
+    this.node.addChild(node);
     return label;
   },
 
   onDestroy() {
     this.pixel.destroy();
-    this.texture.destroy();
   },
 });

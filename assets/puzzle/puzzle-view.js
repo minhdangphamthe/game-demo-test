@@ -23,7 +23,12 @@ class PuzzleView {
     this.trayOffset = this.daylight ? -18 : 0;
     this.trayTiles = ui.node('Solved letters', this.game, x, y + this.trayOffset,
       width - 6, height - (this.daylight ? 39 : 8));
-    this.trayTiles.addComponent(cc.Mask);
+    this.trayTiles.active = false;
+    const stencil = this.trayTiles.addComponent(cc.Mask);
+    stencil.type = cc.Mask.Type.IMAGE_STENCIL;
+    stencil.spriteFrame = ui.frames.get('pixel');
+    this.trayTiles.setContentSize(width - 6, height - (this.daylight ? 39 : 8));
+    this.trayTiles.active = true;
     if (!motion.revealWordTogether) {
       this.tray.setSiblingIndex(0);
       this.trayTiles.setSiblingIndex(1);

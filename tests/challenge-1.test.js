@@ -1,6 +1,27 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const PuzzleBoard = require('../assets/puzzle/puzzle-board');
+const addGridRim = require('../assets/puzzle/grid-rim');
+
+test('a cutout board assembles its rim from sprites, including the inner corner', () => {
+  const cells = [true, true, true, false];
+  const sprites = [];
+  const view = {
+    cellSize: 40,
+    cellHeight: 44,
+    colors: { white: '#FFFFFF' },
+    positionFor: (index) => ({ x: index % 2, y: Math.floor(index / 2) }),
+    ui: { sprite: (_, name, texture, x, y) => sprites.push({ name, texture, x, y }) },
+  };
+  const board = { cells, rows: 2, columns: 2, isPlayable: (index) => cells[index] };
+
+  addGridRim(view, board, {}, '#BF7B43');
+
+  assert.equal(sprites.filter(({ name }) => name === 'Board fill').length, 3);
+  assert.ok(sprites.some(({ texture, x, y }) => texture === 'grid-rim-11' && x === 0 && y === 0));
+  assert.ok(sprites.some(({ texture }) => texture === 'grid-rim-h'));
+  assert.ok(sprites.some(({ texture }) => texture === 'grid-rim-v'));
+});
 const levels = require('./fixtures/levels');
 
 function slide(board, from, ...steps) {
