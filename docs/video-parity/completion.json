@@ -1,14 +1,80 @@
 {
   "engine": "2.4.15",
+  "clock": "virtual",
   "input": "mouse",
   "viewport": {
     "width": 452,
     "height": 812
   },
+  "layouts": [
+    {
+      "viewport": {
+        "width": 452,
+        "height": 812
+      },
+      "boxes": {
+        "settings": [
+          16,
+          18,
+          63,
+          69
+        ],
+        "reset": [
+          68,
+          18,
+          115,
+          69
+        ],
+        "level": [
+          153,
+          19,
+          299,
+          68
+        ],
+        "score": [
+          344,
+          22,
+          448,
+          63
+        ],
+        "tray": [
+          69,
+          105,
+          384,
+          251
+        ],
+        "board": [
+          126,
+          276,
+          327,
+          502
+        ]
+      }
+    }
+  ],
+  "sequences": {
+    "0": {
+      "displayFont": true,
+      "curvedTitle": true,
+      "sparkLayer": true,
+      "title": 92400,
+      "sparks": 92416,
+      "reward": 95153
+    },
+    "1": {
+      "transition": true,
+      "displayFont": true,
+      "curvedTitle": true,
+      "sparkLayer": true,
+      "title": 160406,
+      "sparks": 160418,
+      "reward": 163169
+    }
+  },
   "checkpoint": {
     "phase": "complete",
     "level": 0,
-    "score": 350,
+    "score": 340,
     "solved": [
       "RED",
       "BLUE",
@@ -18,13 +84,12 @@
   },
   "final": {
     "phase": "complete",
-    "level": 0,
-    "score": 350,
+    "level": 1,
+    "score": 360,
     "solved": [
-      "RED",
-      "BLUE",
-      "PINK",
-      "BROWN"
+      "SEA",
+      "WAVE",
+      "CORAL"
     ]
   }
 }
