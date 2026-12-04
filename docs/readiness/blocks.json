@@ -6,108 +6,108 @@
   "startupBudgetMs": 2000,
   "visits": [
     {
-      "ready": 744,
-      "response": 4,
-      "loadingMs": 92,
-      "engine": "2.4.15"
-    },
-    {
-      "ready": 438,
+      "ready": 792,
       "response": 2,
-      "loadingMs": 166,
+      "loadingMs": 130,
       "engine": "2.4.15"
     },
     {
-      "ready": 388,
+      "ready": 426,
       "response": 2,
-      "loadingMs": 152,
+      "loadingMs": 151,
       "engine": "2.4.15"
     },
     {
-      "ready": 406,
-      "response": 2,
-      "loadingMs": 165,
-      "engine": "2.4.15"
-    },
-    {
-      "ready": 404,
+      "ready": 396,
       "response": 2,
       "loadingMs": 150,
+      "engine": "2.4.15"
+    },
+    {
+      "ready": 429,
+      "response": 2,
+      "loadingMs": 150,
+      "engine": "2.4.15"
+    },
+    {
+      "ready": 400,
+      "response": 2,
+      "loadingMs": 154,
       "engine": "2.4.15"
     }
   ],
   "loading": {
     "appearance": {
-      "progress": 0.1998000000000001,
+      "progress": 0.1997999999999999,
       "sprite": true,
       "bold": true,
       "text": "LOADING... 19%"
     },
     "renderedSteps": 12,
-    "handoffMs": 39,
+    "handoffMs": 28,
     "frames": [
       {
-        "time": 296.19999998807907,
+        "time": 242.59999999403954,
         "ratio": 0,
         "text": "LOADING... 0%"
       },
       {
-        "time": 297.69999998807907,
+        "time": 244.30000001192093,
         "ratio": 0,
         "text": "LOADING... 0%"
       },
       {
-        "time": 307.2999999821186,
-        "ratio": 0.10019999999999993,
-        "text": "LOADING... 10%"
+        "time": 253.40000000596046,
+        "ratio": 0.09959999999999997,
+        "text": "LOADING... 9%"
       },
       {
-        "time": 334.19999998807907,
-        "ratio": 0.1998000000000001,
+        "time": 280.09999999403954,
+        "ratio": 0.1997999999999999,
         "text": "LOADING... 19%"
       },
       {
-        "time": 352.19999998807907,
-        "ratio": 0.30000000000000004,
+        "time": 296.59999999403954,
+        "ratio": 0.30000000000000016,
         "text": "LOADING... 30%"
       },
       {
-        "time": 356.09999999403954,
-        "ratio": 0.3996000000000002,
+        "time": 303.09999999403954,
+        "ratio": 0.39959999999999996,
         "text": "LOADING... 39%"
       },
       {
-        "time": 372.40000000596046,
-        "ratio": 0.5004000000000003,
-        "text": "LOADING... 50%"
+        "time": 319.5,
+        "ratio": 0.4997999999999999,
+        "text": "LOADING... 49%"
       },
       {
-        "time": 398.90000000596046,
-        "ratio": 0.6000000000000001,
-        "text": "LOADING... 60%"
+        "time": 341.19999998807907,
+        "ratio": 0.5994,
+        "text": "LOADING... 59%"
       },
       {
-        "time": 414.09999999403954,
-        "ratio": 0.6996000000000002,
+        "time": 356,
+        "ratio": 0.6996,
         "text": "LOADING... 69%"
       },
       {
-        "time": 429.59999999403954,
-        "ratio": 0.7998000000000002,
+        "time": 369.59999999403954,
+        "ratio": 0.7998,
         "text": "LOADING... 79%"
       },
       {
-        "time": 448.09999999403954,
-        "ratio": 0.9000000000000001,
-        "text": "LOADING... 90%"
+        "time": 387,
+        "ratio": 0.8994000000000001,
+        "text": "LOADING... 89%"
       },
       {
-        "time": 462.2999999821186,
-        "ratio": 0.9996000000000003,
+        "time": 401.69999998807907,
+        "ratio": 0.9996,
         "text": "LOADING... 99%"
       },
       {
-        "time": 478,
+        "time": 418.90000000596046,
         "ratio": 1,
         "text": "LOADING... 100%"
       }

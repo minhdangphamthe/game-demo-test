@@ -13,7 +13,7 @@ Each branch includes its source-frame manifest, browser replay and video parity 
 
 [shared/puzzle](shared/puzzle) is the source of truth for the three demos. It owns the board model, word matcher, game loop, input, letter flights, common UI, loading, level updates, and sound routing. Level data enables cutouts, frozen tiles, and linked groups. Each demo provides its own level layouts, board skin, completion art, and animation settings.
 
-Run `node tools/sync-core.cjs` from main to copy the shared modules to the three existing demo worktrees (`.worktrees/basic`, `.worktrees/freeze`, and `.worktrees/blocks`). Run `node tools/sync-core.cjs --check` to detect divergence. The copies are tracked in each demo branch so Cocos Creator can build a checkout of that branch independently.
+Run `node tools/sync-core.cjs` from main to copy the shared modules to the three existing demo worktrees (`.worktrees/basic`, `.worktrees/freeze`, and `.worktrees/blocks`). Run `node tools/sync-core.cjs --check` to detect divergence. The copies are tracked in each demo branch so Cocos Creator can build a checkout of that branch independently. [Shared-module and replay verification](docs/shared-core.json).
 
 ## Video verification
 
@@ -23,10 +23,10 @@ UI, layout, position, and transformation against the corresponding
 native Web Mobile replay. The geometry target is 90% in each metric for every frame.
 The evidence images retain the original colors.
 
-The published Web Mobile release has 91 of 105 checkpoints at 90% or higher
+The published Web Mobile release has 92 of 105 checkpoints at 90% or higher
 in all four geometry metrics. Each report contains 35 native-resolution pairs.
 
-- [Basic Gameplay checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/01-basic-gameplay/docs/video-parity/README.md) passed 26 of 35. The replay finished four levels at 460 points.
+- [Basic Gameplay checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/01-basic-gameplay/docs/video-parity/README.md) passed 27 of 35. The replay finished four levels at 460 points.
 - [Dynamic Grid and Freeze checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/02-dynamic-grid-freeze/docs/video-parity/README.md) passed 30 of 35. The replay finished two levels at 380 points.
 - [Connected Blocks checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/03-connected-blocks/docs/video-parity/README.md) passed all 35. The replay finished two levels at 360 points.
 
@@ -52,7 +52,7 @@ The stills compare individual effects at their visible phases. [Interaction audi
 
 Each demo links its ordered verification report from `HANDOFF.md`. Checked items are implemented. The first item is a measured performance gate.
 
-- [x] Reach a playable board in under two seconds. All 15 Windows Chrome visits at 390 × 844 over loopback took 350–810 ms. The visible Loading scene took 72–167 ms. [Startup and sprite progress evidence](docs/readiness/README.md)
+- [x] Reach a playable board in under two seconds. All 15 Windows Chrome visits at 390 × 844 over loopback took 351–796 ms. The visible Loading scene took 75–176 ms. [Startup and sprite progress evidence](docs/readiness/README.md)
 - [x] Show a loading logo and progress bar.
 - [x] Preload the gameplay scene and upcoming level skins.
 - [x] Pack UI sprites into shared sheets.

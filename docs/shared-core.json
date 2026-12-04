@@ -1,0 +1,87 @@
+{
+  "source": "shared/puzzle",
+  "moduleSha256": {
+    "board-view.js": "3fc816a63bbfca8fcac54c7f44c710095b2d79cf3ac6df6f6734e738163ab419",
+    "level-update.js": "14cf14d6a23a58c5409c5438496febae89333b358d2206a26e6c8e534299c829",
+    "puzzle-audio.js": "15a7f0ed9844785066f27120ac9f351ed1c712c6096fe2553806b43be4b129fd",
+    "puzzle-board.js": "bbac7c6c1766e119e2c65103027835c4a21cfe6e9f20ca1c8bda9381c9c9d3c6",
+    "puzzle-effects.js": "f888973849d01808d273240557efa44942c25968b10a8e34e6081840d3fb3b4e",
+    "puzzle-game.js": "85e2e44f813d07b068832f67726e060840ae602155f5cc3ecb0dd128e9b6392a",
+    "puzzle-loading.js": "8770711a2d1f2de1d36dd9285a5942ce44fbf8c637bd7e525b2a8b46dccf979f",
+    "puzzle-presenter.js": "94704081e0257da3f8b3eed4b81387cafc400b414df65d5f7405bad5e7012825",
+    "puzzle-ui.js": "42bfb2dbaef6f8f57085eb6e269343a5dafbf49a86fab58ceaa318511aabff66",
+    "puzzle-view.js": "da2d06e6a0bd997f3e021ffec54ee589efaddd3671de9530f90180dd94160c67",
+    "word-matcher.js": "8f4fcc175d57a794f5526dd72ed8eb91f2c468d62c1ac031362850990e8663ba"
+  },
+  "demos": {
+    "basic": {
+      "modulesMatch": 11,
+      "levelsCompleted": 4,
+      "finalScore": 460,
+      "framePasses": 27,
+      "frameCount": 35,
+      "viewportChecks": 78,
+      "startupMs": [
+        796,
+        364,
+        351,
+        407,
+        396
+      ],
+      "loadingMs": [
+        86,
+        156,
+        151,
+        159,
+        156
+      ],
+      "handoffMs": 14
+    },
+    "freeze": {
+      "modulesMatch": 11,
+      "levelsCompleted": 2,
+      "finalScore": 380,
+      "framePasses": 30,
+      "frameCount": 35,
+      "viewportChecks": 52,
+      "startupMs": [
+        762,
+        404,
+        437,
+        411,
+        400
+      ],
+      "loadingMs": [
+        75,
+        176,
+        163,
+        162,
+        146
+      ],
+      "handoffMs": 18
+    },
+    "blocks": {
+      "modulesMatch": 11,
+      "levelsCompleted": 2,
+      "finalScore": 360,
+      "framePasses": 35,
+      "frameCount": 35,
+      "viewportChecks": 52,
+      "startupMs": [
+        792,
+        426,
+        396,
+        429,
+        400
+      ],
+      "loadingMs": [
+        130,
+        151,
+        150,
+        150,
+        154
+      ],
+      "handoffMs": 28
+    }
+  }
+}
