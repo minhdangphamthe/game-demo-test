@@ -21,3 +21,7 @@ Open the selected demo branch in Cocos Creator 2.4.15. The editor can load the s
 `puzzle-assets.js` loads by resource path and Cocos asset type. Concurrent calls share a request, successful results use Creator's cache, and failed paths can be retried. `level-catalog.js` reads the small level files and resolves templates for the first board and the next board. Continue holds the current result until the next board assets are prepared.
 
 The feedback and completion textures are separate sheets in `assets/resources/vfx`. Feedback starts loading on interaction, ice shards on thaw, and celebration art during the final letter flight. SFX use named cues and the same loader. Music starts on a player gesture. The versioned JSON endpoint updates upcoming board data. Publishing an added prefab or texture requires rebuilding its demo.
+
+## Pack verification
+
+A clean Basic checkout was built with one extra `levels/8` folder. It contained a level JSON and a tile prefab override with a seven-unit letter offset. Creator discovered level 8 without a catalog or gameplay code edit. The first board did not load the override. Continue opened level 8, used the pack's prefab, kept the authored offset, and accepted the CAKE match. The QA pack is excluded from the published demos.

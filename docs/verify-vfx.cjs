@@ -345,6 +345,7 @@ async function verifyAssetState(page, demo, initial) {
       packs: presenter.levels.map(({ pack }) => pack),
       boardPrefab: view.board.root._prefab.asset.name,
       tilePrefabs: [...new Set([...view.board.tiles.values()].map(({ element }) => element._prefab.asset.name))],
+      hasFrozenTiles: presenter.board.cells.some((tile) => tile && tile.freeze > 0),
       completionPrefab: view.completion.root._prefab.asset.name,
       feedback: cached('vfx/feedback', cc.Texture2D),
       completion: cached('vfx/completion', cc.Texture2D),
@@ -361,7 +362,7 @@ async function verifyAssetState(page, demo, initial) {
   assert.equal(proof.music, !initial);
   if (initial) {
     assert.ok(proof.tilePrefabs.includes('tile'));
-    if (demo !== 'basic') assert.ok(proof.tilePrefabs.includes('blocker'));
+    assert.equal(proof.tilePrefabs.includes('blocker'), proof.hasFrozenTiles);
   }
   return proof;
 }
@@ -587,6 +588,12 @@ async function audit(browser, demo) {
     await send('touchEnd');
     await page.waitForFunction(gamePath + '.presenter.levelIndex === 1');
     assert.equal(await page.evaluate(gamePath + '.presenter.score'), score + 10);
+    if (demo === 'blocks') {
+      const next = await verifyAssetState(page, demo, false);
+      assert.equal(next.tilePrefabs.includes('blocker'), next.hasFrozenTiles);
+      assert.ok(next.hasFrozenTiles);
+      result.assetLoading.nextBoard = next;
+    }
     result.continueWithOverlaidStar = true;
     await page.waitForFunction(() => Boolean(window.vfxAudit.seen.score));
 
