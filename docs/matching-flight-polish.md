@@ -4,7 +4,7 @@ The frame review covers ONE, TWO, COW and PIG in Basic and BLUE, PINK and BROWN 
 
 ## Basic
 
-ONE travels on a nearly straight path to the tray. The first letter moves from about (179, 357) to (186, 290) at 7.617 s and (193, 222) at 7.667 s. The letter shrinks during the flight and appears in the tray around 7.72 s. N and E follow at roughly 100 ms intervals. The demo uses a 170 ms linear flight and 100 ms spacing. A short final-word hold leaves the completed row visible before the win screen. [Basic reference](https://drive.google.com/file/d/1AT4f3uWmu-XNTgbGOo4lvHLHDtvFpNrD/view)
+ONE travels on a nearly straight path to the tray. The first letter moves from about (179, 357) to (186, 290) at 7.617 s and (193, 222) at 7.667 s. The letter shrinks during the flight and appears in the tray around 7.72 s. N and E follow at roughly 100 ms intervals. The demo uses a 170 ms flight on a straight path with quadratic ease-out and 100 ms spacing. A short final-word hold leaves the completed row visible before the win screen. [Basic reference](https://drive.google.com/file/d/1AT4f3uWmu-XNTgbGOo4lvHLHDtvFpNrD/view)
 
 ## Connected Blocks
 
