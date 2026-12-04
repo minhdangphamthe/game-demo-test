@@ -222,10 +222,14 @@ class BoardView {
     cc.tween(element).to(duration, { x, y, scale }, { easing: 'quadOut' }).start();
   }
 
-  takeTile(tileId, index, parent) {
-    const { element, edge, height, face } = this.tiles.get(tileId);
+  takeTile(tileId, index, parent, color) {
+    const { element, edge, height, face, letter } = this.tiles.get(tileId);
     this.ui.setFrame(face, 'tile-face');
     face.setContentSize(edge, height);
+    if (color) {
+      this.ui.tint(face, this.colors[color].face);
+      this.ui.tint(letter.node, this.colors.white);
+    }
     cc.Tween.stopAllByTarget(element);
     const start = parent.convertToNodeSpaceAR(element.convertToWorldSpaceAR(cc.v2()));
     const cell = parent.convertToNodeSpaceAR(this.root.convertToWorldSpaceAR(this.positionFor(index)));

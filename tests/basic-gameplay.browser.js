@@ -82,7 +82,7 @@ async function enter(page, touch, points, action, cell) {
 }
 
 async function startCapture(page, checkpoints, lead) {
-  await page.evaluate(({ times, delay }) => {
+  await page.evaluate(({ times, delay, nearest }) => {
     const start = performance.now() + delay;
     const canvas = window.document.querySelector('canvas');
     const frames = times.map(() => []);
@@ -107,8 +107,15 @@ async function startCapture(page, checkpoints, lead) {
         times.forEach((time, index) => {
           const samples = frames[index];
           const prior = samples[samples.length - 1];
-          if (elapsed >= 0 && Math.abs(elapsed - time) <= 0.15 && (!prior || elapsed - prior.seconds >= 0.039)) {
+          const distance = Math.abs(elapsed - time);
+          const take = nearest
+            ? !prior || distance < Math.abs(prior.seconds - time)
+            : !prior || elapsed - prior.seconds >= 0.039;
+          if (elapsed >= 0 && distance <= 0.15 && take) {
             image = image || capturePng();
+            if (nearest) {
+              samples.length = 0;
+            }
             samples.push({ seconds: elapsed, image });
           }
         });
@@ -121,7 +128,7 @@ async function startCapture(page, checkpoints, lead) {
       };
       window.cc.director.on(event, draw);
     });
-  }, { times: checkpoints, delay: lead });
+  }, { times: checkpoints, delay: lead, nearest: process.env.GAME_NEAREST_FRAME === '1' });
 }
 
 async function saveCaptures(page, frames, output) {
