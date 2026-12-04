@@ -40,6 +40,8 @@ in all four geometry metrics. Each report contains 35 native-resolution pairs.
 
 The later Basic completion-screen pass reached 28 of 35 checkpoints and kept the four-level replay at 460 points. [Basic win-screen review](docs/basic-win.md)
 
+The Challenge win-screen review compares all 226 visible win frames and records the remaining particle-position differences. [Challenge win-screen review](docs/challenge-win.md)
+
 All three demos passed the 320 × 568 assisted-touch check and an actual
 Continue tap with a star drawn over the button. The [responsive evidence](docs/responsive)
 records 182 checks across portrait and landscape viewports, with zero flagged layouts.
