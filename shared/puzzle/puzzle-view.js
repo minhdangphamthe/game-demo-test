@@ -56,8 +56,8 @@ class PuzzleView {
     this.stage = ui.text(this.stageBadge, 'Level', '', 0, 1, stage.font, colors.white);
     this.scoreBadge = ui.panel(root, 'Score', score.x, score.y, score.width, score.height,
       colors.hud, colors.hudBorder);
-    ui.sprite(this.scoreBadge, 'Score icon', this.daylight ? 'coin' : 'crystal',
-      score.iconX, 0, 39, 41, colors.white);
+    const scoreIcon = score.icon || (this.daylight ? 'coin' : 'crystal');
+    ui.sprite(this.scoreBadge, 'Score icon', scoreIcon, score.iconX, 0, 39, score.iconHeight || 41, colors.white);
     this.score = ui.text(this.scoreBadge, 'Score label', '', score.textX, 0, 24, colors.hudInk);
     if (!this.daylight) {
       this.stage.node.scaleX = 0.84;
@@ -77,16 +77,19 @@ class PuzzleView {
   }
 
   fitViewport() {
-    const { width, height, stage, score, tray } = this.layout;
+    const { width, height, stage, score, tray, coverViewport } = this.layout;
     const frame = cc.view.getFrameSize();
     const isTall = frame.height * width > frame.width * height;
-    const policy = isTall ? cc.ResolutionPolicy.FIXED_WIDTH : cc.ResolutionPolicy.SHOW_ALL;
+    const widePolicy = coverViewport ? cc.ResolutionPolicy.FIXED_HEIGHT : cc.ResolutionPolicy.SHOW_ALL;
+    const policy = isTall ? cc.ResolutionPolicy.FIXED_WIDTH : widePolicy;
     cc.view.setDesignResolutionSize(width, height, policy);
 
-    const visibleHeight = isTall ? cc.view.getVisibleSize().height : height;
+    const visible = cc.view.getVisibleSize();
+    const visibleWidth = coverViewport ? visible.width : width;
+    const visibleHeight = isTall ? visible.height : height;
     const extraHeight = Math.max(0, visibleHeight - height);
-    this.root.setContentSize(width, visibleHeight);
-    this.root.setPosition(width / 2, visibleHeight / 2);
+    this.root.setContentSize(visibleWidth, visibleHeight);
+    this.root.setPosition(visibleWidth / 2, visibleHeight / 2);
     const hudOffset = extraHeight / 2;
     this.settings.y = stage.y + hudOffset;
     this.reset.y = stage.y + hudOffset;
@@ -100,8 +103,13 @@ class PuzzleView {
     this.tray.y = tray.y + trayOffset;
     this.flying.y = trayOffset;
     this.trayTiles.y = this.tray.y + this.trayOffset;
-    this.completion.fitViewport(visibleHeight);
-    this.backdrop.setContentSize(width, visibleHeight);
+    this.completion.fitViewport(visibleHeight, visibleWidth);
+    if (coverViewport) {
+      const cover = Math.max(visibleWidth / width, visibleHeight / height);
+      this.backdrop.setContentSize(width * cover, height * cover);
+    } else {
+      this.backdrop.setContentSize(width, visibleHeight);
+    }
   }
 
   makeTray() {

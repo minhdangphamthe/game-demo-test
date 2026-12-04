@@ -63,11 +63,13 @@ async function snapshot(page, mode) {
       named('reward', view.completion.card);
       named('continue', view.completion.button);
     }
+    const shade = mode !== 'play' && view.layout.coverViewport ? bounds(view.completion.shade) : null;
     const point = (index) => project(view.board.root.convertToWorldSpaceAR(view.board.positionFor(index)));
     return {
       mode, stage: presenter.levelIndex, engine: cc.ENGINE_VERSION,
       width: window.innerWidth, height: window.innerHeight,
       elements,
+      shade,
       scoreContents: [bounds(view.scoreBadge.getChildByName('Score icon')), bounds(view.score.node)],
       point: [0, 1, 4, 6, 10, 21, 27].map(point),
     };
@@ -91,6 +93,12 @@ function examine(row) {
     }
   }
   if (elements.length < (row.mode === 'play' ? 6 : 3)) findings.push('missing visible UI');
+  if (row.shade) {
+    const [left, top, right, bottom] = row.shade;
+    if (left > 1 || top > 1 || right < row.width - 1 || bottom < row.height - 1) {
+      findings.push('completion shade leaves exposed viewport edges');
+    }
+  }
   const { settings, reset } = row.elements;
   if (settings && reset && reset[0] - settings[2] < 3.98) {
     findings.push('settings and reset less than 4px apart');

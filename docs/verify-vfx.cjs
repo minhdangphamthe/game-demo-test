@@ -16,8 +16,8 @@ const base = (process.argv[2] || 'http://127.0.0.1:8180').replace(/\/$/, '');
 const output = resolve(process.argv[3] || 'vfx-results');
 const requested = process.argv[4] ? [process.argv[4]] : Object.keys(demos);
 
-async function observe(page) {
-  await page.evaluate(() => {
+async function observe(page, demo) {
+  await page.evaluate((demo) => {
     const cc = window.cc;
     const game = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
     const { view } = game;
@@ -25,6 +25,7 @@ async function observe(page) {
     const audit = { seen: {}, images: {}, cues: [], playback: [], bufferStarts: 0, flights: [] };
     window.vfxAudit = audit;
     let flight;
+    let winStart;
     const recordFlight = () => {
       if (!flight) return;
       const flying = flight.nodes.filter((tile) => tile.parent === view.flying);
@@ -101,10 +102,99 @@ async function observe(page) {
       mark('sparkBurst', win.root.active && visibleSparks.filter((node) => node.y > -win.shade.height * 0.35)
         .length >= 6, true);
       mark('card', win.root.active && win.card.opacity > 230, true);
-      mark('rewardReady', win.root.active && win.button.active && win.button.opacity >= 240, true);
+      mark('rewardReady', win.root.active && win.button.active && win.continueButton.interactable, true);
       mark('score', view.score.node.opacity < 248 && view.scoreBadge.scale === 1);
+      if (demo === 'basic' && win.root.active) {
+        const now = performance.now();
+        winStart ??= now;
+        const seconds = (now - winStart) / 1000;
+        const timeline = audit.winTimeline ??= [];
+        if (seconds < 3.7) {
+          const height = win.shade.height;
+          timeline.push({
+            seconds,
+            halo: win.rewardLight.angle,
+            button: win.button.active && win.button.opacity > 20,
+            card: win.card.opacity > 20,
+            stars: visibleSparks.filter((node) =>
+              node.y < height / 2 && Math.abs(node.x) < win.shade.width / 2).map((node) => {
+              const sprite = node.getComponent(cc.Sprite);
+              return {
+                id: node.uuid, y: node.y / height, angle: node.angle, size: node.width,
+                color: node.color.toHEX(),
+                type: ['win-star', 'glint', 'win-ember'].find((key) => view.ui.frames.get(key) === sprite.spriteFrame),
+              };
+            }),
+          });
+        }
+      }
     });
+  }, demo);
+}
+
+async function verifyBasicWin(page) {
+  await page.waitForFunction(() => window.vfxAudit.winTimeline?.at(-1)?.seconds >= 3.4);
+  const proof = await page.evaluate(() => {
+    const { cc, vfxAudit } = window;
+    const { view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const { rewardLight, shade, title, card, button, sparks, badge } = view.completion;
+    const frames = vfxAudit.winTimeline;
+    const icons = [...badge.children.filter((node) => node !== rewardLight),
+      card.getChildByName('Reward amount').getChildByName('Reward currency')];
+    const count = Math.max(...frames.map(({ stars }) => stars.length));
+    const high = frames.find(({ stars }) => stars.some(({ y }) => y >= 0.40));
+    const reveal = frames.find(({ card }) => card);
+    const buttonReveal = frames.find(({ button }) => button);
+    const last = frames.findLast(({ stars }) => stars.length > 0);
+    const after = frames.at(-1);
+    const stars = frames.flatMap((frame) => frame.stars.map((star) => ({ ...star, seconds: frame.seconds })));
+    const groups = Object.fromEntries(['win-star', 'glint', 'win-ember'].map((type) => {
+      const group = stars.filter((star) => star.type === type);
+      const tracks = new Map();
+      for (const sample of group) {
+        if (!tracks.has(sample.id)) {
+          tracks.set(sample.id, []);
+        }
+        tracks.get(sample.id).push(sample);
+      }
+      const motion = [...tracks.values()].filter((track) => track.length > 3).map((track) => {
+        const first = track[0], last = track.at(-1);
+        return {
+          speed: (last.y - first.y) * shade.height / (last.seconds - first.seconds),
+          rotation: Math.abs(last.angle - first.angle),
+        };
+      });
+      const range = (values) => [Math.min(...values), Math.max(...values)].map(Math.round);
+      return [type, {
+        visibleCount: tracks.size,
+        colors: [...new Set(group.map(({ color }) => color))],
+        size: range(group.map(({ size }) => size)),
+        speed: range(motion.map(({ speed }) => speed)),
+        rotation: range(motion.map(({ rotation }) => rotation)),
+      }];
+    }));
+    return {
+      count, groups, highSeconds: high?.seconds, lastSeconds: last?.seconds,
+      revealSeconds: reveal.seconds,
+      continueWithReward: Math.abs((buttonReveal?.seconds ?? Infinity) - reveal.seconds) < 0.07,
+      degreesPerSecond: (reveal.halo - after.halo) / (after.seconds - reveal.seconds),
+      squareArt: [rewardLight, ...icons].every((node) => node.width === node.height && node.scaleX === node.scaleY),
+      layerOrder: [title, card, button].every((node) =>
+        shade.getSiblingIndex() < node.getSiblingIndex() && node.getSiblingIndex() < sparks.getSiblingIndex())
+        && badge.children[0] === rewardLight,
+    };
   });
+  assert.ok(proof.count >= 18);
+  assert.ok(proof.highSeconds < proof.revealSeconds + 0.35);
+  assert.ok(proof.lastSeconds - proof.revealSeconds >= 0.85);
+  assert.ok(proof.groups['win-star'].speed[0] > 485);
+  assert.ok(proof.groups['win-star'].rotation[1] > 20);
+  assert.equal(proof.groups['win-star'].colors.length, 2);
+  assert.ok(Math.abs(proof.degreesPerSecond - 9) < 1.5);
+  assert.equal(proof.continueWithReward, true);
+  assert.equal(proof.squareArt, true);
+  assert.equal(proof.layerOrder, true);
+  return proof;
 }
 
 async function verifyAudio(page) {
@@ -345,7 +435,7 @@ async function audit(browser, demo) {
     }
     const session = await context.newCDPSession(page);
     const send = (type, point) => session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
-    await observe(page);
+    await observe(page, demo);
     result.settings = await verifySettings(page, send, { width, height });
     result.touchAssist = await verifyTouchAssist(page, send, { width, height });
     await page.evaluate(() => {
@@ -389,6 +479,9 @@ async function audit(browser, demo) {
     result.rendering.completion = await verifyRendering(page);
     result.audio = await verifyAudio(page);
     result.flights = await verifyFlights(page, demo, initialScore);
+    if (demo === 'basic') {
+      result.win = await verifyBasicWin(page);
+    }
     const points = await screenPoints(page);
     const score = await page.evaluate(gamePath + '.presenter.score');
     const topLayer = await page.evaluate(() => {
