@@ -1,4 +1,4 @@
-const { drawGridOutline, cellSkin, blockSkin } = require('./board-skins');
+const skin = require('./board-skins');
 
 class BoardView {
   constructor(parent, layout, colors, motion, ui) {
@@ -16,8 +16,7 @@ class BoardView {
     this.rows = board.rows;
     this.columns = board.columns;
 
-    const { ui, colors } = this;
-    const { cellSize, aspect, maxWidth, maxHeight, padding, gap } = this.layout;
+    const { cellSize, aspect, maxWidth, maxHeight, gap } = this.layout;
     this.cellSize = Math.min(cellSize, maxWidth / this.columns, maxHeight / (this.rows * aspect));
     this.cellHeight = this.cellSize * aspect;
     this.width = this.columns * this.cellSize;
@@ -25,25 +24,14 @@ class BoardView {
     const edge = this.cellSize - gap;
     const height = this.cellHeight - gap;
 
-    const frame = ui.node('Board frame', this.root);
-    const cutout = board.cells.some((_, index) => !board.isPlayable(index));
-    if (cutout) {
-      drawGridOutline(frame, board, this.cellSize, this.cellHeight);
-    } else {
-      ui.panel(frame, 'Outline', 0, 0, this.width + padding * 2, this.height + padding * 2,
-        colors.panel, colors.border);
-    }
+    const drawWell = skin.makeFrame(this, board);
     board.cells.forEach((tile, index) => {
       if (!board.isPlayable(index)) {
         return;
       }
 
       const { x, y } = this.positionFor(index);
-      if (cutout) {
-        ui.sprite(frame, 'Grid skin', cellSkin(board, index), x, y,
-          this.cellSize, this.cellHeight, colors.white, 'well');
-      }
-      ui.sprite(frame, 'Cell well', 'well', x, y, edge - 2, height - 3, colors.well);
+      drawWell(index, x, y, edge, height);
       if (tile) {
         this.createTile(tile, x, y, edge, height);
       }
@@ -75,16 +63,20 @@ class BoardView {
     const color = this.colors[name];
 
     const frozen = tile.freeze > 0;
+    if (visual.wasFrozen && !frozen && skin.breakIce) {
+      skin.breakIce(this, visual);
+    }
+    visual.wasFrozen = frozen;
     if (visual.counter) {
       visual.counter.string = String(tile.freeze);
       visual.counter.node.active = frozen;
     }
     letter.node.active = !frozen || !visual.counter;
 
-    const skin = separateGroup ? null : blockSkin(tile, this.columns);
-    this.ui.setFrame(face, skin || (frozen ? 'ice' : 'tile-face'), 'tile-face');
-    face.setContentSize(visual.edge + (skin ? this.layout.gap : 0),
-      visual.height + (skin ? this.layout.gap : 0));
+    const groupSkin = !separateGroup && skin.blockSkin && skin.blockSkin(tile, this.columns);
+    this.ui.setFrame(face, groupSkin || (frozen ? 'ice' : 'tile-face'), 'tile-face');
+    const gap = groupSkin ? this.layout.gap : 0;
+    face.setContentSize(visual.edge + gap, visual.height + gap);
 
     this.ui.tint(face, frozen ? this.colors.white : color ? color.face : this.colors.tile);
     this.ui.tint(letter.node, color ? this.colors.white : this.colors.ink);
@@ -179,15 +171,8 @@ class BoardView {
     const dy = local.y - center.y;
     const horizontal = Math.abs(dx / this.cellSize) >= Math.abs(dy / this.cellHeight);
     const step = horizontal ? Math.sign(dx) : -Math.sign(dy) * columns;
-    const next = drag.index + step;
-    const sameRow = Math.floor(next / columns) === Math.floor(drag.index / columns);
-    let open = false;
-    if (!horizontal || sameRow) {
-      open = board.canTranslate ? board.canTranslate(drag, step, horizontal)
-        : next >= 0 && next < board.cells.length && (!board.isPlayable || board.isPlayable(next)) && !board.tileAt(next);
-    }
-    const members = drag.members || [{ tile: drag.tile, index: drag.start }];
-    for (const { tile, index } of members) {
+    const open = board.canTranslate(drag, step, horizontal);
+    for (const { tile, index } of drag.members) {
       const position = this.positionFor(index + drag.index - drag.start);
       position.x += open && horizontal ? dx : 0;
       position.y += open && !horizontal ? dy : 0;

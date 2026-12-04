@@ -73,7 +73,23 @@ function drawGridOutline(node, board, width, height) {
   }
 }
 
-module.exports = { cellSkin, drawGridOutline };
+function makeFrame(view, board) {
+  const { ui, root, width, height, cellSize, cellHeight, colors } = view;
+  const { padding } = view.layout;
+  const frame = ui.node('Board frame', root);
+  const cutout = board.cells.some((_, index) => !board.isPlayable(index));
+  if (cutout) {
+    drawGridOutline(frame, board, cellSize, cellHeight);
+  } else {
+    ui.panel(frame, 'Outline', 0, 0, width + padding * 2, height + padding * 2, colors.panel, colors.border);
+  }
+  return (index, x, y, edge, tileHeight) => {
+    if (cutout) {
+      ui.sprite(frame, 'Grid skin', cellSkin(board, index), x, y, cellSize, cellHeight, colors.white, 'well');
+    }
+    ui.sprite(frame, 'Cell well', 'well', x, y, edge - 2, tileHeight - 3, colors.well);
+  };
+}
 
 function blockSkin({ block, id, freeze }, columns) {
   if (!block) {
@@ -106,4 +122,4 @@ function blockSkin({ block, id, freeze }, columns) {
   return shape ? prefix + shape + '-' + segment : null;
 }
 
-module.exports.blockSkin = blockSkin;
+module.exports = { makeFrame, blockSkin };

@@ -24,6 +24,10 @@ class PuzzleView {
     this.trayTiles = ui.node('Solved letters', this.game, x, y + this.trayOffset,
       width - 6, height - (this.daylight ? 39 : 8));
     this.trayTiles.addComponent(cc.Mask);
+    if (!motion.revealWordTogether) {
+      this.tray.setSiblingIndex(0);
+      this.trayTiles.setSiblingIndex(1);
+    }
 
     this.effects = new PuzzleEffects(this.game, ui, colors, motion);
     this.completion = new CompletionView(root, layout, colors, motion, actions.advance, ui);
@@ -215,34 +219,41 @@ class PuzzleView {
     }
   }
 
-  animateWord(tiles, { onFlight, onFinished }) {
+  animateWord(tiles, { thawing, refreshBoard, onFlight, onFinished }) {
     this.resetButton.interactable = false;
     const { baseline } = this.layout.result;
-    const tileSize = this.trayTileSize;
-    const { wordHoldSeconds, wordSeconds, letterDelay } = this.motion;
+    const { wordFlight, thawFlight, revealWordTogether } = this.motion;
+    const { hold, travel, stagger, easing } = thawing && thawFlight ? thawFlight : wordFlight;
     this.previewTray(true);
     this.trayPreview = false;
 
-    const anticipation = Math.min(0.09, wordHoldSeconds);
+    const anticipation = Math.min(0.09, hold);
     const flights = tiles.map(({ tile, index }, letterIndex) => {
       const { element, edge, cell } = this.board.takeTile(tile.id, index, this.flying);
       return { element, edge, cell, tile, x: this.resultX(letterIndex, tiles.length) };
     });
-    flights.forEach(({ element, edge, cell, tile, x }, letterIndex) => {
-      const scale = tileSize / edge;
+    const land = ({ element, x }) => {
+      element.parent = this.trayTiles;
+      element.setPosition(x, this.resultY());
+    };
+    flights.forEach((flight, letterIndex) => {
+      const { element, edge, cell, tile, x } = flight;
+      const scale = this.trayTileSize / edge;
       const tween = cc.tween(element)
         .to(anticipation * 0.45, { x: cell.x, y: cell.y, scale: tile.block ? 1 : 1.06 }, { easing: 'quadOut' })
         .to(anticipation * 0.55, { scale: 1 }, { easing: 'quadIn' })
-        .delay(wordHoldSeconds - anticipation + letterIndex * letterDelay);
+        .delay(hold - anticipation + letterIndex * stagger);
       if (letterIndex === 0) {
         tween.call(onFlight);
       }
-      tween.to(wordSeconds, { x, y: baseline, scale }, { easing: 'quintOut' });
+      tween.to(travel, { x, y: baseline, scale }, { easing });
+      if (!revealWordTogether) {
+        tween.call(() => land(flight));
+      }
       if (letterIndex === flights.length - 1) {
         tween.call(() => {
-          for (const flight of flights) {
-            flight.element.parent = this.trayTiles;
-            flight.element.setPosition(flight.x, this.resultY());
+          if (revealWordTogether) {
+            flights.forEach(land);
           }
           this.resetButton.interactable = true;
           onFinished();
@@ -250,6 +261,9 @@ class PuzzleView {
       }
       tween.start();
     });
+    if (thawFlight) {
+      refreshBoard();
+    }
   }
 
   showCompletion(reward, hasNext, onReady) {

@@ -101,25 +101,27 @@ class PuzzlePresenter {
     for (const { tileId, index } of tiles) {
       this.view.board.settle(tileId, index, cancelled);
     }
-    this.view.board.updateTiles(this.board.previewColors());
-    if (!changed && this.view.previewTray) {
-      this.view.previewTray(false);
-    }
+    this.refreshBoard();
     if (changed) {
       this.notify('snap', { index: destination });
-      if (!this.resolveNextWord()) {
-        if (this.view.previewTray) {
-          this.view.previewTray(false);
-        }
-        this.combo = 0;
+      if (this.resolveNextWord()) {
+        return;
       }
+      this.combo = 0;
     } else if (!cancelled && position !== null && this.view.board.indexAt(position) !== start) {
       this.notify('blocked', { index: start });
+    }
+    if (this.view.previewTray) {
+      this.view.previewTray(false);
     }
   }
 
   cancelDrag() {
     this.endDrag(this.pointerId, true);
+  }
+
+  refreshBoard() {
+    this.view.board.updateTiles(this.board.previewColors());
   }
 
   resolveNextWord() {
@@ -130,17 +132,20 @@ class PuzzlePresenter {
     }
 
     this.phase = 'resolving';
+    const thawing = this.board.cells.some((tile) => tile && tile.freeze === 1);
     const tiles = this.board.clearMatch(match);
     this.combo += 1;
     this.notify(this.combo > 1 ? 'combo' : 'word', { tiles, color: match.word.color, combo: this.combo });
     this.view.animateWord(tiles, {
+      thawing,
+      refreshBoard: () => this.refreshBoard(),
       onFlight: () => this.notify('fly'),
       onFinished: () => {
         this.notify('tray');
         if (this.board.complete) {
           this.showCompletion();
-        } else {
-          this.resolveNextWord();
+        } else if (!this.resolveNextWord()) {
+          this.refreshBoard();
         }
       },
     });
