@@ -17,3 +17,5 @@ The matched color is set when each letter enters the flight layer. The browser a
 At the native replay sizes, the resting letters sat about 6 px below the reference in Basic and 5 px below it in Connected Blocks. The board positions were raised by those amounts. Basic now starts the flight after 122 ms and reaches the tray in 155 ms, shrinking to 31 px while retaining the 34 px slot pitch. The final-word dwell retains the previous start time for the win transition. Connected Blocks keeps its grouped reveal and places the result baseline 2 px lower to align the settled row.
 
 The primary face colors for pink, green and blue in Basic and pink, blue and cyan in Connected Blocks use median RGB samples from solid tile interiors. The BLUE replay release was aligned to approximately 8.48 s from the board motion in the sample. Both the previous and calibrated builds use that same input timeline in the new frame comparisons.
+
+Connected Blocks uses different pacing for matches that contain linked tiles. The 30 ms shorter preflight hold for loose tiles is moved into the invisible settle, so these letters take off sooner and the row still reveals together.

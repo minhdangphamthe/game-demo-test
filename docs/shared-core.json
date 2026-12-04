@@ -13,7 +13,7 @@
     "puzzle-loading.js": "896e153d8b9928c207532fe718821626f9ab1f164d0e5c0419eec2bf5037bc0c",
     "puzzle-presenter.js": "2f5d78d9ba5db9fdcde9783250dc6f3f3c8ede2711e026540fb0ef33e74a4f90",
     "puzzle-ui.js": "8017ab132a1cac6f34906769ef3c01d1ccfa0e4004717112f72f6b2347bfd70d",
-    "puzzle-view.js": "6362ed7b73e4adfde2d391eb507d5d3d20a6cd640abb23178f7fe4c6ea8a53b4",
+    "puzzle-view.js": "2113d23eed93e9332ecbebc243ebe89e8946abf06c4e5f0c5a632b49543a2424",
     "word-matcher.js": "8f4fcc175d57a794f5526dd72ed8eb91f2c468d62c1ac031362850990e8663ba"
   },
   "demos": {
