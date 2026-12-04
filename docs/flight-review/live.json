@@ -1,0 +1,56 @@
+{
+  "deploy": "https://6b12304839baeef8ead1d9d7--effulgent-tapioca-04a078.netlify.app/",
+  "matchedFiles": 127,
+  "matchedMp3Files": 27,
+  "demos": {
+    "basic": {
+      "scoreDuringMatching": 420,
+      "flightsBehindTray": false,
+      "words": 2,
+      "landingCounts": [
+        [
+          3,
+          3
+        ],
+        [
+          3,
+          3
+        ]
+      ]
+    },
+    "freeze": {
+      "scoreDuringMatching": 360,
+      "flightsBehindTray": false,
+      "words": 2,
+      "landingCounts": [
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ]
+      ]
+    },
+    "blocks": {
+      "scoreDuringMatching": 340,
+      "flightsBehindTray": true,
+      "words": 3,
+      "landingCounts": [
+        [
+          4,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          5
+        ]
+      ]
+    }
+  }
+}

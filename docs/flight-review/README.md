@@ -11,3 +11,5 @@ The review indexes all 5,609 presentation timestamps from the original MOV files
 Letters now travel directly to the source-aligned tray slots. Basic and Freeze show the letters arriving one by one. Connected Blocks draws flights behind the opaque tray and moves the entire word into the visible row together. The solved row returns to its original position when a drag is canceled.
 
 The point counter stays at 420, 360, and 340 during matching in the three reference scenarios. The Basic sample shows the counter advancing on the reward transition. The implemented matching flight ends in the word tray. The MOVs do not provide evidence of device vibration, so this change adds no haptics.
+
+[Live replay and deploy checks](live.json) verify the three releases against the exact Web Mobile archive.
