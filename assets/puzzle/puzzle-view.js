@@ -263,8 +263,15 @@ class PuzzleView {
   animateWord(tiles, { color, thawing, lastWord, refreshBoard, onFlight, onFinished }) {
     this.resetButton.interactable = false;
     const { baseline } = this.layout.result;
-    const { wordFlight, thawFlight, lastWordFlight = wordFlight, revealWordTogether } = this.motion;
-    const timing = thawing && thawFlight ? thawFlight : lastWord ? lastWordFlight : wordFlight;
+    const { wordFlight, thawFlight, linkedWordFlight = wordFlight, lastWordFlight = wordFlight,
+      revealWordTogether } = this.motion;
+    let timing = tiles.some(({ tile }) => tile.block) ? linkedWordFlight : wordFlight;
+    if (lastWord) {
+      timing = lastWordFlight;
+    }
+    if (thawing && thawFlight) {
+      timing = thawFlight;
+    }
     const { hold, travel, stagger, easing, settleDelay = 0 } = timing;
     this.previewTray(true);
     this.trayPreview = false;
