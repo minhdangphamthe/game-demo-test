@@ -73,5 +73,80 @@
       "loaderBitmapFont": "loading-sans",
       "loaderCanvasTextDraws": 0
     }
+  },
+  "deployment": {
+    "deploy": "https://6b12423c646ea6e3ca2c666c--effulgent-tapioca-04a078.netlify.app/",
+    "matchedFiles": 124,
+    "demos": {
+      "basic": {
+        "passed": true,
+        "rendering": {
+          "board": {
+            "webgl": true,
+            "sprites": 40,
+            "graphics": 0,
+            "systemLabels": 0,
+            "vectorMasks": 0,
+            "canvasTextDraws": 0,
+            "canvasTextSamples": []
+          },
+          "completion": {
+            "webgl": true,
+            "sprites": 50,
+            "graphics": 0,
+            "systemLabels": 0,
+            "vectorMasks": 0,
+            "canvasTextDraws": 0,
+            "canvasTextSamples": []
+          }
+        }
+      },
+      "freeze": {
+        "passed": true,
+        "rendering": {
+          "board": {
+            "webgl": true,
+            "sprites": 79,
+            "graphics": 0,
+            "systemLabels": 0,
+            "vectorMasks": 0,
+            "canvasTextDraws": 0,
+            "canvasTextSamples": []
+          },
+          "completion": {
+            "webgl": true,
+            "sprites": 79,
+            "graphics": 0,
+            "systemLabels": 0,
+            "vectorMasks": 0,
+            "canvasTextDraws": 0,
+            "canvasTextSamples": []
+          }
+        }
+      },
+      "blocks": {
+        "passed": true,
+        "rendering": {
+          "board": {
+            "webgl": true,
+            "sprites": 130,
+            "graphics": 0,
+            "systemLabels": 0,
+            "vectorMasks": 0,
+            "canvasTextDraws": 0,
+            "canvasTextSamples": []
+          },
+          "completion": {
+            "webgl": true,
+            "sprites": 130,
+            "graphics": 0,
+            "systemLabels": 0,
+            "vectorMasks": 0,
+            "canvasTextDraws": 0,
+            "canvasTextSamples": []
+          }
+        }
+      }
+    }
   }
 }
