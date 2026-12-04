@@ -7,7 +7,7 @@
         512,
         896
       ],
-      "rgbaSha256": "56ef64abbcb29c8700831b4c1848bac761b4b31b595997b63211d534b6f5af34"
+      "rgbaSha256": "1f65bae3a6ef44b81fef6e64f48701bda49d49cfa3f5982b510184565ec8c899"
     },
     {
       "asset": "assets/ui/puzzle-display.png",
@@ -17,6 +17,15 @@
         384
       ],
       "rgbaSha256": "fd1b510a37051c299e4fd36817705e242b24748e569d604eb4aa267a56ef76c2"
+    },
+    {
+      "asset": "assets/ui/loading-sans.png",
+      "built": "assets/main/native/82/823da2e7-246e-5f9d-905d-0dacaf2a3ca5.png",
+      "size": [
+        384,
+        192
+      ],
+      "rgbaSha256": "0dcaa36f294974742558f840c59df8211e83afa1af3996b3b406b5929367d938"
     },
     {
       "asset": "assets/resources/skins/ice.png",
