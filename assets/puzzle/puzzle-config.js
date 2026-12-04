@@ -68,7 +68,7 @@ module.exports = {
     snapSeconds: 0.11,
     slideSeconds: 0.07,
     wordFlight: { hold: 0.18, travel: 0.34, stagger: 0.09, easing: 'quintOut' },
-    thawFlight: { hold: 0.75, travel: 0.16, stagger: 0.052, easing: 'cubicOut' },
+    thawFlight: { hold: 0.70, travel: 0.15, stagger: 0.082, easing: 'cubicOut' },
     completionDelay: 2.75,
     levelSeconds: 0.18,
     panelSeconds: 0.28,

@@ -219,6 +219,24 @@ def pack_ui(textures, destination, regions, effects):
     sheet.save(destination, optimize=True)
 
 
+def make_ice_chip(ice, vertices):
+    size = (64, 64)
+    surface = ImageOps.fit(ice, size)
+    material = ImageOps.colorize(ImageOps.grayscale(surface), "#1458A6", "#CFF4FF",
+                                 mid="#459EE6", blackpoint=58, whitepoint=246, midpoint=174)
+    polygon = [(2 * x, 2 * y) for x, y in vertices]
+    joint = tuple(round(sum(point[axis] for point in polygon) / len(polygon)) for axis in (0, 1))
+    shadow = Image.new("L", size)
+    ImageDraw.Draw(shadow).polygon((polygon[0], polygon[1], joint), fill=190)
+    material.paste("#276BB4", mask=shadow)
+    draw = ImageDraw.Draw(material)
+    draw.line((polygon[0], joint, polygon[-1]), fill="#95D9FB", width=2)
+    mask = Image.new("L", size)
+    ImageDraw.Draw(mask).polygon(polygon, fill=255)
+    material.putalpha(ImageChops.multiply(surface.getchannel("A"), mask))
+    return material
+
+
 def pack_ice(textures, destination, regions, effects):
     sheet = Image.new("RGBA", read(destination).size)
     art = textures / "Challenge1"
@@ -232,12 +250,7 @@ def pack_ice(textures, destination, regions, effects):
     for name, rect in regions.items():
         if name.startswith("ice-shard-"):
             points = facets[int(name.rsplit("-", 1)[-1])]
-            fragment = ImageOps.fit(ice, (32, 32))
-            mask = Image.new("L", (64, 64))
-            ImageDraw.Draw(mask).polygon([(x * 2, y * 2) for x, y in points], fill=255)
-            alpha = mask.resize(fragment.size, Image.Resampling.LANCZOS)
-            fragment.putalpha(ImageChops.multiply(fragment.getchannel("A"), alpha))
-            place_art(sheet, rect, fragment)
+            place_art(sheet, rect, make_ice_chip(ice, points))
         elif name != "ice":
             item = read(art / f"{name}.png")
             _, _, blue, alpha = item.split()
