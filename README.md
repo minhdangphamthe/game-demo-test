@@ -36,7 +36,7 @@ eight levels. Freeze and Connected Blocks also verified the curved title.
 Each branch's `README.txt` explains how to build, play, and reproduce parity.
 
 The VFX replay checks the first level of each Web Mobile build with touch input.
-The stills compare individual effects at their visible phases. [Interaction audio and frame-by-frame review](docs/interactions/README.md).
+The stills compare individual effects at their visible phases. [Interaction audio and frame-by-frame review](docs/interactions/README.md). [HUD placement and letter-flight review](docs/flight-review/README.md).
 
 - [Basic reward](docs/vfx/basic-card.png) and [replay log](docs/vfx/basic-audit.json)
 - [Freeze shards](docs/vfx/freeze-shards.png) and [replay log](docs/vfx/freeze-audit.json)

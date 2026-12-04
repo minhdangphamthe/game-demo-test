@@ -22,11 +22,34 @@ async function observe(page) {
     const game = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
     const { view } = game;
     const canvas = document.querySelector('canvas');
-    const audit = { seen: {}, images: {}, cues: [], playback: [], bufferStarts: 0 };
+    const audit = { seen: {}, images: {}, cues: [], playback: [], bufferStarts: 0, flights: [] };
     window.vfxAudit = audit;
+    let flight;
+    const recordFlight = () => {
+      if (!flight) return;
+      const flying = flight.nodes.filter((tile) => tile.parent === view.flying);
+      const landed = flight.nodes.filter((tile) => tile.parent === view.trayTiles).length;
+      flight.frames.push({
+        time: Math.round(performance.now() - flight.started),
+        landed,
+        flying: flying.map((tile) => [tile.name, Math.round(tile.x), Math.round(tile.y)]),
+      });
+    };
     const notify = game.presenter.notify;
     game.presenter.notify = (cue, details) => {
       audit.cues.push({ cue, time: performance.now() });
+      if (cue === 'word' || cue === 'combo') {
+        const trace = { count: details.tiles.length, frames: [] };
+        audit.flights.push(trace);
+        flight = {
+          nodes: details.tiles.map(({ tile }) => view.board.tiles.get(tile.id).element),
+          started: performance.now(),
+          frames: trace.frames,
+        };
+      } else if (cue === 'tray') {
+        recordFlight();
+        flight = null;
+      }
       notify(cue, details);
     };
     const audioEngine = cc.audioEngine;
@@ -52,6 +75,7 @@ async function observe(page) {
       }
     };
     cc.director.on(cc.Director.EVENT_AFTER_DRAW, () => {
+      recordFlight();
       const effect = (name) => view.effects.root.children.some((node) => node.name === name && node.opacity > 0);
       mark('pick', effect('Pick flash'), true);
       mark('snap', effect('Snap flash'), true);
@@ -60,6 +84,7 @@ async function observe(page) {
       const { board } = game.presenter;
       mark('drag', board.drag && board.drag.start !== board.drag.index, true);
       mark('matchPreview', board.drag && board.findMatch(), true);
+      mark('trayPreview', board.drag && view.trayPreview && view.trayTiles.children.length > 0, true);
       mark('landing', view.game.active && view.trayTiles.children.length > 0 &&
         audit.cues.some(({ cue }) => cue === 'tray'), true);
       const shardFrames = [0, 1, 2].map((index) => view.ui.frames.get('ice-shard-' + index)).filter(Boolean);
@@ -105,6 +130,32 @@ async function verifyAudio(page) {
   }
   assert.ok(bufferStarts >= 1 + Object.values(expected).reduce((sum, count) => sum + count, 0));
   return { expected, playback, bufferStarts, stages };
+}
+
+async function verifyFlights(page, demo, initialScore) {
+  const evidence = await page.evaluate(() => {
+    const game = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const { view, presenter } = game;
+    return {
+      score: presenter.score,
+      baseline: view.layout.result.baseline,
+      behindTray: view.flying.getSiblingIndex() < view.tray.getSiblingIndex(),
+      flights: window.vfxAudit.flights,
+    };
+  });
+  assert.equal(evidence.score, initialScore, 'The score HUD changed during a word match');
+  const batched = demo === 'blocks';
+  assert.equal(evidence.behindTray, batched);
+  assert.ok(evidence.flights.length > 0);
+  for (const flight of evidence.flights) {
+    assert.ok(flight.frames.some(({ flying }) => flying.length > 0), 'Flight never rendered');
+    assert.equal(flight.frames.at(-1).landed, flight.count, 'Some letters never entered the tray');
+    const partial = flight.frames.some(({ landed }) => landed > 0 && landed < flight.count);
+    assert.equal(partial, !batched, 'Tray reveal order differs from the sample');
+    assert.ok(flight.frames.every(({ flying }) =>
+      flying.every(([, , y]) => y <= evidence.baseline + 1)), 'Letters overshot the tray');
+  }
+  return evidence;
 }
 
 async function screenPoints(page) {
@@ -213,6 +264,7 @@ async function audit(browser, demo) {
       window.vfxAudit.images = {};
     });
     const setup = demos[demo];
+    const initialScore = await page.evaluate(gamePath + '.presenter.score');
     const { cells } = await screenPoints(page);
     await send('touchStart', cells[setup.blocked]);
     await send('touchEnd');
@@ -246,6 +298,7 @@ async function audit(browser, demo) {
     result.words = await page.evaluate(gamePath + '.presenter.board.solvedWords.map(({text}) => text)');
     assert.deepEqual(result.words, setup.words);
     result.audio = await verifyAudio(page);
+    result.flights = await verifyFlights(page, demo, initialScore);
     const points = await screenPoints(page);
     const score = await page.evaluate(gamePath + '.presenter.score');
     const topLayer = await page.evaluate(() => {
@@ -266,7 +319,7 @@ async function audit(browser, demo) {
 
     const { seen } = await page.evaluate(() => window.vfxAudit);
     result.events = seen;
-    const required = ['pick', 'drag', 'matchPreview', 'snap', 'blocked', 'combo', 'flight', 'landing',
+    const required = ['pick', 'drag', 'matchPreview', 'trayPreview', 'snap', 'blocked', 'combo', 'flight', 'landing',
       'title', 'sparks', 'card', 'score'];
     if (demo === 'freeze') required.push('shards');
     for (const name of required) assert.ok(name in seen, name + ' never drew');
