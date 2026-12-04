@@ -315,7 +315,7 @@ async function verifyFreezeThaw(page) {
   assert.ok(first.above >= 10 && apex > 35, 'Ice should burst over the top edge of the tile');
   assert.ok(last.lowest < -6 && last.age > 650, 'Ice should fall and fade by the end of the match');
   assert.ok(seen.shards >= match.time, 'Ice should only break after the match is committed');
-  assert.ok(firstFlight.time - seen.shards >= 500, 'Ice burst should precede the word flight');
+  assert.ok(firstFlight.time - seen.shards >= 600, 'Ice burst should precede the word flight');
   assert.equal(thaw.layered, true);
   return { emitted: first.count, firstAboveTile: first.above, apex, visibleMs: last.age,
     leadBeforeWordFlightMs: firstFlight.time - seen.shards, layered: thaw.layered };
@@ -556,6 +556,15 @@ async function audit(browser, demo) {
         }
       });
       result.transport = 'local Web Mobile files';
+    }
+    const iceDelay = Number(process.env.VFX_DELAY_ICE_MS || 0);
+    if (demo === 'freeze' && iceDelay > 0) {
+      const { uuid } = JSON.parse(readFileSync(resolve(__dirname,
+        '../.worktrees/freeze/assets/resources/vfx/ice.png.meta'), 'utf8'));
+      await page.route('**/' + uuid + '.png', async (route) => {
+        await new Promise((resolve) => setTimeout(resolve, iceDelay));
+        await route.fallback();
+      });
     }
     await page.goto(base + '/' + demo + '/', { waitUntil: 'commit', timeout: 45000 });
     await page.waitForFunction(gamePath + '?.presenter?.phase === "playing"', undefined, { timeout: 75000 });
