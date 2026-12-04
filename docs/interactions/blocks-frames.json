@@ -1,0 +1,191 @@
+{
+  "video": "Challenge2.mov",
+  "framesDecoded": 1954,
+  "windows": [
+    {
+      "action": "BLUE preview",
+      "frames": [
+        {
+          "frame": 482,
+          "time": 8.133333
+        },
+        {
+          "frame": 489,
+          "time": 8.25
+        },
+        {
+          "frame": 496,
+          "time": 8.366667
+        },
+        {
+          "frame": 502,
+          "time": 8.466667
+        },
+        {
+          "frame": 509,
+          "time": 8.583333
+        },
+        {
+          "frame": 515,
+          "time": 8.683333
+        },
+        {
+          "frame": 522,
+          "time": 8.8
+        },
+        {
+          "frame": 529,
+          "time": 8.916667
+        }
+      ]
+    },
+    {
+      "action": "BLUE flight",
+      "frames": [
+        {
+          "frame": 534,
+          "time": 9.0
+        },
+        {
+          "frame": 540,
+          "time": 9.1
+        },
+        {
+          "frame": 547,
+          "time": 9.216667
+        },
+        {
+          "frame": 553,
+          "time": 9.316667
+        },
+        {
+          "frame": 559,
+          "time": 9.416667
+        },
+        {
+          "frame": 565,
+          "time": 9.516667
+        },
+        {
+          "frame": 572,
+          "time": 9.633333
+        },
+        {
+          "frame": 578,
+          "time": 9.733333
+        }
+      ]
+    },
+    {
+      "action": "PINK preview",
+      "frames": [
+        {
+          "frame": 810,
+          "time": 13.6
+        },
+        {
+          "frame": 817,
+          "time": 13.716667
+        },
+        {
+          "frame": 823,
+          "time": 13.816667
+        },
+        {
+          "frame": 830,
+          "time": 13.933333
+        },
+        {
+          "frame": 836,
+          "time": 14.033333
+        },
+        {
+          "frame": 843,
+          "time": 14.15
+        },
+        {
+          "frame": 850,
+          "time": 14.266667
+        },
+        {
+          "frame": 856,
+          "time": 14.366667
+        }
+      ]
+    },
+    {
+      "action": "PINK flight",
+      "frames": [
+        {
+          "frame": 858,
+          "time": 14.4
+        },
+        {
+          "frame": 865,
+          "time": 14.516667
+        },
+        {
+          "frame": 871,
+          "time": 14.616667
+        },
+        {
+          "frame": 878,
+          "time": 14.733333
+        },
+        {
+          "frame": 884,
+          "time": 14.833333
+        },
+        {
+          "frame": 891,
+          "time": 14.95
+        },
+        {
+          "frame": 898,
+          "time": 15.066667
+        },
+        {
+          "frame": 904,
+          "time": 15.166667
+        }
+      ]
+    },
+    {
+      "action": "BROWN flight",
+      "frames": [
+        {
+          "frame": 1776,
+          "time": 29.7
+        },
+        {
+          "frame": 1783,
+          "time": 29.816667
+        },
+        {
+          "frame": 1790,
+          "time": 29.933333
+        },
+        {
+          "frame": 1798,
+          "time": 30.066667
+        },
+        {
+          "frame": 1805,
+          "time": 30.183333
+        },
+        {
+          "frame": 1812,
+          "time": 30.3
+        },
+        {
+          "frame": 1819,
+          "time": 30.416667
+        },
+        {
+          "frame": 1826,
+          "time": 30.533333
+        }
+      ]
+    }
+  ]
+}

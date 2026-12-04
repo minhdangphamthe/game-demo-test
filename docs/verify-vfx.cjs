@@ -22,8 +22,26 @@ async function observe(page) {
     const game = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
     const { view } = game;
     const canvas = document.querySelector('canvas');
-    const audit = { seen: {}, images: {} };
+    const audit = { seen: {}, images: {}, cues: [], playback: [], bufferStarts: 0 };
     window.vfxAudit = audit;
+    const notify = game.presenter.notify;
+    game.presenter.notify = (cue, details) => {
+      audit.cues.push({ cue, time: performance.now() });
+      notify(cue, details);
+    };
+    const audioEngine = cc.audioEngine;
+    const play = audioEngine.play;
+    audioEngine.play = function (clip, loop, volume) {
+      const id = play.call(this, clip, loop, volume);
+      if (id >= 0) audit.playback.push({ name: clip.name, loop, time: performance.now() });
+      return id;
+    };
+    const buffer = window.AudioBufferSourceNode.prototype;
+    const start = buffer.start;
+    buffer.start = function (...args) {
+      start.apply(this, args);
+      audit.bufferStarts += 1;
+    };
     const mark = (name, seen, picture = false) => {
       if (!seen || name in audit.seen) {
         return;
@@ -39,6 +57,11 @@ async function observe(page) {
       mark('snap', effect('Snap flash'), true);
       mark('blocked', effect('Blocked flash'));
       mark('combo', effect('Combo glint'));
+      const { board } = game.presenter;
+      mark('drag', board.drag && board.drag.start !== board.drag.index, true);
+      mark('matchPreview', board.drag && board.findMatch(), true);
+      mark('landing', view.game.active && view.trayTiles.children.length > 0 &&
+        audit.cues.some(({ cue }) => cue === 'tray'), true);
       const shardFrames = [0, 1, 2].map((index) => view.ui.frames.get('ice-shard-' + index)).filter(Boolean);
       mark('shards', view.board.root.children.some((node) => node.name === 'Ice shard'
         && node.opacity > 0 && shardFrames.includes(node.getComponent(cc.Sprite)?.spriteFrame)), true);
@@ -57,6 +80,31 @@ async function observe(page) {
       mark('score', view.score.node.opacity < 248 && view.scoreBadge.scale === 1);
     });
   });
+}
+
+async function verifyAudio(page) {
+  const { cues } = await page.evaluate(() => window.vfxAudit);
+  const expected = {};
+  const assets = { touch: 'tile-pick', snap: 'tile-place', word: 'word-found', combo: 'combo',
+    fly: 'word-fly', tray: 'tray-land' };
+  for (const { cue } of cues) {
+    if (cue in assets) expected[assets[cue]] = (expected[assets[cue]] || 0) + 1;
+  }
+  for (const name of ['tile-pick', 'tile-place', 'word-fly', 'tray-land']) {
+    assert.ok(expected[name] > 0, 'Missing interaction cue for ' + name);
+  }
+  const stages = cues.filter(({ cue }) => ['word', 'combo', 'fly', 'tray'].includes(cue));
+  assert.deepEqual(stages.map(({ cue }) => cue === 'combo' ? 'word' : cue),
+    Array.from({ length: expected['tray-land'] }, () => ['word', 'fly', 'tray']).flat());
+  await page.waitForFunction((target) => Object.entries(target).every(([name, count]) =>
+    window.vfxAudit.playback.filter((play) => play.name === name).length >= count)
+    && window.vfxAudit.playback.some((play) => play.name === 'background-music' && play.loop), expected, { timeout: 15000 });
+  const { playback, bufferStarts } = await page.evaluate(() => window.vfxAudit);
+  for (const [name, count] of Object.entries(expected)) {
+    assert.equal(playback.filter((play) => play.name === name).length, count, 'Wrong playback count for ' + name);
+  }
+  assert.ok(bufferStarts >= 1 + Object.values(expected).reduce((sum, count) => sum + count, 0));
+  return { expected, playback, bufferStarts, stages };
 }
 
 async function screenPoints(page) {
@@ -158,8 +206,12 @@ async function audit(browser, demo) {
     }
     const session = await context.newCDPSession(page);
     const send = (type, point) => session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
-    result.touchAssist = await verifyTouchAssist(page, send, { width, height });
     await observe(page);
+    result.touchAssist = await verifyTouchAssist(page, send, { width, height });
+    await page.evaluate(() => {
+      window.vfxAudit.seen = {};
+      window.vfxAudit.images = {};
+    });
     const setup = demos[demo];
     const { cells } = await screenPoints(page);
     await send('touchStart', cells[setup.blocked]);
@@ -187,11 +239,13 @@ async function audit(browser, demo) {
       await page.waitForFunction(gamePath + '.presenter.phase === "playing"');
       await send('touchStart', cells[first]);
       for (const target of steps) await send('touchMove', cells[target]);
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
       await send('touchEnd');
     }
     await page.waitForFunction(gamePath + '.presenter.phase === "complete"', undefined, { timeout: 30000 });
     result.words = await page.evaluate(gamePath + '.presenter.board.solvedWords.map(({text}) => text)');
     assert.deepEqual(result.words, setup.words);
+    result.audio = await verifyAudio(page);
     const points = await screenPoints(page);
     const score = await page.evaluate(gamePath + '.presenter.score');
     const topLayer = await page.evaluate(() => {
@@ -212,7 +266,8 @@ async function audit(browser, demo) {
 
     const { seen } = await page.evaluate(() => window.vfxAudit);
     result.events = seen;
-    const required = ['pick', 'snap', 'blocked', 'combo', 'flight', 'title', 'sparks', 'card', 'score'];
+    const required = ['pick', 'drag', 'matchPreview', 'snap', 'blocked', 'combo', 'flight', 'landing',
+      'title', 'sparks', 'card', 'score'];
     if (demo === 'freeze') required.push('shards');
     for (const name of required) assert.ok(name in seen, name + ' never drew');
     assert.ok(seen.title <= seen.sparks && seen.sparks < seen.card, 'Expected title, stars, then reward');
@@ -234,6 +289,7 @@ async function audit(browser, demo) {
     const evidence = await page.evaluate(() => window.vfxAudit).catch(() => null);
     if (evidence) {
       result.events = evidence.seen;
+      if (!result.audio) result.audio = { cues: evidence.cues, playback: evidence.playback, bufferStarts: evidence.bufferStarts };
       for (const [name, value] of Object.entries(evidence.images)) {
         writeFileSync(join(folder, name + '.png'), value, 'base64');
       }

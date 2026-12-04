@@ -1,0 +1,179 @@
+{
+  "demo": "freeze",
+  "transport": "local Web Mobile files",
+  "touchAssist": {
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "pickedFromAdjacentEmptyCell": true,
+    "tileStayedInPlaceOnTap": true
+  },
+  "words": [
+    "PEA",
+    "LILY"
+  ],
+  "audio": {
+    "expected": {
+      "tile-pick": 7,
+      "tile-place": 6,
+      "word-found": 2,
+      "word-fly": 2,
+      "tray-land": 2
+    },
+    "playback": [
+      {
+        "name": "tile-pick",
+        "loop": false,
+        "time": 866.3000000119209
+      },
+      {
+        "name": "background-music",
+        "loop": true,
+        "time": 902.5
+      },
+      {
+        "name": "tile-pick",
+        "loop": false,
+        "time": 920
+      },
+      {
+        "name": "tile-pick",
+        "loop": false,
+        "time": 1026.5
+      },
+      {
+        "name": "tile-place",
+        "loop": false,
+        "time": 1037.4000000059605
+      },
+      {
+        "name": "tile-place",
+        "loop": false,
+        "time": 1103.7000000178814
+      },
+      {
+        "name": "tile-pick",
+        "loop": false,
+        "time": 1120.4000000059605
+      },
+      {
+        "name": "tile-place",
+        "loop": false,
+        "time": 1272.2000000178814
+      },
+      {
+        "name": "word-found",
+        "loop": false,
+        "time": 1299.6000000238419
+      },
+      {
+        "name": "word-fly",
+        "loop": false,
+        "time": 2251.100000023842
+      },
+      {
+        "name": "tile-pick",
+        "loop": false,
+        "time": 2320.2000000178814
+      },
+      {
+        "name": "tray-land",
+        "loop": false,
+        "time": 2337.4000000059605
+      },
+      {
+        "name": "tile-place",
+        "loop": false,
+        "time": 2403.5
+      },
+      {
+        "name": "tile-pick",
+        "loop": false,
+        "time": 2420.4000000059605
+      },
+      {
+        "name": "tile-place",
+        "loop": false,
+        "time": 2503.7000000178814
+      },
+      {
+        "name": "tile-pick",
+        "loop": false,
+        "time": 2520.4000000059605
+      },
+      {
+        "name": "tile-place",
+        "loop": false,
+        "time": 2637.300000011921
+      },
+      {
+        "name": "word-found",
+        "loop": false,
+        "time": 2637.300000011921
+      },
+      {
+        "name": "word-fly",
+        "loop": false,
+        "time": 2835.5
+      },
+      {
+        "name": "tray-land",
+        "loop": false,
+        "time": 3456.9000000059605
+      },
+      {
+        "name": "level-complete",
+        "loop": false,
+        "time": 3465.2000000178814
+      }
+    ],
+    "bufferStarts": 21,
+    "stages": [
+      {
+        "cue": "word",
+        "time": 1270.300000011921
+      },
+      {
+        "cue": "fly",
+        "time": 2034.5
+      },
+      {
+        "cue": "tray",
+        "time": 2301.2000000178814
+      },
+      {
+        "cue": "word",
+        "time": 2636.800000011921
+      },
+      {
+        "cue": "fly",
+        "time": 2834.600000023842
+      },
+      {
+        "cue": "tray",
+        "time": 3451.2000000178814
+      }
+    ]
+  },
+  "continueWithOverlaidStar": true,
+  "events": {
+    "pick": 868.5,
+    "blocked": 876.1000000238419,
+    "combo": 935.3000000119209,
+    "drag": 952.7000000178814,
+    "snap": 1018.5,
+    "matchPreview": 1218.9000000059605,
+    "shards": 1285.4000000059605,
+    "flight": 2051.800000011921,
+    "landing": 2302.5,
+    "title": 3456.600000023842,
+    "sparks": 3618,
+    "sparkBurst": 4084.600000023842,
+    "card": 6368,
+    "rewardReady": 6901.200000017881,
+    "score": 7101.700000017881
+  },
+  "passed": true,
+  "pageErrors": []
+}

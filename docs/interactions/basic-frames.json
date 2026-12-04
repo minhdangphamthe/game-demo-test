@@ -1,0 +1,191 @@
+{
+  "video": "BasicGameplay.mov",
+  "framesDecoded": 2505,
+  "windows": [
+    {
+      "action": "Pick / drag",
+      "frames": [
+        {
+          "frame": 110,
+          "time": 2.0
+        },
+        {
+          "frame": 115,
+          "time": 2.083333
+        },
+        {
+          "frame": 120,
+          "time": 2.166667
+        },
+        {
+          "frame": 124,
+          "time": 2.233333
+        },
+        {
+          "frame": 129,
+          "time": 2.316667
+        },
+        {
+          "frame": 134,
+          "time": 2.4
+        },
+        {
+          "frame": 139,
+          "time": 2.483333
+        },
+        {
+          "frame": 144,
+          "time": 2.566667
+        }
+      ]
+    },
+    {
+      "action": "Match / release",
+      "frames": [
+        {
+          "frame": 409,
+          "time": 6.983333
+        },
+        {
+          "frame": 415,
+          "time": 7.083333
+        },
+        {
+          "frame": 420,
+          "time": 7.166667
+        },
+        {
+          "frame": 425,
+          "time": 7.25
+        },
+        {
+          "frame": 430,
+          "time": 7.333333
+        },
+        {
+          "frame": 435,
+          "time": 7.416667
+        },
+        {
+          "frame": 440,
+          "time": 7.5
+        },
+        {
+          "frame": 445,
+          "time": 7.583333
+        }
+      ]
+    },
+    {
+      "action": "Flight / land",
+      "frames": [
+        {
+          "frame": 439,
+          "time": 7.483333
+        },
+        {
+          "frame": 445,
+          "time": 7.583333
+        },
+        {
+          "frame": 451,
+          "time": 7.683333
+        },
+        {
+          "frame": 458,
+          "time": 7.8
+        },
+        {
+          "frame": 464,
+          "time": 7.9
+        },
+        {
+          "frame": 470,
+          "time": 8.0
+        },
+        {
+          "frame": 477,
+          "time": 8.116667
+        },
+        {
+          "frame": 483,
+          "time": 8.216667
+        }
+      ]
+    },
+    {
+      "action": "Drop / return",
+      "frames": [
+        {
+          "frame": 632,
+          "time": 10.7
+        },
+        {
+          "frame": 637,
+          "time": 10.783333
+        },
+        {
+          "frame": 643,
+          "time": 10.883333
+        },
+        {
+          "frame": 648,
+          "time": 10.966667
+        },
+        {
+          "frame": 654,
+          "time": 11.066667
+        },
+        {
+          "frame": 659,
+          "time": 11.15
+        },
+        {
+          "frame": 664,
+          "time": 11.233333
+        },
+        {
+          "frame": 670,
+          "time": 11.333333
+        }
+      ]
+    },
+    {
+      "action": "Second match",
+      "frames": [
+        {
+          "frame": 1050,
+          "time": 17.666667
+        },
+        {
+          "frame": 1058,
+          "time": 17.8
+        },
+        {
+          "frame": 1066,
+          "time": 17.933333
+        },
+        {
+          "frame": 1074,
+          "time": 18.066667
+        },
+        {
+          "frame": 1081,
+          "time": 18.183333
+        },
+        {
+          "frame": 1089,
+          "time": 18.316667
+        },
+        {
+          "frame": 1097,
+          "time": 18.45
+        },
+        {
+          "frame": 1105,
+          "time": 18.583333
+        }
+      ]
+    }
+  ]
+}

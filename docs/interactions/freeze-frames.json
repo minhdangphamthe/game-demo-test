@@ -1,0 +1,191 @@
+{
+  "video": "Challenge1.mov",
+  "framesDecoded": 1150,
+  "windows": [
+    {
+      "action": "Drag / drop",
+      "frames": [
+        {
+          "frame": 308,
+          "time": 5.3
+        },
+        {
+          "frame": 313,
+          "time": 5.383333
+        },
+        {
+          "frame": 319,
+          "time": 5.483333
+        },
+        {
+          "frame": 324,
+          "time": 5.566667
+        },
+        {
+          "frame": 330,
+          "time": 5.666667
+        },
+        {
+          "frame": 335,
+          "time": 5.75
+        },
+        {
+          "frame": 340,
+          "time": 5.833333
+        },
+        {
+          "frame": 346,
+          "time": 5.933333
+        }
+      ]
+    },
+    {
+      "action": "Assemble PEA",
+      "frames": [
+        {
+          "frame": 521,
+          "time": 8.85
+        },
+        {
+          "frame": 526,
+          "time": 8.933333
+        },
+        {
+          "frame": 531,
+          "time": 9.016667
+        },
+        {
+          "frame": 536,
+          "time": 9.1
+        },
+        {
+          "frame": 541,
+          "time": 9.183333
+        },
+        {
+          "frame": 546,
+          "time": 9.266667
+        },
+        {
+          "frame": 552,
+          "time": 9.366667
+        },
+        {
+          "frame": 557,
+          "time": 9.45
+        }
+      ]
+    },
+    {
+      "action": "Release / thaw",
+      "frames": [
+        {
+          "frame": 547,
+          "time": 9.283333
+        },
+        {
+          "frame": 552,
+          "time": 9.366667
+        },
+        {
+          "frame": 558,
+          "time": 9.466667
+        },
+        {
+          "frame": 563,
+          "time": 9.55
+        },
+        {
+          "frame": 568,
+          "time": 9.633333
+        },
+        {
+          "frame": 573,
+          "time": 9.716667
+        },
+        {
+          "frame": 578,
+          "time": 9.8
+        },
+        {
+          "frame": 583,
+          "time": 9.883333
+        }
+      ]
+    },
+    {
+      "action": "Thaw / flight",
+      "frames": [
+        {
+          "frame": 583,
+          "time": 9.883333
+        },
+        {
+          "frame": 588,
+          "time": 9.966667
+        },
+        {
+          "frame": 593,
+          "time": 10.05
+        },
+        {
+          "frame": 598,
+          "time": 10.133333
+        },
+        {
+          "frame": 603,
+          "time": 10.216667
+        },
+        {
+          "frame": 608,
+          "time": 10.3
+        },
+        {
+          "frame": 613,
+          "time": 10.383333
+        },
+        {
+          "frame": 619,
+          "time": 10.483333
+        }
+      ]
+    },
+    {
+      "action": "LILY flight",
+      "frames": [
+        {
+          "frame": 936,
+          "time": 15.766667
+        },
+        {
+          "frame": 941,
+          "time": 15.85
+        },
+        {
+          "frame": 945,
+          "time": 15.916667
+        },
+        {
+          "frame": 950,
+          "time": 16.0
+        },
+        {
+          "frame": 954,
+          "time": 16.066667
+        },
+        {
+          "frame": 959,
+          "time": 16.15
+        },
+        {
+          "frame": 963,
+          "time": 16.216667
+        },
+        {
+          "frame": 968,
+          "time": 16.3
+        }
+      ]
+    }
+  ]
+}
