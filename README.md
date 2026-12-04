@@ -27,12 +27,14 @@ UI, layout, position, and transformation against the corresponding
 native Web Mobile replay. The geometry target is 90% in each metric for every frame.
 The evidence images retain the original colors.
 
-The published Web Mobile release has 92 of 105 checkpoints at 90% or higher
+The original Web Mobile parity run had 92 of 105 checkpoints at 90% or higher
 in all four geometry metrics. Each report contains 35 native-resolution pairs.
 
 - [Basic Gameplay checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/01-basic-gameplay/docs/video-parity/README.md) passed 27 of 35. The replay finished four levels at 460 points.
 - [Dynamic Grid and Freeze checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/02-dynamic-grid-freeze/docs/video-parity/README.md) passed 30 of 35. The replay finished two levels at 380 points.
 - [Connected Blocks checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/03-connected-blocks/docs/video-parity/README.md) passed all 35. The replay finished two levels at 360 points.
+
+The later Basic completion-screen pass reached 28 of 35 checkpoints and kept the four-level replay at 460 points. [Basic win-screen review](docs/basic-win.md)
 
 All three demos passed the 320 × 568 assisted-touch check and an actual
 Continue tap with a star drawn over the button. The [responsive evidence](docs/responsive)
