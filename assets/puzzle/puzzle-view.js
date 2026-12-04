@@ -260,20 +260,18 @@ class PuzzleView {
     }
   }
 
-  animateWord(tiles, { thawing, lastWord, refreshBoard, onFlight, onFinished }) {
+  animateWord(tiles, { color, thawing, lastWord, refreshBoard, onFlight, onFinished }) {
     this.resetButton.interactable = false;
     const { baseline } = this.layout.result;
-    const { wordFlight, thawFlight, revealWordTogether } = this.motion;
-    const timing = thawing && thawFlight ? thawFlight : wordFlight;
-    const { hold, travel, easing } = timing;
-    const { lastWordStagger = timing.stagger } = this.motion;
-    const stagger = lastWord && timing === wordFlight ? lastWordStagger : timing.stagger;
+    const { wordFlight, thawFlight, lastWordFlight = wordFlight, revealWordTogether } = this.motion;
+    const timing = thawing && thawFlight ? thawFlight : lastWord ? lastWordFlight : wordFlight;
+    const { hold, travel, stagger, easing, settleDelay = 0 } = timing;
     this.previewTray(true);
     this.trayPreview = false;
 
     const anticipation = Math.min(0.09, hold);
     const flights = tiles.map(({ tile, index }, letterIndex) => {
-      const { element, edge, cell } = this.board.takeTile(tile.id, index, this.flying);
+      const { element, edge, cell } = this.board.takeTile(tile.id, index, this.flying, color);
       return { element, edge, cell, tile, x: this.resultX(letterIndex, tiles.length) };
     });
     const land = ({ element, x }) => {
@@ -295,6 +293,9 @@ class PuzzleView {
         tween.call(() => land(flight));
       }
       if (letterIndex === flights.length - 1) {
+        if (settleDelay) {
+          tween.delay(settleDelay);
+        }
         tween.call(() => {
           if (revealWordTogether) {
             flights.forEach(land);

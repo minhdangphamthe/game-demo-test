@@ -159,6 +159,7 @@ class PuzzlePresenter {
     this.combo += 1;
     this.notify(this.combo > 1 ? 'combo' : 'word', { tiles, color: match.word.color, combo: this.combo });
     this.view.animateWord(tiles, {
+      color: match.word.color,
       thawing,
       lastWord,
       refreshBoard: () => this.refreshBoard(),
