@@ -1,0 +1,46 @@
+{
+  "number": 8,
+  "startingScore": 360,
+  "topic": "PLANT",
+  "board": [
+    [
+      "Y",
+      null,
+      "P",
+      "A"
+    ],
+    [
+      "L",
+      "E",
+      "L",
+      null
+    ],
+    [
+      "#",
+      {
+        "letter": "I",
+        "freeze": 1
+      },
+      null,
+      "#"
+    ]
+  ],
+  "words": [
+    {
+      "text": "PEA",
+      "anchor": [
+        0,
+        2
+      ],
+      "color": "amber"
+    },
+    {
+      "text": "LILY",
+      "anchor": [
+        1,
+        0
+      ],
+      "color": "teal"
+    }
+  ]
+}

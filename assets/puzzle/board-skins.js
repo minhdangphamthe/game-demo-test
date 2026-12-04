@@ -10,11 +10,12 @@ function makeFrame(view, board) {
     ui.panel(frame, 'Outline', 0, 0, width + padding * 2, height + padding * 2, colors.panel, colors.border);
   }
   return (_, x, y, edge, tileHeight) => {
-    ui.sprite(frame, 'Cell well', 'well', x, y, edge - 2, tileHeight - 3, colors.well);
+    view.cell(frame, x, y, edge - 2, tileHeight - 3, colors.well);
   };
 }
 
 function breakIce(view, { element, edge }) {
+  view.ui.prepareEffect('ice').catch(() => {});
   for (let index = 0; index < 8; index += 1) {
     const angle = index * Math.PI / 4;
     const size = 7 + index % 3 * 2;

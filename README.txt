@@ -50,7 +50,7 @@ Athena art. With the Drive Textures folder downloaded, run the packer with Pillo
 
   python docs/pack-athena-textures.py <Textures-folder>
 
-The map, words, and optional ice or groups live in assets/puzzle/levels.js.
+The map, words, and optional ice or groups live in assets/resources/levels/<number>/level.json.
 You can set Level Update Url on Puzzle Game to an HTTPS URL that returns a
 versioned full catalog with CORS enabled. A newer valid response updates
 upcoming levels while preserving the active board and score. An older response
