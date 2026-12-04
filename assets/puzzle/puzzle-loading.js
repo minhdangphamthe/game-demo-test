@@ -4,6 +4,8 @@ const { levels } = require('./puzzle-config');
 const GAME_SCENE = 'basic-gameplay';
 const WIDTH = 480;
 const HEIGHT = 856;
+const BAR_WIDTH = 224;
+const PROGRESS_PER_SECOND = 6;
 
 module.exports = cc.Class({
   extends: cc.Component,
@@ -16,12 +18,16 @@ module.exports = cc.Class({
     this.texture = new cc.Texture2D();
     this.texture.initWithData(new Uint8Array([255, 255, 255, 255]), cc.Texture2D.PixelFormat.RGBA8888, 1, 1);
     this.pixel = new cc.SpriteFrame(this.texture);
-    this.logo = this.text('WORD PUZZLE', 40, 42, '#F1F8F3');
+    this.logo = this.text('WORD PUZZLE', 42, 42, '#F1F8F3');
     this.logo.node.name = 'Word Puzzle Logo';
-    this.rect(0, -24, 208, 6, '#36555A');
-    this.fill = this.rect(-104, -24, 0, 6, '#8EE4BF');
-    this.fill.anchorX = 0;
-    this.status = this.text('LOADING', 15, -53, '#B4CBC3');
+    this.bar('Loading track', '#36555A');
+    this.fill = this.bar('Loading fill', '#8EE4BF');
+    this.fill.type = cc.Sprite.Type.FILLED;
+    this.fill.fillType = cc.Sprite.FillType.HORIZONTAL;
+    this.fill.fillStart = 0;
+    this.fill.fillRange = 0;
+    this.status = this.text('LOADING... 0%', 22, -54, '#F1F8F3');
+    this.status.node.name = 'Loading status';
 
     this.node.on(cc.Node.EventType.TOUCH_END, () => {
       if (this.failed) {
@@ -39,8 +45,11 @@ module.exports = cc.Class({
     this.attempt = attempt;
     const current = () => cc.isValid(this, true) && this.attempt === attempt;
     this.failed = false;
-    this.fill.width = 0;
-    this.status.string = 'LOADING';
+    this.progress = 0;
+    this.targetProgress = 0;
+    this.readyScene = null;
+    this.fill.fillRange = 0;
+    this.status.string = 'LOADING... 0%';
 
     const bundle = cc.assetManager.getBundle('main');
     if (!bundle) {
@@ -50,7 +59,7 @@ module.exports = cc.Class({
 
     bundle.loadScene(GAME_SCENE, {}, (done, total) => {
       if (current() && total > 0) {
-        this.fill.width = Math.max(this.fill.width, 208 * Math.min(1, done / total));
+        this.targetProgress = Math.max(this.targetProgress, Math.min(0.99, done / total));
       }
     }, (error, scene) => {
       if (!current()) {
@@ -60,8 +69,8 @@ module.exports = cc.Class({
         this.showRetry();
         return;
       }
-      this.fill.width = 208;
-      cc.director.runScene(scene);
+      this.readyScene = scene;
+      this.targetProgress = 1;
     });
 
     const files = PuzzleUi.levelSkins(levels[0]).map((name) => 'skins/' + name);
@@ -70,21 +79,35 @@ module.exports = cc.Class({
     }
   },
 
+  update(dt) {
+    if (this.failed || this.progress >= this.targetProgress) {
+      return;
+    }
+
+    this.progress = Math.min(this.targetProgress, this.progress + dt * PROGRESS_PER_SECOND);
+    this.fill.fillRange = this.progress;
+    this.status.string = `LOADING... ${Math.floor(this.progress * 100)}%`;
+    if (this.progress === 1 && this.readyScene) {
+      cc.director.runScene(this.readyScene);
+      this.readyScene = null;
+    }
+  },
+
   showRetry() {
     this.failed = true;
     this.status.string = 'TAP TO RETRY';
   },
 
-  rect(x, y, width, height, color) {
-    const node = new cc.Node();
-    node.setPosition(x, y);
+  bar(name, color) {
+    const node = new cc.Node(name);
+    node.setPosition(0, -23);
     this.node.addChild(node);
     node.color = cc.color().fromHEX(color);
     const sprite = node.addComponent(cc.Sprite);
     sprite.sizeMode = cc.Sprite.SizeMode.CUSTOM;
     sprite.spriteFrame = this.pixel;
-    node.setContentSize(width, height);
-    return node;
+    node.setContentSize(BAR_WIDTH, 8);
+    return sprite;
   },
 
   text(value, size, y, color) {
@@ -94,6 +117,7 @@ module.exports = cc.Class({
     this.node.addChild(node);
     const label = node.addComponent(cc.Label);
     label.fontSize = size;
+    label.enableBold = true;
     label.lineHeight = size + 5;
     label.string = value;
     return label;
