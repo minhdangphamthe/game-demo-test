@@ -9,6 +9,12 @@ Each branch includes its source-frame manifest, browser replay and video parity 
 | [Dynamic Grid and Freeze](https://github.com/minhdangphamthe/game-demo-test/tree/demo/02-dynamic-grid-freeze) | PLANT | 35 |
 | [Connected Blocks](https://github.com/minhdangphamthe/game-demo-test/tree/demo/03-connected-blocks) | COLORS | 35 |
 
+## Shared gameplay
+
+[shared/puzzle](shared/puzzle) is the source of truth for the three demos. It owns the board model, word matcher, game loop, input, letter flights, common UI, loading, level updates, and sound routing. Level data enables cutouts, frozen tiles, and linked groups. Each demo provides its own level layouts, board skin, completion art, and animation settings.
+
+Run `node tools/sync-core.cjs` from main to copy the shared modules to the three existing demo worktrees (`.worktrees/basic`, `.worktrees/freeze`, and `.worktrees/blocks`). Run `node tools/sync-core.cjs --check` to detect divergence. The copies are tracked in each demo branch so Cocos Creator can build a checkout of that branch independently.
+
 ## Video verification
 
 The videos from the technical test PDF are the reference source. Frame PNGs
