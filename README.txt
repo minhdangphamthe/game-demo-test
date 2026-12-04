@@ -1,5 +1,5 @@
-WORD PUZZLE — DEMO
-NUMBER, FARM, and MUSIC (levels 4–6), then FOOD (level 7).
+WORD PUZZLE â€” DEMO
+NUMBER, FARM, and MUSIC (levels 4â€“6), then FOOD (level 7).
 Start at 420 points and finish at 460. The video reaches MUSIC after the second reward. FOOD follows the video sequence and uses two four-letter words with only one empty cell.
 
 Build and run
@@ -7,6 +7,8 @@ Build and run
 1. Import this folder in Cocos Creator 2.4.15.
 2. Preview assets/scenes/loading.fire or build for Web Mobile with Loading
    as the start scene. Include both scenes and serve the export over HTTP.
+   The checked-in build-templates/web-mobile files boot directly into Loading.
+   The sprite progress bar hands off to gameplay on its full frame.
 3. Drag a movable piece along vacant horizontal or vertical cells. A match
    starts at a numbered pin. A word can turn and can only visit each cell once.
    Matching letters fly into the tray. Reset restores the same level.
@@ -25,7 +27,7 @@ Windows Chrome with SwiftShader at 390 by 844 over loopback. This script also
 checks the loader, audio deferral and versioned update.
 
 Set CHROMIUM_PATH to use an existing browser. Set GAME_TOUCH=1 to run at
-320 × 568 with touch input. Set GAME_SCREENSHOTS to an empty directory to
+320 Ã— 568 with touch input. Set GAME_SCREENSHOTS to an empty directory to
 record native-size frames around each reference timestamp.
 
 The source frames and their exact timestamps are under docs/screenshots/video.
