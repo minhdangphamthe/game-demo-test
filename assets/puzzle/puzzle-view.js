@@ -133,9 +133,11 @@ class PuzzleView {
     this.renderSolvedWords(level.solved || []);
   }
 
-  resultX(index) {
+  resultX(index, length) {
     const { tileGap, x } = this.layout.result;
-    return x + index * (this.trayTileSize + tileGap);
+    const pitch = this.trayTileSize + tileGap;
+    const lastStart = (this.trayTiles.width - this.trayTileSize) / 2 - (length - 1) * pitch;
+    return Math.min(x, lastStart) + index * pitch;
   }
 
   resultY() {
@@ -147,7 +149,7 @@ class PuzzleView {
     const size = this.trayTileSize;
     words.forEach(({ text, color }, row) => {
       text.split('').forEach((letter, index) => {
-        const x = this.resultX(index);
+        const x = this.resultX(index, text.length);
         const y = this.resultY() + (words.length - row - 1) * this.trayRowGap;
         const tile = ui.sprite(this.trayTiles, 'Solved letter', 'tile-face', x, y,
           size, size * 1.10, colors[color].face);
@@ -224,7 +226,7 @@ class PuzzleView {
     const anticipation = Math.min(0.09, wordHoldSeconds);
     const flights = tiles.map(({ tile, index }, letterIndex) => {
       const { element, edge, cell } = this.board.takeTile(tile.id, index, this.flying);
-      return { element, edge, cell, tile, x: this.resultX(letterIndex) };
+      return { element, edge, cell, tile, x: this.resultX(letterIndex, tiles.length) };
     });
     flights.forEach(({ element, edge, cell, tile, x }, letterIndex) => {
       const scale = tileSize / edge;
