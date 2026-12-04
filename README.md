@@ -1,5 +1,7 @@
 # Word Puzzle
 
+[Submission ZIP and review guide](docs/submission.md) · [Build, run, and test instructions](README.txt)
+
 Three standalone Cocos Creator 2.4.15 projects use the provided Athena art.
 Each branch includes its source-frame manifest, browser replay and video parity report.
 
