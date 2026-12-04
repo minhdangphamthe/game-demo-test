@@ -137,18 +137,20 @@ class PuzzlePresenter {
       this.view.preloadThaw();
     }
     const tiles = this.board.clearMatch(match);
-    if (this.board.complete && this.view.preloadCompletion) {
+    const lastWord = this.board.complete;
+    if (lastWord && this.view.preloadCompletion) {
       this.view.preloadCompletion();
     }
     this.combo += 1;
     this.notify(this.combo > 1 ? 'combo' : 'word', { tiles, color: match.word.color, combo: this.combo });
     this.view.animateWord(tiles, {
       thawing,
+      lastWord,
       refreshBoard: () => this.refreshBoard(),
       onFlight: () => this.notify('fly'),
       onFinished: () => {
         this.notify('tray');
-        if (this.board.complete) {
+        if (lastWord) {
           this.showCompletion();
         } else if (!this.resolveNextWord()) {
           this.refreshBoard();
