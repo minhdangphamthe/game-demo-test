@@ -10,12 +10,13 @@ const insets = {
 };
 
 class PuzzleUi {
-  constructor(texture, font, motion, displayFont) {
+  constructor(texture, font, motion, displayFont, displayMetrics) {
     this.frames = new Map();
     this.pending = new Map();
     this.loading = new Set();
     this.font = font;
     this.displayFont = displayFont || font;
+    this.displayMetrics = displayMetrics;
     this.motion = motion;
     this.addSheet(texture, regions.ui);
   }

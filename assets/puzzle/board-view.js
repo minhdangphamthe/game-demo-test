@@ -1,3 +1,5 @@
+const skin = require('./board-skins');
+
 class BoardView {
   constructor(parent, layout, colors, motion, ui) {
     this.ui = ui;
@@ -14,8 +16,7 @@ class BoardView {
     this.rows = board.rows;
     this.columns = board.columns;
 
-    const { ui, colors } = this;
-    const { cellSize, aspect, maxWidth, maxHeight, padding, gap } = this.layout;
+    const { cellSize, aspect, maxWidth, maxHeight, gap } = this.layout;
     this.cellSize = Math.min(cellSize, maxWidth / this.columns, maxHeight / (this.rows * aspect));
     this.cellHeight = this.cellSize * aspect;
     this.width = this.columns * this.cellSize;
@@ -23,11 +24,14 @@ class BoardView {
     const edge = this.cellSize - gap;
     const height = this.cellHeight - gap;
 
-    const frame = ui.sprite(this.root, 'Board frame', 'board-dark', 0, 0,
-      this.width + padding * 2, this.height + padding * 3, colors.white);
+    const drawWell = skin.makeFrame(this, board);
     board.cells.forEach((tile, index) => {
+      if (!board.isPlayable(index)) {
+        return;
+      }
+
       const { x, y } = this.positionFor(index);
-      ui.sprite(frame, 'Cell well', 'well', x, y, edge, height, colors.well).opacity = 57;
+      drawWell(index, x, y, edge, height);
       if (tile) {
         this.createTile(tile, x, y, edge, height);
       }
@@ -44,23 +48,43 @@ class BoardView {
       ui.text(element, 'Length', String(tile.word.text.length), edge * 0.31, -height * 0.26,
         this.layout.badge * scale, colors.white);
     }
-    const visual = { tile, element, face, letter, edge, height };
+    const counter = tile.freeze > 0 && (!tile.block || tile.block.ids[0] === tile.id)
+      ? ui.text(element, 'Freeze counter', '', 0, 0, this.layout.font * 0.86 * scale, '#163775')
+      : null;
+    const visual = { tile, element, face, letter, counter, edge, height };
 
     this.tiles.set(tile.id, visual);
     this.paint(visual);
   }
 
-  paint(visual, previewColor) {
+  paint(visual, previewColor, separateGroup) {
     const { tile, face, letter } = visual;
     const name = previewColor || (tile.word && tile.word.color);
     const color = this.colors[name];
 
-    this.ui.tint(face, color ? color.face : this.colors.tile);
+    const frozen = tile.freeze > 0;
+    if (visual.wasFrozen && !frozen && skin.breakIce) {
+      skin.breakIce(this, visual);
+    }
+    visual.wasFrozen = frozen;
+    if (visual.counter) {
+      visual.counter.string = String(tile.freeze);
+      visual.counter.node.active = frozen;
+    }
+    letter.node.active = !frozen || !visual.counter;
+
+    const groupSkin = !separateGroup && skin.blockSkin && skin.blockSkin(tile, this.columns);
+    this.ui.setFrame(face, groupSkin || (frozen ? 'ice' : 'tile-face'), 'tile-face');
+    const gap = groupSkin ? this.layout.gap : 0;
+    face.setContentSize(visual.edge + gap, visual.height + gap);
+
+    this.ui.tint(face, frozen ? this.colors.white : color ? color.face : this.colors.tile);
     this.ui.tint(letter.node, color ? this.colors.white : this.colors.ink);
   }
 
-  updateTiles(colorsByTile) {
-    this.tiles.forEach((visual, tileId) => this.paint(visual, colorsByTile.get(tileId)));
+  updateTiles(colorsByTile, matchingTiles) {
+    this.tiles.forEach((visual, tileId) =>
+      this.paint(visual, colorsByTile.get(tileId), matchingTiles && matchingTiles.has(tileId)));
   }
 
   indexAt(point) {
@@ -147,15 +171,8 @@ class BoardView {
     const dy = local.y - center.y;
     const horizontal = Math.abs(dx / this.cellSize) >= Math.abs(dy / this.cellHeight);
     const step = horizontal ? Math.sign(dx) : -Math.sign(dy) * columns;
-    const next = drag.index + step;
-    const sameRow = Math.floor(next / columns) === Math.floor(drag.index / columns);
-    let open = false;
-    if (!horizontal || sameRow) {
-      open = board.canTranslate ? board.canTranslate(drag, step, horizontal)
-        : next >= 0 && next < board.cells.length && (!board.isPlayable || board.isPlayable(next)) && !board.tileAt(next);
-    }
-    const members = drag.members || [{ tile: drag.tile, index: drag.start }];
-    for (const { tile, index } of members) {
+    const open = board.canTranslate(drag, step, horizontal);
+    for (const { tile, index } of drag.members) {
       const position = this.positionFor(index + drag.index - drag.start);
       position.x += open && horizontal ? dx : 0;
       position.y += open && !horizontal ? dy : 0;

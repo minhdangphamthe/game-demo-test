@@ -1,5 +1,7 @@
 const WordMatcher = require('./word-matcher');
 
+const CUTOUT = '#';
+
 class PuzzleBoard {
   constructor(level) {
     this.rows = level.board.length;
@@ -10,24 +12,45 @@ class PuzzleBoard {
       anchorIndex: word.anchor[0] * this.columns + word.anchor[1],
     }));
     this.matcher = new WordMatcher(this.rows, this.columns);
-    this.initialCells = level.board.reduce((cells, row) => cells.concat(row), [])
-      .map((letter, index) => letter && ({
+    const blocksByCell = new Map();
+    for (const definition of level.blocks || []) {
+      const ids = definition.cells.map(([row, column]) => row * this.columns + column);
+      const block = { ids, freeze: definition.freeze || 0 };
+      for (const id of ids) {
+        blocksByCell.set(id, block);
+      }
+    }
+
+    const entries = level.board.reduce((cells, row) => cells.concat(row), []);
+    this.playable = entries.map((entry) => entry !== CUTOUT);
+    this.initialCells = entries.map((entry, index) => {
+      if (!entry || !this.playable[index]) {
+        return null;
+      }
+
+      const tile = typeof entry === 'string' ? { letter: entry } : entry;
+      const block = blocksByCell.get(index) || null;
+      return {
         id: index,
-        letter,
+        block,
+        letter: tile.letter,
         word: this.words.find((word) => word.anchorIndex === index) || null,
-      }));
+        freeze: block ? block.freeze : tile.freeze || 0,
+      };
+    });
+    this.initialWords = level.solved || [];
     this.reset();
   }
 
   reset() {
-    this.cells = this.initialCells.slice();
+    this.cells = this.initialCells.map((tile) => tile && { ...tile });
     this.remainingWords = this.words.slice();
-    this.solvedWords = [];
+    this.solvedWords = this.initialWords.slice();
     this.drag = null;
   }
 
   isPlayable(index) {
-    return index >= 0 && index < this.cells.length;
+    return this.playable[index] === true;
   }
 
   tileAt(index) {
@@ -36,7 +59,7 @@ class PuzzleBoard {
 
   canPick(index) {
     const tile = this.tileAt(index);
-    return Boolean(tile && !tile.word);
+    return Boolean(tile && !tile.word && tile.freeze === 0);
   }
 
   beginDrag(index) {
@@ -45,7 +68,10 @@ class PuzzleBoard {
       return false;
     }
 
-    this.drag = { start: index, index, tile };
+    const members = tile.block
+      ? this.cells.flatMap((member, cell) => member && member.block === tile.block ? [{ tile: member, index: cell }] : [])
+      : [{ tile, index }];
+    this.drag = { start: index, index, members };
     return true;
   }
 
@@ -63,16 +89,38 @@ class PuzzleBoard {
     }
 
     const step = Math.sign(targetIndex - index) * (sameRow ? 1 : this.columns);
-    while (drag.index !== targetIndex && !this.tileAt(drag.index + step)) {
+    while (drag.index !== targetIndex && this.canTranslate(drag, step, sameRow)) {
       drag.index += step;
     }
     if (drag.index === index) {
       return null;
     }
 
-    this.cells[index] = null;
-    this.cells[drag.index] = drag.tile;
-    return { tileId: drag.tile.id, fromIndex: index, toIndex: drag.index };
+    return this.translate(drag.members, index - drag.start, drag.index - drag.start);
+  }
+
+  canTranslate({ start, index, members }, step, horizontal) {
+    return members.every((member) => {
+      const from = member.index + index - start;
+      const next = from + step;
+      if (!this.isPlayable(next) ||
+          (horizontal && Math.floor(from / this.columns) !== Math.floor(next / this.columns))) {
+        return false;
+      }
+      const occupant = this.tileAt(next);
+      return !occupant || members.some(({ tile }) => tile === occupant);
+    });
+  }
+
+  translate(members, fromOffset, toOffset) {
+    for (const { index } of members) {
+      this.cells[index + fromOffset] = null;
+    }
+    return members.map(({ tile, index }) => {
+      const toIndex = index + toOffset;
+      this.cells[toIndex] = tile;
+      return { tileId: tile.id, fromIndex: index + fromOffset, toIndex };
+    });
   }
 
   endDrag(cancelled = false) {
@@ -82,16 +130,14 @@ class PuzzleBoard {
       return null;
     }
 
-    const changed = drag.start !== drag.index;
-    if (changed && cancelled) {
-      this.cells[drag.index] = null;
-      this.cells[drag.start] = drag.tile;
+    const offset = drag.index - drag.start;
+    if (offset && cancelled) {
+      this.translate(drag.members, offset, 0);
     }
 
     return {
-      tileId: drag.tile.id,
-      index: cancelled ? drag.start : drag.index,
-      changed: changed && !cancelled,
+      tiles: drag.members.map(({ tile, index }) => ({ tileId: tile.id, index: index + (cancelled ? 0 : offset) })),
+      changed: offset !== 0 && !cancelled,
     };
   }
 
@@ -126,6 +172,11 @@ class PuzzleBoard {
     }
     this.remainingWords = this.remainingWords.filter((target) => target !== word);
     this.solvedWords.push(word);
+    for (const tile of this.cells) {
+      if (tile && tile.freeze > 0) {
+        tile.freeze -= 1;
+      }
+    }
     return tiles;
   }
 
