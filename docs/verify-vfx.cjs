@@ -198,6 +198,7 @@ async function screenPoints(page) {
     return {
       cells: presenter.board.cells.map((_, index) => project(
         view.board.root.convertToWorldSpaceAR(view.board.positionFor(index)))),
+      settings: project(view.settings.convertToWorldSpaceAR(cc.v2())),
       next: project(view.completion.button.convertToWorldSpaceAR(cc.v2())),
     };
   });
@@ -209,6 +210,52 @@ async function changeViewport(page, size) {
     const frame = window.cc.view.getFrameSize();
     return frame.width === width && frame.height === height;
   }, size);
+}
+
+async function verifySettings(page, send, viewport) {
+  const read = () => page.evaluate(() => {
+    const { cc } = window;
+    const game = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const { view, audio } = game;
+    const { settings } = view;
+    const badge = settings.getChildByName('Muted badge');
+    return {
+      iconOpacity: settings.getChildByName('Control icon').opacity,
+      enabled: settings.getComponent(cc.Button).interactable,
+      badge: badge?.activeInHierarchy ? badge.getChildByName('Muted label').getComponent(cc.Label).string : null,
+      muted: audio.muted,
+      volume: audio.musicId === null ? null : cc.audioEngine.getVolume(audio.musicId),
+      dragging: Boolean(game.presenter.board.drag),
+    };
+  });
+  const proof = [];
+  assert.deepEqual(await read(), {
+    iconOpacity: 255, enabled: true, badge: null, muted: false, volume: null, dragging: false,
+  });
+  for (const size of [viewport, { width: 320, height: 568 }, { width: 844, height: 390 }]) {
+    await changeViewport(page, size);
+    const { settings } = await screenPoints(page);
+    const tap = async () => {
+      await send('touchStart', settings);
+      await send('touchEnd');
+    };
+    await tap();
+    const muted = await read();
+    assert.deepEqual(muted, {
+      iconOpacity: 255, enabled: true, badge: 'MUTED', muted: true,
+      volume: proof.length === 0 ? null : 0, dragging: false,
+    });
+    await tap();
+    await page.waitForFunction(gamePath + '.audio.musicId !== null');
+    const restored = await read();
+    assert.ok(restored.volume > 0);
+    assert.deepEqual(restored, {
+      iconOpacity: 255, enabled: true, badge: null, muted: false, volume: restored.volume, dragging: false,
+    });
+    proof.push({ viewport: size, muted, restored });
+  }
+  await changeViewport(page, viewport);
+  return proof;
 }
 
 async function verifyTouchAssist(page, send, viewport) {
@@ -299,6 +346,7 @@ async function audit(browser, demo) {
     const session = await context.newCDPSession(page);
     const send = (type, point) => session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
     await observe(page);
+    result.settings = await verifySettings(page, send, { width, height });
     result.touchAssist = await verifyTouchAssist(page, send, { width, height });
     await page.evaluate(() => {
       window.vfxAudit.seen = {};
