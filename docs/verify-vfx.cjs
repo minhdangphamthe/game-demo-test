@@ -24,6 +24,7 @@ async function observe(page, demo) {
     const canvas = document.querySelector('canvas');
     const audit = { seen: {}, images: {}, cues: [], playback: [], bufferStarts: 0, flights: [] };
     window.vfxAudit = audit;
+    const frozenTile = demo === 'freeze' && [...view.board.tiles.values()].find(({ tile }) => tile.freeze > 0);
     let flight;
     let winStart;
     const recordFlight = () => {
@@ -89,8 +90,26 @@ async function observe(page, demo) {
       mark('landing', view.game.active && view.trayTiles.children.length > 0 &&
         audit.cues.some(({ cue }) => cue === 'tray'), true);
       const shardFrames = [0, 1, 2].map((index) => view.ui.frames.get('ice-shard-' + index)).filter(Boolean);
-      mark('shards', view.board.root.children.some((node) => node.name === 'Ice shard'
-        && node.opacity > 0 && shardFrames.includes(node.getComponent(cc.Sprite)?.spriteFrame)), true);
+      const shards = view.effects.root.children.filter((node) => node.name === 'Ice shard'
+        && node.opacity > 16 && shardFrames.includes(node.getComponent(cc.Sprite)?.spriteFrame));
+      mark('shards', shards.length > 0, true);
+      if (frozenTile && shards.length && cc.isValid(frozenTile.element, true)) {
+        const origin = view.effects.root.convertToNodeSpaceAR(frozenTile.element.convertToWorldSpaceAR(cc.v2()));
+        const age = performance.now() - audit.seen.shards;
+        const trace = audit.thaw ??= {
+          samples: [],
+          layered: view.effects.root.getSiblingIndex() > view.flying.getSiblingIndex(),
+        };
+        trace.samples.push({
+          age,
+          count: shards.length,
+          above: shards.filter((shard) => shard.y > origin.y).length,
+          lowest: Math.min(...shards.map((shard) => shard.y - origin.y)),
+          highest: Math.max(...shards.map((shard) => shard.y - origin.y)),
+        });
+        mark('shardsApex', age >= 220, true);
+        mark('shardsFalling', age >= 600, true);
+      }
       const boardTop = view.board.root.y + view.board.height / 2;
       mark('flight', game.presenter.phase === 'resolving' &&
         view.flying.children.some((letter) => letter.y + view.flying.y > boardTop + 4), true);
@@ -283,6 +302,23 @@ async function verifyAudio(page) {
   }
   assert.ok(bufferStarts >= 1 + Object.values(expected).reduce((sum, count) => sum + count, 0));
   return { expected, playback, bufferStarts, stages };
+}
+
+async function verifyFreezeThaw(page) {
+  const { thaw, seen, cues } = await page.evaluate(() => window.vfxAudit);
+  const match = cues.find(({ cue }) => cue === 'word');
+  const firstFlight = cues.find(({ cue }) => cue === 'fly');
+  const first = thaw.samples[0];
+  const apex = Math.max(...thaw.samples.map(({ highest }) => highest));
+  const last = thaw.samples.at(-1);
+  assert.equal(first.count, 12);
+  assert.ok(first.above >= 10 && apex > 35, 'Ice should burst over the top edge of the tile');
+  assert.ok(last.lowest < -6 && last.age > 650, 'Ice should fall and fade by the end of the match');
+  assert.ok(seen.shards >= match.time, 'Ice should only break after the match is committed');
+  assert.ok(firstFlight.time - seen.shards >= 500, 'Ice burst should precede the word flight');
+  assert.equal(thaw.layered, true);
+  return { emitted: first.count, firstAboveTile: first.above, apex, visibleMs: last.age,
+    leadBeforeWordFlightMs: firstFlight.time - seen.shards, layered: thaw.layered };
 }
 
 async function verifyFlights(page, demo, initialScore) {
@@ -572,6 +608,9 @@ async function audit(browser, demo) {
     result.audio = await verifyAudio(page);
     result.assetLoading.win = await verifyAssetState(page, demo, false);
     result.flights = await verifyFlights(page, demo, initialScore);
+    if (demo === 'freeze') {
+      result.thaw = await verifyFreezeThaw(page);
+    }
     result.win = demo === 'basic' ? await verifyBasicWin(page) : await verifyChallengeWin(page, demo);
     const points = await screenPoints(page);
     const score = await page.evaluate(gamePath + '.presenter.score');
