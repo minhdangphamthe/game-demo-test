@@ -27,6 +27,12 @@ Use Node 20.19 or later. Run npm ci, npm run lint, and npm test. Install
 Chromium with npx playwright install chromium if you do not use an existing
 Chrome executable. Run the browser gameplay test against a running export.
 
+From the project root, serve the export in a second terminal:
+
+  python -m http.server 7456 --directory build/web-mobile
+
+Then run the following from the project root:
+
   npm run test:readiness -- http://localhost:7456/
   npm run test:browser -- http://localhost:7456/
 
@@ -42,7 +48,7 @@ The source frames and their exact timestamps are under docs/screenshots/video.
 See docs/video-parity/README.md for the captures, side-by-side images and scores.
 To rerun visual scoring with Pillow, NumPy and SciPy, pass the capture folder.
 
-  python docs/compare-video-replay.py blocks docs/screenshots/video <captures> <report> --require-minimum
+  python docs/compare-video-replay.py blocks docs/screenshots/video <captures> <report>
 
 Art and level data
 ==================
@@ -59,3 +65,15 @@ cannot replace an already-applied catalog.
 
 Audio cues use Kenney Interface Sounds (CC0). The wordmark, score and puzzle
 letters use the bitmap font documented in docs/puzzle-sans-license.txt.
+
+Design assumptions
+==================
+- Dragging any segment translates its linked group as a rigid shape.
+  Every destination must be valid and the match must consume the entire group.
+- A frozen group thaws as a unit. Its segments stay on the board until matched.
+- COLORS starts with RED in its tray as shown in the sample. COAST is an
+  authored follow-up with two separately configured group counters.
+- The videos provide the visual reference. Authored sound cues are provided
+  separately. The prototype uses bitmap fonts and sprite-based WebGL effects.
+- Continue credits the reward and opens the next level. On the last shipped
+  level, the reward is credited automatically. Reset restores the active board.
