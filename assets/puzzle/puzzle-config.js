@@ -14,7 +14,8 @@ module.exports = {
       gap: 5, padding: 5, font: 29, badge: 12 },
     result: { tileSize: 29, tileGap: 3, baseline: 243, rowGap: 34 },
     completion: {
-      titleYRatio: 0.32, cardYRatio: 0.005, cardWidth: 438, cardHeight: 313, buttonYRatio: -0.30,
+      titleYRatio: 0.32, cardYRatio: 0.005, cardWidth: 418, cardHeight: 299, buttonYRatio: -0.30,
+      rewardPopScale: 1.045, rewardSettleSeconds: 0.34,
       rewardBurst: { count: 10, travelSeconds: 0.35, holdSeconds: 0.30 },
       bursts: [
         [{ at: 0.55, hold: 0.15, points: [

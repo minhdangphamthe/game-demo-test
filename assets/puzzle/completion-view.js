@@ -78,11 +78,12 @@ class CompletionView {
     }
     const rewardSequence = cc.tween(this.card).delay(completionDelay)
       .call(() => this.emitRewardSparks())
-      .to(panelSeconds, { opacity: 255, scale: 1 }, { easing: 'cubicOut' })
+      .to(panelSeconds, { opacity: 255, scale: this.layout.rewardPopScale }, { easing: 'cubicOut' })
       .call(() => this.ui.pulse(this.badge, this.motion.rewardPulseSeconds, 1.12));
+    const settle = cc.tween().to(this.layout.rewardSettleSeconds, { scale: 1 }, { easing: 'quadIn' });
 
     if (hasNext) {
-      rewardSequence.delay(continueRevealDelay).call(() => {
+      const revealButton = cc.tween().delay(continueRevealDelay).call(() => {
         this.button.active = true;
         cc.tween(this.button).to(panelSeconds, { opacity: 255 }, { easing: 'cubicOut' })
           .call(() => {
@@ -90,8 +91,9 @@ class CompletionView {
             onReady();
           }).start();
       });
+      rewardSequence.parallel(settle, revealButton);
     } else {
-      rewardSequence.call(onReady);
+      rewardSequence.call(onReady).then(settle);
     }
     rewardSequence.start();
   }
