@@ -1,6 +1,6 @@
-import math
-
 from PIL import Image, ImageDraw, ImageFilter
+
+from bake_win_art import rounded_star_mask
 
 
 def save_region(sheet, region, art):
@@ -44,22 +44,17 @@ def ribbon():
 
 def spark_art(kind):
     size = (192, 192)
-    mask = Image.new("L", size)
     if kind == "star":
-        points = []
-        for i in range(10):
-            angle = math.pi * i / 5 - math.pi / 2
-            radius = 72 if i % 2 == 0 else 34
-            points.append((96 + radius * math.cos(angle), 96 + radius * math.sin(angle)))
-        ImageDraw.Draw(mask).polygon(points, fill=255)
-        mask = mask.filter(ImageFilter.GaussianBlur(3)).point(lambda a: min(255, max(0, (a - 51) * 2)))
+        mask = rounded_star_mask(192, 139)
+        outline = mask.filter(ImageFilter.GaussianBlur(11)).point(lambda a: min(255, max(0, (a - 23) * 12)))
     else:
+        mask = Image.new("L", size)
         points = [(0, -66), (13, -18), (61, 0), (14, 16), (0, 67), (-13, 17), (-62, 0), (-14, -15)]
         ImageDraw.Draw(mask).polygon([(96 + x, 96 + y) for x, y in points], fill=255)
         mask = mask.filter(ImageFilter.GaussianBlur(1.5))
+        outline = mask.filter(ImageFilter.MaxFilter(29)).filter(ImageFilter.GaussianBlur(3))
 
     rim = Image.new("RGBA", size, "#82888B")
-    outline = mask.filter(ImageFilter.MaxFilter(39 if kind == "star" else 29)).filter(ImageFilter.GaussianBlur(3))
     rim.putalpha(outline.point(lambda a: round(a * 0.43)))
     core = Image.new("RGBA", size, "#FFFFFF")
     if kind == "glint":

@@ -89,6 +89,10 @@
   },
   "challengeSha256": {
     "completion-view.js": "d07a906a51d30e64d7b0d10a02944018fe608bd35ca705045a90fe1c41b0ed80",
-    "paint_challenge_win.py": "7f2549b352b149cf480221567bd253953e46f2cdbb3a511d56dbaffd23a05db3"
+    "paint_challenge_win.py": "ed2aecfa21eb62c7e3adb7cf79f718ac89a84d1624e8b40897e29844bd637ea6"
+  },
+  "vfxSha256": {
+    "bake_win_art.py": "c4700bf9f5e38dbca22d9aff7c24dbca90c4c692d78779bcc61dd68a655d2aff",
+    "rounded-star-mask.png": "f37ff776760808b72df644a5275d7d6222ab298670550f612d6746d0b43b31e6"
   }
 }
