@@ -5,27 +5,27 @@
   },
   "visits": [
     {
-      "ready": 867,
+      "ready": 1135,
       "response": 3,
       "engine": "2.4.15"
     },
     {
-      "ready": 339,
+      "ready": 370,
       "response": 2,
       "engine": "2.4.15"
     },
     {
-      "ready": 355,
+      "ready": 399,
       "response": 2,
       "engine": "2.4.15"
     },
     {
-      "ready": 362,
-      "response": 2,
+      "ready": 405,
+      "response": 4,
       "engine": "2.4.15"
     },
     {
-      "ready": 328,
+      "ready": 358,
       "response": 2,
       "engine": "2.4.15"
     }

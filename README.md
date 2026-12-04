@@ -46,7 +46,7 @@ The stills compare individual effects at their visible phases. [Interaction audi
 
 Each demo links its ordered verification report from `HANDOFF.md`. Checked items are implemented. The first item is a measured performance gate.
 
-- [x] Reach a playable board in under one second on the target startup profile. The 15 Windows Chrome visits at 390 × 844 over loopback took 313–888 ms. [Basic](docs/readiness/basic.json) · [Freeze](docs/readiness/freeze.json) · [Connected Blocks](docs/readiness/blocks.json)
+- [ ] Reach a playable board in under one second on the target startup profile. The interaction release passed 12/15 Windows Chrome visits at 390 × 844 over loopback and recorded 346–1,200 ms. Each demo deferred audio until input. [Basic](docs/readiness/basic.json) · [Freeze](docs/readiness/freeze.json) · [Connected Blocks](docs/readiness/blocks.json)
 - [x] Show a loading logo and progress bar.
 - [x] Preload the gameplay scene and upcoming level skins.
 - [x] Pack UI sprites into shared sheets.

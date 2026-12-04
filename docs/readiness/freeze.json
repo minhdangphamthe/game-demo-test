@@ -5,32 +5,32 @@
   },
   "visits": [
     {
-      "ready": 888,
+      "ready": 1082,
+      "response": 3,
+      "engine": "2.4.15"
+    },
+    {
+      "ready": 389,
       "response": 2,
       "engine": "2.4.15"
     },
     {
-      "ready": 387,
+      "ready": 408,
+      "response": 3,
+      "engine": "2.4.15"
+    },
+    {
+      "ready": 383,
       "response": 2,
       "engine": "2.4.15"
     },
     {
-      "ready": 342,
-      "response": 2,
-      "engine": "2.4.15"
-    },
-    {
-      "ready": 342,
-      "response": 2,
-      "engine": "2.4.15"
-    },
-    {
-      "ready": 354,
+      "ready": 410,
       "response": 2,
       "engine": "2.4.15"
     }
   ],
-  "loadingPercent": 75,
+  "loadingPercent": 67,
   "firstMusic": "03fe58d1-25cd-4027-8611-ee5e3f1b6ff5.mp3",
   "catalog": {
     "applied": true,
