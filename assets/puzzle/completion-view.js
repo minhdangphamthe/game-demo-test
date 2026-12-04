@@ -116,7 +116,7 @@ class CompletionView {
     const waves = bursts[Math.min(bursts.length - 1, levelIndex)];
     const palette = { warm: this.daylight ? '#FFE879' : '#FFAA73', blue: '#76DAFF', white: '#FFFFFF' };
     for (const { at, start = 0, hold, points } of waves) {
-      points.forEach(([x, y, size, color], index) => {
+      points.forEach(([x, y, size, color, halo], index) => {
         const targetX = x - this.shade.width / 2;
         const targetY = this.shade.height / 2 - y;
         const originY = -this.shade.height / 2 - size;
@@ -124,7 +124,12 @@ class CompletionView {
         const delay = at - travel;
         const drift = (index % 2 === 0 ? -1 : 1) * travel * 31;
         const shape = color === 'white' && size <= 25 ? 'glint' : 'star';
-        const star = this.ui.sprite(this.sparks, 'Spark', shape, targetX - drift, originY, size, size, palette[color]);
+        const star = halo ? this.ui.node('Spark', this.sparks, targetX - drift, originY, size, size)
+          : this.ui.sprite(this.sparks, 'Spark', shape, targetX - drift, originY, size, size, palette[color]);
+        if (halo) {
+          this.ui.sprite(star, 'Halo', shape, 0, 0, size * 1.36, size * 1.36, '#92979E').opacity = 150;
+          this.ui.sprite(star, 'Spark core', shape, 0, 0, size, size, palette[color]);
+        }
         star.opacity = 0;
         const flight = cc.tween().to(travel, { x: targetX, y: targetY, angle: 15 - index % 7 * 5 });
         const fadeIn = cc.tween().to(Math.min(travel, 0.07), { opacity: 255 });

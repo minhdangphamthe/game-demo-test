@@ -17,12 +17,12 @@ module.exports = {
       titleYRatio: 0.360, titleRise: 7, titleStartScale: 0.20, titlePause: 0.05, cardYRatio: 0.01, cardWidth: 336, cardHeight: 260, buttonYRatio: -0.28,
       bursts: [[
         { at: 0.68, hold: 0.42, points: [
-          [1, 539, 5, 'warm'], [276, 587, 21, 'white'], [152, 593, 21, 'blue'], [279, 626, 51, 'warm'],
-          [16, 642, 44, 'warm'], [35, 666, 15, 'white'], [81, 718, 29, 'white'], [329, 749, 19, 'white'],
+          [1, 539, 5, 'warm'], [276, 587, 21, 'white'], [152, 593, 21, 'blue'], [279, 626, 51, 'warm', true],
+          [16, 642, 44, 'warm', true], [35, 666, 15, 'white'], [81, 718, 29, 'white'], [329, 749, 19, 'white'],
           [432, 778, 18, 'white'], [334, 803, 24, 'white'],
         ] },
         { at: 1.35, start: 1.12, hold: 0.94, points: [
-          [51, 435, 35, 'white'], [4, 442, 22, 'warm'], [281, 452, 57, 'warm'], [128, 469, 21, 'blue'],
+          [51, 435, 35, 'white'], [4, 442, 22, 'warm'], [281, 452, 57, 'warm', true], [128, 469, 21, 'blue'],
           [89, 506, 28, 'white'], [323, 546, 12, 'white'], [426, 606, 12, 'white'], [336, 624, 16, 'white'],
           [433, 648, 11, 'white'], [249, 656, 22, 'blue'], [18, 691, 16, 'blue'], [420, 725, 22, 'white'],
           [161, 744, 27, 'warm'], [9, 764, 18, 'blue'], [193, 765, 21, 'white'], [132, 788, 18, 'blue'],
