@@ -1,9 +1,89 @@
 {
   "engine": "2.4.15",
+  "clock": "virtual",
   "input": "mouse",
   "viewport": {
     "width": 486,
     "height": 868
+  },
+  "layouts": [
+    {
+      "viewport": {
+        "width": 486,
+        "height": 868
+      },
+      "boxes": {
+        "settings": [
+          16,
+          20,
+          63,
+          70
+        ],
+        "reset": [
+          72,
+          20,
+          119,
+          70
+        ],
+        "level": [
+          201,
+          29,
+          281,
+          59
+        ],
+        "score": [
+          352,
+          25,
+          469,
+          66
+        ],
+        "tray": [
+          55,
+          111,
+          427,
+          256
+        ],
+        "board": [
+          148,
+          335,
+          334,
+          531
+        ]
+      }
+    }
+  ],
+  "sequences": {
+    "0": {
+      "displayFont": true,
+      "sparkLayer": true,
+      "title": 80176,
+      "sparks": 80192,
+      "reward": 81312
+    },
+    "1": {
+      "transition": true,
+      "displayFont": true,
+      "sparkLayer": true,
+      "title": 95120,
+      "sparks": 95136,
+      "reward": 96256
+    },
+    "2": {
+      "transition": true,
+      "displayFont": true,
+      "sparkLayer": true,
+      "title": 201908,
+      "sparks": 201921,
+      "reward": 203041
+    },
+    "3": {
+      "transition": true,
+      "displayFont": true,
+      "sparkLayer": true,
+      "title": 205491,
+      "sparks": 205505,
+      "reward": 208955
+    }
   },
   "checkpoint": {
     "phase": "playing",
@@ -13,11 +93,11 @@
   },
   "final": {
     "phase": "complete",
-    "level": 2,
-    "score": 450,
+    "level": 3,
+    "score": 460,
     "solved": [
-      "POP",
-      "RAP"
+      "CAKE",
+      "RICE"
     ]
   }
 }

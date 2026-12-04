@@ -1,34 +1,22 @@
 {
-  "source": "https://drive.google.com/drive/folders/1QsUFRmBE_KTvF7jbRT0zwmatp7Z0QsnW",
-  "sourceTextures": [
+  "verifiedSheets": [
     {
-      "file": "Background.png",
-      "sha256": "5fd2b4d217a76587ff801f8ecc395c2f5c4b752e01360d871aaee163f421d4d0"
-    },
-    {
-      "file": "Block.png",
-      "sha256": "7e257236a38bfad0f39b1fdcc4cdd1c2b94a329644919cbb9e336439a1826df4"
-    },
-    {
-      "file": "Block_back.png",
-      "sha256": "0568ba17634ed5e32ed81df1ed8b364ee1bde00888e65aeb2854e404365b3877"
-    },
-    {
-      "file": "Button.png",
-      "sha256": "05ed223ed5e1c5fdc5dae86e84678003ef8a0a71076610b32b84ea056fd8f58e"
-    }
-  ],
-  "exportedSheets": [
-    {
-      "sourceSheet": "assets/ui/puzzle-ui.png",
-      "webMobileFile": "build/web-mobile/assets/main/native/fa/fa28c825-1ee8-5159-a41e-d27a881082e8.png",
+      "asset": "assets/ui/puzzle-ui.png",
+      "built": "assets/main/native/fa/fa28c825-1ee8-5159-a41e-d27a881082e8.png",
       "size": [
         1024,
         896
       ],
-      "atlasSha256": "798b20b5469c539deb1aa180c4caedc02f265c550a85e1ec9dcffc45b4ad8298",
-      "buildSha256": "798b20b5469c539deb1aa180c4caedc02f265c550a85e1ec9dcffc45b4ad8298",
-      "decodedPixelsEqual": true
+      "rgbaSha256": "d86451bea3441671ab5792d202711e655960fc4de68a9210e56c026078c9cdd8"
+    },
+    {
+      "asset": "assets/ui/puzzle-display.png",
+      "built": "assets/main/native/0d/0d355ece-be65-58c8-9cc0-e1f049be1f1b.png",
+      "size": [
+        1024,
+        384
+      ],
+      "rgbaSha256": "df1a718238a687aa28b578b56838901bf2dab81f4d2bfbd33be157c5c0193195"
     }
   ]
 }
