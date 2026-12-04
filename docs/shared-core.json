@@ -1,7 +1,7 @@
 {
   "source": "shared/puzzle",
   "moduleSha256": {
-    "board-view.js": "f37505e8ded69a8958516776fdaef99a17753a07a778f04a727fc533908e29b5",
+    "board-view.js": "a2562977d2fffd7bf68586cb8f10d5ad4e214bcf57acdd2ec0604e2a5c7ffbfc",
     "grid-rim.js": "b08cae98d5cdddf327b822e64431f1c23a8919d590d89742492ab1f2154337f0",
     "level-catalog.js": "77bf62d47775be763002714f733abff18209fa13ce49ab963be9004d36940fef",
     "level-update.js": "affeca42de1527ec651cf4db87bf95fd211c470118eaf82c0f1d63502adee9f9",
@@ -11,9 +11,9 @@
     "puzzle-effects.js": "7beb5ec14271c89246972c83fa938774492db15ef2e9d4e45ef87a6da3c11e14",
     "puzzle-game.js": "0c9a0e9d5299d32e9fe5b17bcdedff819206c58eb7ff6058ba43a12de303b22d",
     "puzzle-loading.js": "896e153d8b9928c207532fe718821626f9ab1f164d0e5c0419eec2bf5037bc0c",
-    "puzzle-presenter.js": "a32dd7cde7734c3d63f40154b0215726a78d4b624239d4a6cc0518d32629e090",
+    "puzzle-presenter.js": "2f5d78d9ba5db9fdcde9783250dc6f3f3c8ede2711e026540fb0ef33e74a4f90",
     "puzzle-ui.js": "8017ab132a1cac6f34906769ef3c01d1ccfa0e4004717112f72f6b2347bfd70d",
-    "puzzle-view.js": "061692dd736c7b7a88d51b1981fd84bf83d856450f7cac0aea0e359091ec4299",
+    "puzzle-view.js": "6362ed7b73e4adfde2d391eb507d5d3d20a6cd640abb23178f7fe4c6ea8a53b4",
     "word-matcher.js": "8f4fcc175d57a794f5526dd72ed8eb91f2c468d62c1ac031362850990e8663ba"
   },
   "demos": {

@@ -34,6 +34,8 @@ async function observe(page, demo) {
       flight.frames.push({
         time: Math.round(performance.now() - flight.started),
         landed,
+        waitingAtTray: flying.filter((tile) => Math.abs(tile.y - view.layout.result.baseline) < 0.5).length,
+        faceTints: [...new Set(flight.nodes.map((tile) => tile.getChildByName('Tile face').color.toHEX().toLowerCase()))],
         flying: flying.map((tile) => [tile.name, Math.round(tile.x), Math.round(tile.y)]),
       });
     };
@@ -41,7 +43,7 @@ async function observe(page, demo) {
     game.presenter.notify = (cue, details) => {
       audit.cues.push({ cue, time: performance.now() });
       if (cue === 'word' || cue === 'combo') {
-        const trace = { count: details.tiles.length, frames: [] };
+        const trace = { count: details.tiles.length, color: view.colors[details.color].face.slice(1).toLowerCase(), frames: [] };
         audit.flights.push(trace);
         flight = {
           nodes: details.tiles.map(({ tile }) => view.board.tiles.get(tile.id).element),
@@ -338,9 +340,16 @@ async function verifyFlights(page, demo, initialScore) {
   assert.ok(evidence.flights.length > 0);
   for (const flight of evidence.flights) {
     assert.ok(flight.frames.some(({ flying }) => flying.length > 0), 'Flight never rendered');
+    assert.ok(flight.frames.every(({ faceTints }) => faceTints.length === 1 && faceTints[0] === flight.color),
+      'A letter lost the matched color during flight');
     assert.equal(flight.frames.at(-1).landed, flight.count, 'Some letters never entered the tray');
     const partial = flight.frames.some(({ landed }) => landed > 0 && landed < flight.count);
     assert.equal(partial, !batched, 'Tray reveal order differs from the sample');
+    if (batched) {
+      const hidden = flight.frames.find(({ waitingAtTray }) => waitingAtTray === flight.count);
+      assert.ok(hidden && flight.frames.at(-1).time - hidden.time >= 80,
+        'A complete word should wait behind the tray before the row appears');
+    }
     assert.ok(flight.frames.every(({ flying }) =>
       flying.every(([, , y]) => y <= evidence.baseline + 1)), 'Letters overshot the tray');
   }
