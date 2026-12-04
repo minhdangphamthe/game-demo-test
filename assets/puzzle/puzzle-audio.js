@@ -7,23 +7,24 @@ class PuzzleAudio {
     this.muted = false;
     this.clips = new Map();
     this.playingEffects = new Set();
+    this.effectGeneration = 0;
     this.disposed = false;
   }
 
-  loadClip(key, sound) {
-    if (!this.clips.has(key)) {
+  loadClip(asset) {
+    if (!this.clips.has(asset)) {
       const request = new Promise((resolve) => {
-        cc.resources.load(sound.asset, cc.AudioClip, (error, clip) => resolve(error ? null : clip));
+        cc.resources.load(asset, cc.AudioClip, (error, clip) => resolve(error ? null : clip));
       }).then((clip) => {
         if (!clip || this.disposed) {
-          this.clips.delete(key);
+          this.clips.delete(asset);
           return null;
         }
         return clip;
       });
-      this.clips.set(key, request);
+      this.clips.set(asset, request);
     }
-    return this.clips.get(key);
+    return this.clips.get(asset);
   }
 
   play(key) {
@@ -31,8 +32,9 @@ class PuzzleAudio {
     if (this.disposed || this.muted || !sound) {
       return;
     }
-    this.loadClip(key, sound).then((clip) => {
-      if (!clip || this.disposed || this.muted) {
+    const generation = this.effectGeneration;
+    this.loadClip(sound.asset).then((clip) => {
+      if (!clip || this.disposed || this.muted || generation !== this.effectGeneration) {
         return;
       }
       const id = cc.audioEngine.play(clip, false, sound.volume);
@@ -48,7 +50,7 @@ class PuzzleAudio {
     if (this.disposed || this.muted || this.musicId !== null) {
       return;
     }
-    this.loadClip('music', this.music).then((clip) => {
+    this.loadClip(this.music.asset).then((clip) => {
       if (!clip || this.disposed || this.muted || this.musicId !== null) {
         return;
       }
@@ -61,6 +63,9 @@ class PuzzleAudio {
 
   toggle() {
     this.muted = !this.muted;
+    if (this.muted) {
+      this.stopEffects();
+    }
     if (this.musicId !== null) {
       cc.audioEngine.setVolume(this.musicId, this.muted ? 0 : this.music.volume);
     } else if (this.musicRequested && !this.muted) {
@@ -69,14 +74,19 @@ class PuzzleAudio {
     return !this.muted;
   }
 
+  stopEffects() {
+    this.effectGeneration += 1;
+    this.playingEffects.forEach((id) => cc.audioEngine.stop(id));
+    this.playingEffects.clear();
+  }
+
   dispose() {
     this.disposed = true;
     if (this.musicId !== null) {
       cc.audioEngine.stop(this.musicId);
       this.musicId = null;
     }
-    this.playingEffects.forEach((id) => cc.audioEngine.stop(id));
-    this.playingEffects.clear();
+    this.stopEffects();
     this.clips.clear();
   }
 }
