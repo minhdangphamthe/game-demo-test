@@ -8,6 +8,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
+from bake_win_art import rounded_star_mask
+
 
 from split_vfx_art import split_effects
 
@@ -175,16 +177,21 @@ def draw_icons(sheet, regions):
 def draw_reward_light(sheet, regions):
     size = regions["reward-light"][2]
     image = Image.new("RGBA", (size, size))
+    light_path = Path(__file__).with_name("vfx-art") / "round-light-mask.png"
+    with Image.open(light_path) as source:
+        disc = source.convert("L").resize(image.size, Image.Resampling.LANCZOS)
     pixels = []
     for y in range(size):
         for x in range(size):
             horizontal, vertical = x + 0.5 - size / 2, y + 0.5 - size / 2
             radius = math.hypot(horizontal, vertical) / (size / 2)
             angle = math.atan2(vertical, horizontal)
-            beams = (0.5 + 0.5 * math.cos(9 * angle + 0.4 * math.sin(3 * angle))) ** 3
-            highlights = (0.5 + 0.5 * math.cos(14 * angle + 0.5)) ** 5
-            strength = max(0, 1 - radius / 0.90) ** 1.65
-            pixels.append((54, 96, 255, round(strength * (46 + 170 * beams + 36 * highlights))))
+            beams = (0.5 + 0.5 * math.cos(9 * angle + 0.4 * math.sin(3 * angle))) ** 2.4
+            highlights = (0.5 + 0.5 * math.cos(14 * angle + 0.5)) ** 4
+            strength = max(0, 1 - radius / 0.94) ** 1.7
+            feather = min(1, max(0, (0.98 - radius) / 0.24))
+            base = disc.getpixel((x, y)) * 0.27 * feather
+            pixels.append((54, 96, 255, round(base + strength * (145 * beams + 26 * highlights))))
     image.putdata(pixels)
     place_art(sheet, regions["reward-light"], image)
 
@@ -240,13 +247,7 @@ def draw_reward_crystal(sheet, regions):
 
 def draw_win_sparks(sheet, regions):
     size = (128, 128)
-    star_mask = Image.new("L", size)
-    points = []
-    for index in range(10):
-        angle = index * math.pi / 5 - math.pi / 2
-        radius = 47 if index % 2 == 0 else 22
-        points.append((64 + radius * math.cos(angle), 64 + radius * math.sin(angle)))
-    ImageDraw.Draw(star_mask).polygon(points, fill=255)
+    star_mask = rounded_star_mask(128, 91)
     star = Image.new("RGBA", size, "#FFB870")
     star.putalpha(star_mask.filter(ImageFilter.GaussianBlur(13)).point(lambda value: round(value * 0.65)))
     face = Image.new("RGBA", size, "#FFF6E2")
