@@ -10,6 +10,8 @@ ffprobe indexed all 5,609 decoded frame timestamps. The contact sheets cover 117
 | Dynamic Grid and Freeze | [Contact sheet](freeze-video.jpg) · [Frame times](freeze-frames.json) | Ice breaks at frame 557 with PEA on the board. The first letter has departed by frame 598. | [Native capture](freeze-replay.jpg) · [Cue trace](freeze-replay.json) |
 | Connected Blocks | [Contact sheet](blocks-video.jpg) · [Frame times](blocks-frames.json) | BLUE holds at frame 509. The successive flight is visible at frames 515–529. | [Native capture](blocks-replay.jpg) · [Cue trace](blocks-replay.json) |
 
+The [live checks](live.json) passed on all three deployed demos. All 127 hosted files, including 27 MP3 files, matched the release archive.
+
 ## Demo behavior
 
 - Pick a valid tile or linked block to hear a light tap. The existing lift and drag motion shows the selected piece.

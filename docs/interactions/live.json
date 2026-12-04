@@ -1,0 +1,398 @@
+{
+  "deploy": "https://6b122ae2b0882866c334c3da--effulgent-tapioca-04a078.netlify.app/",
+  "matchedFiles": 127,
+  "matchedMp3Files": 27,
+  "demos": {
+    "basic": {
+      "touchAssist": {
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "pickedFromAdjacentEmptyCell": true,
+        "tileStayedInPlaceOnTap": true
+      },
+      "overlaidContinue": true,
+      "words": [
+        "ONE",
+        "TWO"
+      ],
+      "bufferStarts": 15,
+      "playback": [
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 5254.5999999940395
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 5254.5999999940395
+        },
+        {
+          "name": "background-music",
+          "loop": true,
+          "time": 5266.5999999940395
+        },
+        {
+          "name": "word-found",
+          "loop": false,
+          "time": 5514.5
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 5526.5
+        },
+        {
+          "name": "word-fly",
+          "loop": false,
+          "time": 5745.800000011921
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 5772.4000000059605
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 5939
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 5972.4000000059605
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 6139.300000011921
+        },
+        {
+          "name": "word-found",
+          "loop": false,
+          "time": 6139.300000011921
+        },
+        {
+          "name": "tray-land",
+          "loop": false,
+          "time": 6246.5
+        },
+        {
+          "name": "word-fly",
+          "loop": false,
+          "time": 6338.300000011921
+        },
+        {
+          "name": "tray-land",
+          "loop": false,
+          "time": 6857.300000011921
+        },
+        {
+          "name": "level-complete",
+          "loop": false,
+          "time": 7371.9000000059605
+        }
+      ]
+    },
+    "freeze": {
+      "touchAssist": {
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "pickedFromAdjacentEmptyCell": true,
+        "tileStayedInPlaceOnTap": true
+      },
+      "overlaidContinue": true,
+      "words": [
+        "PEA",
+        "LILY"
+      ],
+      "bufferStarts": 21,
+      "playback": [
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 4997.700000017881
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 4997.700000017881
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 4997.800000011921
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 4997.9000000059605
+        },
+        {
+          "name": "background-music",
+          "loop": true,
+          "time": 5034.9000000059605
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 5173.9000000059605
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 5173.9000000059605
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 5173.9000000059605
+        },
+        {
+          "name": "word-found",
+          "loop": false,
+          "time": 5441.200000017881
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 5961.5
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 6044.5
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 6061.200000017881
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 6144.800000011921
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 6161.4000000059605
+        },
+        {
+          "name": "word-fly",
+          "loop": false,
+          "time": 6221.200000017881
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 6277.9000000059605
+        },
+        {
+          "name": "word-found",
+          "loop": false,
+          "time": 6278
+        },
+        {
+          "name": "tray-land",
+          "loop": false,
+          "time": 6453
+        },
+        {
+          "name": "word-fly",
+          "loop": false,
+          "time": 6476.600000023842
+        },
+        {
+          "name": "tray-land",
+          "loop": false,
+          "time": 7097.5
+        },
+        {
+          "name": "level-complete",
+          "loop": false,
+          "time": 7613.4000000059605
+        }
+      ]
+    },
+    "blocks": {
+      "touchAssist": {
+        "viewport": {
+          "width": 320,
+          "height": 568
+        },
+        "pickedFromAdjacentEmptyCell": true,
+        "tileStayedInPlaceOnTap": true
+      },
+      "overlaidContinue": true,
+      "words": [
+        "RED",
+        "BLUE",
+        "PINK",
+        "BROWN"
+      ],
+      "bufferStarts": 31,
+      "playback": [
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 4974
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 4974.100000023842
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 4974.100000023842
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 4974.100000023842
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 4974.800000011921
+        },
+        {
+          "name": "background-music",
+          "loop": true,
+          "time": 4993.5
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 5107.600000023842
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 5343
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 5343
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 5343.100000023842
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 5343.100000023842
+        },
+        {
+          "name": "word-found",
+          "loop": false,
+          "time": 5715.300000011921
+        },
+        {
+          "name": "word-fly",
+          "loop": false,
+          "time": 5921.100000023842
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 6025
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 6174.5
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 6191
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 6308.200000017881
+        },
+        {
+          "name": "word-found",
+          "loop": false,
+          "time": 6308.200000017881
+        },
+        {
+          "name": "word-fly",
+          "loop": false,
+          "time": 6506.300000011921
+        },
+        {
+          "name": "tray-land",
+          "loop": false,
+          "time": 6559.4000000059605
+        },
+        {
+          "name": "tray-land",
+          "loop": false,
+          "time": 7123.4000000059605
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 7141.5
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 7223.9000000059605
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 7240.700000017881
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 7357.5
+        },
+        {
+          "name": "tile-pick",
+          "loop": false,
+          "time": 7374.700000017881
+        },
+        {
+          "name": "tile-place",
+          "loop": false,
+          "time": 7491.100000023842
+        },
+        {
+          "name": "word-found",
+          "loop": false,
+          "time": 7491.100000023842
+        },
+        {
+          "name": "word-fly",
+          "loop": false,
+          "time": 7689.700000017881
+        },
+        {
+          "name": "tray-land",
+          "loop": false,
+          "time": 8396.5
+        },
+        {
+          "name": "level-complete",
+          "loop": false,
+          "time": 8923.300000011921
+        }
+      ]
+    }
+  }
+}
