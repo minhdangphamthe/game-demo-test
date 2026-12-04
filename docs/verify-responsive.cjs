@@ -47,6 +47,11 @@ async function snapshot(page, mode) {
       return [topLeft.x, topLeft.y, bottomRight.x, bottomRight.y].map((n) => Math.round(n * 100) / 100);
     };
     const bounds = (node) => box(node.getBoundingBoxToWorld());
+    const rectBounds = (node) => {
+      const a = node.convertToWorldSpaceAR(cc.v2(-node.anchorX * node.width, -node.anchorY * node.height));
+      const b = node.convertToWorldSpaceAR(cc.v2((1 - node.anchorX) * node.width, (1 - node.anchorY) * node.height));
+      return box({ xMin: a.x, yMin: a.y, xMax: b.x, yMax: b.y });
+    };
     const elements = {};
     const named = (name, node) => {
       if (node.activeInHierarchy) elements[name] = bounds(node);
@@ -60,7 +65,11 @@ async function snapshot(page, mode) {
       named('board', view.board.root);
     } else {
       named('title', view.completion.title);
-      named('reward', view.completion.card);
+      const card = view.completion.card;
+      const body = rectBounds(card);
+      const header = rectBounds(card.getChildByName('Reward heading'));
+      elements.reward = body.map((edge, index) => index < 2
+        ? Math.min(edge, header[index]) : Math.max(edge, header[index]));
       named('continue', view.completion.button);
     }
     const shade = mode !== 'play' && view.layout.coverViewport ? bounds(view.completion.shade) : null;

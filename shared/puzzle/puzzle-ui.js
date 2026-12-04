@@ -1,4 +1,6 @@
 const regions = require('./sprite-regions');
+const assets = require('./puzzle-assets');
+const { instantiatePrefab } = require('./level-catalog');
 
 const insets = {
   rounded: [12, 12, 12],
@@ -13,12 +15,15 @@ class PuzzleUi {
   constructor(texture, font, motion, displayFont, displayMetrics) {
     this.frames = new Map();
     this.pending = new Map();
-    this.loading = new Set();
+    this.sheets = new Map();
+    this.authoredFrames = new WeakMap();
     this.font = font;
     this.displayFont = displayFont || font;
     this.displayMetrics = displayMetrics;
     this.motion = motion;
-    this.addSheet(texture, regions.ui);
+    const effects = regions.effects || {};
+    const deferred = new Set(Object.values(effects).flatMap((frames) => Object.keys(frames)));
+    this.addSheet(texture, Object.fromEntries(Object.entries(regions.ui).filter(([name]) => !deferred.has(name))));
   }
 
   addSheet(texture, entries) {
@@ -54,36 +59,43 @@ class PuzzleUi {
     return result;
   }
 
-  preloadLevel(level) {
-    PuzzleUi.levelSkins(level).forEach((name) => this.preloadSkin(name));
+  static prepareSkins(level) {
+    return Promise.all(PuzzleUi.levelSkins(level).map((name) =>
+      assets.load('skins/' + name, cc.Texture2D)));
   }
 
-  preloadSkin(name) {
-    if (this.loading.has(name) || !regions[name]) {
-      return;
-    }
+  prepareLevel(level) {
+    const iceEffects = new Set(Object.keys((regions.effects && regions.effects.ice) || {}));
+    return Promise.all(PuzzleUi.levelSkins(level).map((name) => {
+      const entries = Object.fromEntries(Object.entries(regions[name]).filter(([key]) => !iceEffects.has(key)));
+      return this.loadSheet('skins/' + name, entries);
+    }));
+  }
 
-    this.loading.add(name);
-    const path = 'skins/' + name;
-    const cached = cc.resources.get(path, cc.Texture2D);
-    if (cached) {
-      this.addSheet(cached, regions[name]);
-      return;
+  loadSheet(path, entries) {
+    if (!this.sheets.has(path)) {
+      const cached = assets.get(path, cc.Texture2D);
+      const ready = cached ? Promise.resolve(this.addSheet(cached, entries)) :
+        assets.load(path, cc.Texture2D).then((texture) => this.addSheet(texture, entries));
+      this.sheets.set(path, ready.catch((error) => {
+        this.sheets.delete(path);
+        throw error;
+      }));
     }
-    cc.resources.load(path, cc.Texture2D, (error, texture) => {
-      if (error) {
-        this.loading.delete(name);
-        return;
-      }
-      this.addSheet(texture, regions[name]);
-    });
+    return this.sheets.get(path);
+  }
+
+  prepareEffect(group) {
+    const entries = regions.effects && regions.effects[group];
+    return entries ? this.loadSheet('vfx/' + group, entries) : Promise.resolve();
   }
 
   setFrame(element, name, fallback) {
     const sprite = element.getComponent(cc.Sprite);
-    const frame = this.frames.get(name);
+    const authored = this.authoredFrames.get(sprite);
+    const frame = authored && authored.name === name ? authored.frame : this.frames.get(name);
     sprite.spriteFrame = frame || this.frames.get(fallback);
-    if (!frame && fallback) {
+    if (!frame) {
       this.pending.set(sprite, name);
     } else {
       this.pending.delete(sprite);
@@ -98,9 +110,25 @@ class PuzzleUi {
     return element;
   }
 
+  prefab(kind, name, parent, x = 0, y = 0, width, height, pack) {
+    const element = instantiatePrefab(kind, pack);
+    element.name = name;
+    element.setPosition(element.x + x, element.y + y);
+    if (width !== undefined) {
+      element.setContentSize(width, height);
+    }
+    parent.addChild(element);
+    return element;
+  }
+
   sprite(parent, name, texture, x, y, width, height, fill, fallback) {
     const element = this.node(name, parent, x, y);
-    const sprite = element.addComponent(cc.Sprite);
+    return this.bindSprite(element, texture, width, height, fill, fallback);
+  }
+
+  bindSprite(element, texture, width, height, fill, fallback) {
+    const sprite = element.getComponent(cc.Sprite) || element.addComponent(cc.Sprite);
+    if (sprite.spriteFrame) {this.authoredFrames.set(sprite, { name: texture, frame: sprite.spriteFrame });}
     sprite.sizeMode = cc.Sprite.SizeMode.CUSTOM;
     this.setFrame(element, texture, fallback);
     sprite.type = insets[texture]
@@ -115,25 +143,37 @@ class PuzzleUi {
   }
 
   panel(parent, name, x, y, width, height, fill, border, texture = 'rounded') {
+    return this.bindPanel(this.node(name, parent, x, y), width, height, fill, border, texture);
+  }
+
+  bindPanel(panel, width, height, fill, border, texture = 'rounded') {
     if (!border) {
-      return this.sprite(parent, name, texture, x, y, width, height, fill);
+      return this.bindSprite(panel, texture, width, height, fill);
     }
 
-    const panel = this.sprite(parent, name, 'rounded', x, y, width, height, border);
-    this.sprite(panel, 'Fill', texture, 0, 0, width - 3, height - 3, fill);
+    this.bindSprite(panel, 'rounded', width, height, border);
+    const inner = panel.getChildByName('Fill') || this.node('Fill', panel);
+    this.bindSprite(inner, texture, width - 3, height - 3, fill);
     return panel;
   }
 
   text(parent, name, value, x, y, size, fill, font = this.font) {
     const element = new cc.Node(name);
     element.setPosition(x, y);
+    const label = this.bindLabel(element, value, size, fill, font);
+    parent.addChild(element);
+    return label;
+  }
+
+  bindLabel(element, value, size, fill, font = this.font) {
     this.tint(element, fill);
-    const label = element.addComponent(cc.Label);
-    label.font = font;
+    const label = element.getComponent(cc.Label) || element.addComponent(cc.Label);
+    if (!(label.font instanceof cc.BitmapFont)) {
+      label.font = font;
+    }
     label.fontSize = size;
     label.lineHeight = Math.ceil(size * 1.18);
     label.string = value;
-    parent.addChild(element);
     return label;
   }
 

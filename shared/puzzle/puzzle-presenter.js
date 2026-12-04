@@ -133,7 +133,13 @@ class PuzzlePresenter {
 
     this.phase = 'resolving';
     const thawing = this.board.cells.some((tile) => tile && tile.freeze === 1);
+    if (thawing && this.view.preloadThaw) {
+      this.view.preloadThaw();
+    }
     const tiles = this.board.clearMatch(match);
+    if (this.board.complete && this.view.preloadCompletion) {
+      this.view.preloadCompletion();
+    }
     this.combo += 1;
     this.notify(this.combo > 1 ? 'combo' : 'word', { tiles, color: match.word.color, combo: this.combo });
     this.view.animateWord(tiles, {
@@ -175,12 +181,38 @@ class PuzzlePresenter {
   }
 
   advance() {
-    if (this.phase === 'complete' && this.hasNextLevel) {
-      this.notify('button', { action: 'continue' });
-      this.score += this.config.reward;
-      this.loadLevel(this.levelIndex + 1);
-      this.notify('reward');
+    if (this.phase !== 'complete' || !this.hasNextLevel) {
+      return;
     }
+    const next = this.levelIndex + 1;
+    if (!this.view.prepareLevel) {
+      this.enterNextLevel(next);
+      return;
+    }
+    this.phase = 'preparing';
+    const level = this.levels[next];
+    this.view.prepareLevel(level).then(() => {
+      if (this.phase !== 'preparing') {
+        return;
+      }
+      if (this.levels[next] === level) {
+        this.enterNextLevel(next);
+      } else {
+        this.phase = 'complete';
+        this.advance();
+      }
+    }).catch(() => {
+      if (this.phase === 'preparing') {
+        this.phase = 'complete';
+      }
+    });
+  }
+
+  enterNextLevel(index) {
+    this.notify('button', { action: 'continue' });
+    this.score += this.config.reward;
+    this.loadLevel(index);
+    this.notify('reward');
   }
 
   get hasNextLevel() {

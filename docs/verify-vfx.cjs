@@ -104,25 +104,29 @@ async function observe(page, demo) {
       mark('card', win.root.active && win.card.opacity > 230, true);
       mark('rewardReady', win.root.active && win.button.active && win.continueButton.interactable, true);
       mark('score', view.score.node.opacity < 248 && view.scoreBadge.scale === 1);
-      if (demo === 'basic' && win.root.active) {
+      if (win.root.active) {
         const now = performance.now();
         winStart ??= now;
         const seconds = (now - winStart) / 1000;
         const timeline = audit.winTimeline ??= [];
-        if (seconds < 3.7) {
+        if (seconds < 3.9) {
           const height = win.shade.height;
           timeline.push({
             seconds,
-            halo: win.rewardLight.angle,
+            halo: win.rewardLight?.angle,
+            titleScale: win.title.scale,
             button: win.button.active && win.button.opacity > 20,
             card: win.card.opacity > 20,
             stars: visibleSparks.filter((node) =>
               node.y < height / 2 && Math.abs(node.x) < win.shade.width / 2).map((node) => {
-              const sprite = node.getComponent(cc.Sprite);
+              const core = node.getChildByName('Spark core') || node;
+              const sprite = core.getComponent(cc.Sprite);
               return {
                 id: node.uuid, y: node.y / height, angle: node.angle, size: node.width,
-                color: node.color.toHEX(),
-                type: ['win-star', 'glint', 'win-ember'].find((key) => view.ui.frames.get(key) === sprite.spriteFrame),
+                color: core.color.toHEX(),
+                type: ['win-star', 'glint', 'win-ember', 'win-glint']
+                  .find((key) => view.ui.frames.get(key) === sprite.spriteFrame),
+                rim: Boolean(node.getChildByName('Spark rim')),
               };
             }),
           });
@@ -194,6 +198,65 @@ async function verifyBasicWin(page) {
   assert.equal(proof.continueWithReward, true);
   assert.equal(proof.squareArt, true);
   assert.equal(proof.layerOrder, true);
+  return proof;
+}
+
+async function verifyChallengeWin(page, demo) {
+  await page.waitForFunction(() => window.vfxAudit.winTimeline?.at(-1)?.seconds >= 3.5);
+  const proof = await page.evaluate(() => {
+    const { cc, vfxAudit } = window;
+    const { view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const { shade, title, card, button, sparks } = view.completion;
+    const frames = vfxAudit.winTimeline;
+    const tracks = new Map();
+    for (const { seconds, stars } of frames) {
+      for (const star of stars) {
+        if (!tracks.has(star.id)) tracks.set(star.id, []);
+        tracks.get(star.id).push({ ...star, seconds });
+      }
+    }
+    const samples = [...tracks.values()];
+    const leaders = samples.filter((track) => track[0].size >= 34 && track.length > 8);
+    const moves = leaders.map((track) => {
+      const first = track[0];
+      const last = track.at(-1);
+      return {
+        speed: (last.y - first.y) * shade.height / (last.seconds - first.seconds),
+        spin: Math.abs(last.angle - first.angle),
+      };
+    });
+    const range = (values) => [Math.min(...values), Math.max(...values)].map(Math.round);
+    return {
+      emitted: samples.length,
+      peakVisible: Math.max(...frames.map(({ stars }) => stars.length)),
+      largestSize: Math.max(...samples.map(([sample]) => sample.size)),
+      colors: [...new Set(samples.map(([sample]) => sample.color))],
+      shapes: [...new Set(samples.map(([sample]) => sample.type))],
+      outlined: samples.filter(([sample]) => sample.rim).length,
+      leaderSpeed: range(moves.map(({ speed }) => speed)),
+      leaderSpin: range(moves.map(({ spin }) => spin)),
+      firstVisible: frames.find(({ stars }) => stars.length)?.seconds,
+      firstNearTitle: frames.find(({ stars }) => stars.some(({ y }) => y > 0.32))?.seconds,
+      lastVisible: frames.findLast(({ stars }) => stars.length)?.seconds,
+      titleStartScale: frames[0].titleScale,
+      titlePeakScale: Math.max(...frames.map(({ titleScale }) => titleScale)),
+      firstReward: frames.find(({ card }) => card)?.seconds,
+      layered: [title, card, button].every((node) =>
+        shade.getSiblingIndex() < node.getSiblingIndex() && node.getSiblingIndex() < sparks.getSiblingIndex()),
+    };
+  });
+  assert.ok(proof.emitted >= (demo === 'freeze' ? 25 : 27));
+  assert.ok(proof.peakVisible >= 16);
+  assert.equal(proof.colors.length, 4);
+  assert.equal(proof.shapes.length, 2);
+  assert.ok(proof.outlined > 0 && proof.largestSize >= 60);
+  assert.ok(proof.leaderSpeed[0] >= 360 && proof.leaderSpeed[1] < 770);
+  assert.ok(proof.leaderSpin[1] >= 15);
+  assert.ok(proof.firstVisible < 0.30 && proof.firstNearTitle < 2);
+  assert.ok(proof.lastVisible > 2.35);
+  assert.ok(proof.titleStartScale < 0.23 && proof.titlePeakScale > 1.04);
+  assert.ok(proof.firstReward > 2.7);
+  assert.equal(proof.layered, true);
   return proof;
 }
 
@@ -270,6 +333,36 @@ async function verifyRendering(page) {
   assert.equal(proof.systemLabels, 0);
   assert.equal(proof.vectorMasks, 0);
   assert.equal(proof.canvasTextDraws, 0, JSON.stringify(proof.canvasTextSamples));
+  return proof;
+}
+
+async function verifyAssetState(page, demo, initial) {
+  const proof = await page.evaluate(() => {
+    const { cc } = window;
+    const { presenter, view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const cached = (path, type) => Boolean(cc.resources.get(path, type));
+    return {
+      packs: presenter.levels.map(({ pack }) => pack),
+      boardPrefab: view.board.root._prefab.asset.name,
+      tilePrefabs: [...new Set([...view.board.tiles.values()].map(({ element }) => element._prefab.asset.name))],
+      completionPrefab: view.completion.root._prefab.asset.name,
+      feedback: cached('vfx/feedback', cc.Texture2D),
+      completion: cached('vfx/completion', cc.Texture2D),
+      ice: cached('vfx/ice', cc.Texture2D),
+      music: cached('audio/background-music', cc.AudioClip),
+    };
+  });
+  assert.ok(proof.packs.length >= 2 && proof.packs.every((pack) => /^levels\/\d+$/.test(pack)));
+  assert.equal(proof.boardPrefab, 'board');
+  assert.equal(proof.completionPrefab, 'completion');
+  assert.equal(proof.feedback, !initial);
+  assert.equal(proof.completion, !initial);
+  assert.equal(proof.ice, !initial && demo === 'freeze');
+  assert.equal(proof.music, !initial);
+  if (initial) {
+    assert.ok(proof.tilePrefabs.includes('tile'));
+    if (demo !== 'basic') assert.ok(proof.tilePrefabs.includes('blocker'));
+  }
   return proof;
 }
 
@@ -430,9 +523,7 @@ async function audit(browser, demo) {
     await page.goto(base + '/' + demo + '/', { waitUntil: 'commit', timeout: 45000 });
     await page.waitForFunction(gamePath + '?.presenter?.phase === "playing"', undefined, { timeout: 75000 });
     result.rendering = { board: await verifyRendering(page) };
-    if (demo === 'freeze') {
-      await page.waitForFunction(gamePath + '.view.ui.frames.has("ice-shard-0")');
-    }
+    result.assetLoading = { firstBoard: await verifyAssetState(page, demo, true) };
     const session = await context.newCDPSession(page);
     const send = (type, point) => session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
     await observe(page, demo);
@@ -478,10 +569,9 @@ async function audit(browser, demo) {
     assert.deepEqual(result.words, setup.words);
     result.rendering.completion = await verifyRendering(page);
     result.audio = await verifyAudio(page);
+    result.assetLoading.win = await verifyAssetState(page, demo, false);
     result.flights = await verifyFlights(page, demo, initialScore);
-    if (demo === 'basic') {
-      result.win = await verifyBasicWin(page);
-    }
+    result.win = demo === 'basic' ? await verifyBasicWin(page) : await verifyChallengeWin(page, demo);
     const points = await screenPoints(page);
     const score = await page.evaluate(gamePath + '.presenter.score');
     const topLayer = await page.evaluate(() => {

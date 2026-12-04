@@ -1,22 +1,24 @@
 {
   "source": "shared/puzzle",
   "moduleSha256": {
-    "board-view.js": "3fc816a63bbfca8fcac54c7f44c710095b2d79cf3ac6df6f6734e738163ab419",
+    "board-view.js": "f37505e8ded69a8958516776fdaef99a17753a07a778f04a727fc533908e29b5",
     "grid-rim.js": "b08cae98d5cdddf327b822e64431f1c23a8919d590d89742492ab1f2154337f0",
-    "level-update.js": "14cf14d6a23a58c5409c5438496febae89333b358d2206a26e6c8e534299c829",
-    "puzzle-audio.js": "e6fe0a6e0838cc5e1e0ffc6008ae6d1c7e6a82a9da9639b96544814e2dffea76",
+    "level-catalog.js": "77bf62d47775be763002714f733abff18209fa13ce49ab963be9004d36940fef",
+    "level-update.js": "affeca42de1527ec651cf4db87bf95fd211c470118eaf82c0f1d63502adee9f9",
+    "puzzle-assets.js": "25b515ea29e7471cd581c75b321c345ced7775a0fb816e3e6f92e2a8853f0f26",
+    "puzzle-audio.js": "a0729f6e1722b2949518eb65fa808bfb3ae0bb1a49cc8ffe91ce85f612f0305a",
     "puzzle-board.js": "bbac7c6c1766e119e2c65103027835c4a21cfe6e9f20ca1c8bda9381c9c9d3c6",
-    "puzzle-effects.js": "f888973849d01808d273240557efa44942c25968b10a8e34e6081840d3fb3b4e",
-    "puzzle-game.js": "85e2e44f813d07b068832f67726e060840ae602155f5cc3ecb0dd128e9b6392a",
-    "puzzle-loading.js": "1ec20098b3b9c60a09776ac519c8107a33627fb66a44b5a996c4af0b3840bf1d",
-    "puzzle-presenter.js": "94704081e0257da3f8b3eed4b81387cafc400b414df65d5f7405bad5e7012825",
-    "puzzle-ui.js": "1a64d509a78d64845eede79cf068cf58118c2bfab2e918724b0cf5ded4713fa5",
-    "puzzle-view.js": "e655c901a2a0fcbec79a93c76c343e2a7f2585288bb7c2136e76c42388a2a5f7",
+    "puzzle-effects.js": "7beb5ec14271c89246972c83fa938774492db15ef2e9d4e45ef87a6da3c11e14",
+    "puzzle-game.js": "0c9a0e9d5299d32e9fe5b17bcdedff819206c58eb7ff6058ba43a12de303b22d",
+    "puzzle-loading.js": "896e153d8b9928c207532fe718821626f9ab1f164d0e5c0419eec2bf5037bc0c",
+    "puzzle-presenter.js": "ca068dd2d5614e1557fb9da56177b13ef7e77cf191bbfe2318da831499f4bf9c",
+    "puzzle-ui.js": "8017ab132a1cac6f34906769ef3c01d1ccfa0e4004717112f72f6b2347bfd70d",
+    "puzzle-view.js": "7e80e0f7a88c23281b457986cd5c04396631b541dce2a4f264928cf3971e03ad",
     "word-matcher.js": "8f4fcc175d57a794f5526dd72ed8eb91f2c468d62c1ac031362850990e8663ba"
   },
   "demos": {
     "basic": {
-      "modulesMatch": 12,
+      "modulesMatch": 14,
       "levelsCompleted": 4,
       "finalScore": 460,
       "framePasses": 27,
@@ -39,7 +41,7 @@
       "handoffMs": 11
     },
     "freeze": {
-      "modulesMatch": 12,
+      "modulesMatch": 14,
       "levelsCompleted": 2,
       "finalScore": 380,
       "framePasses": 30,
@@ -62,7 +64,7 @@
       "handoffMs": 12
     },
     "blocks": {
-      "modulesMatch": 12,
+      "modulesMatch": 14,
       "levelsCompleted": 2,
       "finalScore": 360,
       "framePasses": 35,
@@ -84,5 +86,9 @@
       ],
       "handoffMs": 22
     }
+  },
+  "challengeSha256": {
+    "completion-view.js": "92deec4b453e34170b20e1e8d76a4f16c691999171654bcbaf212d672c7ee588",
+    "paint_challenge_win.py": "7f2549b352b149cf480221567bd253953e46f2cdbb3a511d56dbaffd23a05db3"
   }
 }

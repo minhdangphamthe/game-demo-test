@@ -1,5 +1,6 @@
 const PuzzleUi = require('./puzzle-ui');
-const { levels } = require('./puzzle-config');
+const { mechanics } = require('./puzzle-config');
+const { loadCatalog, preparePrefabs } = require('./level-catalog');
 
 const GAME_SCENE = 'basic-gameplay';
 const WIDTH = 480;
@@ -62,26 +63,25 @@ module.exports = cc.Class({
       return;
     }
 
-    bundle.loadScene(GAME_SCENE, {}, (done, total) => {
-      if (current() && total > 0) {
-        this.targetProgress = Math.max(this.targetProgress, Math.min(0.99, done / total));
-      }
-    }, (error, scene) => {
-      if (!current()) {
-        return;
-      }
-      if (error) {
-        this.showRetry();
-        return;
-      }
-      this.readyScene = scene;
-      this.targetProgress = 1;
+    const scene = new Promise((resolve, reject) => {
+      bundle.loadScene(GAME_SCENE, {}, (done, total) => {
+        if (current() && total > 0) {
+          this.targetProgress = Math.max(this.targetProgress, Math.min(0.99, done / total));
+        }
+      }, (error, loaded) => error ? reject(error) : resolve(loaded));
     });
-
-    const files = PuzzleUi.levelSkins(levels[0]).map((name) => 'skins/' + name);
-    if (files.length) {
-      cc.resources.preload(files, cc.Texture2D);
-    }
+    const level = loadCatalog(mechanics).then(([first]) =>
+      Promise.all([preparePrefabs(first, true), PuzzleUi.prepareSkins(first)]));
+    Promise.all([scene, level]).then(([loaded]) => {
+      if (current()) {
+        this.readyScene = loaded;
+        this.targetProgress = 1;
+      }
+    }).catch(() => {
+      if (current()) {
+        this.showRetry();
+      }
+    });
   },
 
   update(dt) {
