@@ -1,5 +1,4 @@
 module.exports = {
-  levels: require('./levels'),
   levelVersion: 1,
   mechanics: 2,
   reward: 10,
@@ -7,6 +6,7 @@ module.exports = {
     width: 452,
     height: 812,
     backdrop: 'sky',
+    coverViewport: true,
     stage: { settingsX: -187, x: -135, y: 363, width: 47, height: 51, font: 21 },
     score: { x: 167, y: 364, width: 99, height: 39, iconX: 35, textX: -15 },
     tray: { x: 0, y: 228, viewportOffset: 0.35, width: 315, height: 146, topicWidth: 0 },
@@ -14,16 +14,34 @@ module.exports = {
       gap: 2, padding: 5, font: 22, badge: 9 },
     result: { x: -51, tileSize: 27, tileGap: 1, baseline: 187, rowGap: 36 },
     completion: {
-      titleYRatio: 0.360, titleRise: 7, cardYRatio: 0.01, cardWidth: 336, cardHeight: 260, buttonYRatio: -0.28,
-      bursts: [[
-        { at: 0.80, hold: 0.14, points: [
-          [340, 279, 18, 'white'], [208, 339, 28, 'warm'], [421, 341, 13, 'white'], [302, 389, 13, 'white', true],
-          [164, 456, 8, 'white', true], [61, 487, 10, 'white'], [321, 514, 17, 'blue'], [202, 539, 38, 'blue', true],
-          [382, 557, 13, 'white'], [436, 565, 11, 'white'], [296, 636, 15, 'blue'], [362, 636, 10, 'white'],
-          [410, 655, 7, 'white'], [226, 711, 50, 'warm', true], [352, 719, 21, 'blue'], [437, 745, 14, 'white'],
-          [141, 755, 32, 'white'], [44, 800, 21, 'blue'], [200, 802, 21, 'white'],
-        ] },
-      ]],
+      titleYRatio: 0.362, titleRise: 5, cardYRatio: 0.01,
+      cardWidth: 336, cardHeight: 260, buttonYRatio: -0.28,
+      sparks: {
+        seed: 33,
+        lead: [
+          { at: 0.15, x: 0.385, edge: 36, speed: 630, drift: 45, spin: 22, shape: 'star', color: 'warm' },
+          { at: 0.15, x: 0.46, edge: 50, speed: 393, drift: -10, spin: -30, shape: 'star', color: 'cyan', rim: true },
+          { at: 0.19, x: 0.73, edge: 25, speed: 732, drift: 18, spin: 28, shape: 'glint', color: 'white' },
+          { at: 0.20, x: 0.72, edge: 22, speed: 420, drift: -6, spin: -23, shape: 'star', color: 'blue' },
+          { at: 0.69, x: 0.50, edge: 65, speed: 650, drift: 17, spin: -24, shape: 'star', color: 'warm', rim: true },
+          { at: 0.68, x: 0.31, edge: 41, speed: 400, drift: 8, spin: 22, shape: 'star', color: 'white' },
+          { at: 0.72, x: 0.78, edge: 28, speed: 490, drift: -12, spin: 35, shape: 'star', color: 'cyan' },
+        ],
+        waves: [
+          { at: 0.09, span: 0.88, count: 15, speed: [410, 695], styles: [
+            { shape: 'glint', color: 'white', edge: [9, 20] },
+            { shape: 'glint', color: 'white', edge: [17, 23], rim: true },
+            { shape: 'star', color: 'cyan', edge: [12, 23] },
+            { shape: 'glint', color: 'white', edge: [9, 24] },
+            { shape: 'star', color: 'blue', edge: [14, 21] },
+          ] },
+          { at: 0.83, span: 0.58, count: 7, speed: [430, 590], styles: [
+            { shape: 'glint', color: 'white', edge: [10, 21] },
+            { shape: 'star', color: 'warm', edge: [22, 37] },
+            { shape: 'star', color: 'cyan', edge: [18, 25] },
+          ] },
+        ],
+      },
     },
   },
   colors: {

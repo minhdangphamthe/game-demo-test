@@ -1,29 +1,18 @@
+const assets = require('./puzzle-assets');
+
 class PuzzleAudio {
   constructor(sounds, music) {
     this.sounds = sounds;
     this.music = music;
     this.musicId = null;
     this.muted = false;
-    this.clips = new Map();
     this.playingEffects = new Set();
     this.effectGeneration = 0;
     this.disposed = false;
   }
 
   loadClip(asset) {
-    if (!this.clips.has(asset)) {
-      const request = new Promise((resolve) => {
-        cc.resources.load(asset, cc.AudioClip, (error, clip) => resolve(error ? null : clip));
-      }).then((clip) => {
-        if (!clip || this.disposed) {
-          this.clips.delete(asset);
-          return null;
-        }
-        return clip;
-      });
-      this.clips.set(asset, request);
-    }
-    return this.clips.get(asset);
+    return assets.load(asset, cc.AudioClip).catch(() => null);
   }
 
   play(key) {
@@ -85,7 +74,6 @@ class PuzzleAudio {
       this.musicId = null;
     }
     this.stopEffects();
-    this.clips.clear();
   }
 }
 

@@ -2,7 +2,7 @@
 
 COLORS (level 33), then COAST (level 34). Start at 340 points with RED in the tray. Clear BLUE, PINK, and BROWN and continue at 350. COAST adds two linked groups that thaw after different clears. Finish at 360.
 
-Loading prepares the gameplay scene once and starts first-level skin prefetching independently. Input requests music on demand and game events fetch the effect they use. The presenter owns input, score and phases. The board and word matcher run without Cocos. The view consumes accepted moves, renders the themed HUD and board, and moves cleared letters into the tray. Level data is in `assets/puzzle/levels.js`.
+Loading prepares the gameplay scene once and starts first-level skin prefetching independently. Input requests music on demand and game events fetch the effect they use. The presenter owns input, score and phases. The board and word matcher run without Cocos. The view consumes accepted moves, renders the themed HUD and board, and moves cleared letters into the tray. Level data is in `assets/resources/levels/<number>/level.json`.
 
 ## Evidence
 

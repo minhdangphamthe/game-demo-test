@@ -3,15 +3,20 @@ const skin = require('./board-skins');
 class BoardView {
   constructor(parent, layout, colors, motion, ui) {
     this.ui = ui;
-    this.root = ui.node('Board', parent, layout.x, layout.y);
+    this.layer = ui.node('Board layer', parent, layout.x, layout.y);
     this.layout = layout;
     this.colors = colors;
     this.motion = motion;
     this.tiles = new Map();
   }
 
-  show(board) {
-    this.root.destroyAllChildren();
+  show(board, pack) {
+    if (this.root) {
+      this.root.removeFromParent(false);
+      this.root.destroy();
+    }
+    this.pack = pack;
+    this.root = this.ui.prefab('board', 'Board', this.layer, 0, 0, undefined, undefined, pack);
     this.tiles.clear();
     this.rows = board.rows;
     this.columns = board.columns;
@@ -40,21 +45,35 @@ class BoardView {
 
   createTile(tile, x, y, edge, height) {
     const { ui, colors } = this;
-    const element = ui.node(`Tile ${tile.id}`, this.root, x, y, edge, height);
+    const kind = tile.freeze > 0 ? 'blocker' : 'tile';
+    const element = ui.prefab(kind, `Tile ${tile.id}`, this.root, x, y, edge, height, this.pack);
     const scale = this.cellSize / this.layout.cellSize;
-    const face = ui.sprite(element, 'Tile face', 'tile-face', 0, 0, edge, height, colors.tile);
-    const letter = ui.text(element, 'Letter', tile.letter, 0, 3, this.layout.font * scale, colors.ink);
+    const face = ui.bindSprite(element.getChildByName('Tile face'),
+      kind === 'blocker' ? 'ice' : 'tile-face', edge, height, colors.tile, 'tile-face');
+    const letter = ui.bindLabel(element.getChildByName('Letter'), tile.letter, this.layout.font * scale, colors.ink);
+    const length = element.getChildByName('Length');
     if (tile.word) {
-      ui.text(element, 'Length', String(tile.word.text.length), edge * 0.31, -height * 0.26,
-        this.layout.badge * scale, colors.white);
+      length.x += edge * 0.31;
+      length.y -= height * 0.26;
+      ui.bindLabel(length, String(tile.word.text.length), this.layout.badge * scale, colors.white);
     }
+    length.active = Boolean(tile.word);
+    const freeze = element.getChildByName('Freeze counter');
     const counter = tile.freeze > 0 && (!tile.block || tile.block.ids[0] === tile.id)
-      ? ui.text(element, 'Freeze counter', '', 0, 0, this.layout.font * 0.86 * scale, '#163775')
+      ? ui.bindLabel(freeze, '', this.layout.font * 0.86 * scale, '#163775')
       : null;
+    if (freeze) {
+      freeze.active = Boolean(counter);
+    }
     const visual = { tile, element, face, letter, counter, edge, height };
 
     this.tiles.set(tile.id, visual);
     this.paint(visual);
+  }
+
+  cell(parent, x, y, width, height, color) {
+    const element = this.ui.prefab('cell', 'Cell well', parent, x, y, width, height, this.pack);
+    return this.ui.bindSprite(element, 'well', width, height, color);
   }
 
   paint(visual, previewColor, separateGroup) {

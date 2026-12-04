@@ -27,6 +27,11 @@ module.exports = {
     well: [118, 421, 60, 60],
     'tile-face': [246, 421, 60, 60],
     button: [310, 421, 48, 48],
+    banner: [4, 498, 320, 68],
+    'win-star': [330, 498, 64, 64],
+    'win-star-rim': [398, 498, 64, 64],
+    'win-glint': [6, 568, 56, 56],
+    'win-glint-rim': [66, 568, 56, 56],
     'sky': [2, 627, 4, 256],
     'night': [10, 627, 4, 256],
     'header': [18, 627, 64, 40],
@@ -35,7 +40,6 @@ module.exports = {
     'coin': [304, 627, 60, 60],
     'crystal': [368, 627, 56, 56],
     'star': [428, 627, 60, 60],
-    'banner': [18, 690, 300, 66],
     'reward-title': [18, 765, 270, 58],
     'tray-light': [326, 695, 76, 76],
     'tray-dark': [407, 698, 72, 72],
@@ -91,5 +95,18 @@ module.exports = {
     'ice-pairH-middle': [66, 258, 60, 60],
     'block-pairV-middle': [130, 258, 60, 60],
     'ice-pairV-middle': [194, 258, 60, 60],
+  },
+  effects: {
+    feedback: {
+      'pulse': [2, 2, 96, 96],
+      'glint': [102, 2, 52, 52],
+    },
+    completion: {
+      'star': [2, 2, 60, 60],
+      'win-star': [66, 2, 64, 64],
+      'win-star-rim': [134, 2, 64, 64],
+      'win-glint': [202, 2, 56, 56],
+      'win-glint-rim': [262, 2, 56, 56],
+    },
   },
 };

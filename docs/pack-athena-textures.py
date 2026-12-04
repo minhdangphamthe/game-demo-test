@@ -8,6 +8,10 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
+from paint_challenge_win import paint_challenge_win
+
+
+from split_vfx_art import split_effects
 
 def read(path):
     with Image.open(path) as image:
@@ -93,19 +97,6 @@ def draw_badges(sheet, regions):
     for x in (17, 137):
         d.ellipse((x - 3, 20, x + 3, 26), fill="#627a9f")
     place_art(sheet, regions["metal-stage"], stage)
-
-    banner = Image.new("RGBA", (300, 66))
-    d = ImageDraw.Draw(banner)
-    d.polygon([(0, 24), (50, 18), (50, 57), (0, 65), (12, 45)], fill="#81ae11")
-    d.polygon([(300, 24), (250, 18), (250, 57), (300, 65), (288, 45)], fill="#81ae11")
-    front = [(24, 17), (80, 8), (150, 4), (220, 8), (276, 17),
-             (274, 56), (220, 46), (150, 43), (80, 46), (26, 56)]
-    mask = Image.new("L", banner.size)
-    ImageDraw.Draw(mask).polygon(front, fill=255)
-    face = gradient(banner.size, [(0, (159, 221, 33)), (.57, (134, 196, 24)), (1, (92, 151, 20))])
-    banner.paste(face, mask=mask)
-    d.line(front + [front[0]], fill="#628A1C", width=2, joint="curve")
-    place_art(sheet, regions["banner"], banner)
 
     title = Image.new("RGBA", (270, 58))
     d = ImageDraw.Draw(title)
@@ -193,7 +184,7 @@ def draw_controls(sheet, regions, button):
     place_art(sheet, regions["reset"], reset)
 
 
-def pack_ui(textures, destination, regions):
+def pack_ui(textures, destination, regions, effects):
     sheet = Image.new("RGBA", (1024 if "galaxy" in regions else 512, 896))
     old = read(destination)
     baked = [name for name in regions if name.startswith("grid-rim-")]
@@ -211,7 +202,7 @@ def pack_ui(textures, destination, regions):
         (1, (169, 217, 248)),
     ])
     place_gradient(sheet, regions["night"], [
-        (0, (39, 40, 43)), (.45, (39, 40, 43)), (1, (29, 37, 41)),
+        (0, (39, 40, 43)), (.42, (37, 40, 43)), (1, (30, 37, 41)),
     ])
     place(sheet, regions["well"], read(core / "Block_back.png"), alpha_gain=4)
     place_art(sheet, regions["tile-face"], block)
@@ -220,8 +211,11 @@ def pack_ui(textures, destination, regions):
     draw_controls(sheet, regions, button)
     draw_trays(sheet, regions)
     draw_badges(sheet, regions)
+    paint_challenge_win(sheet, regions)
     draw_icons(sheet, regions)
     draw_reward_light(sheet, regions)
+    split_effects(sheet, regions, {key: effects[key] for key in ("feedback", "completion")},
+                  destination.parents[1] / "resources/vfx")
     sheet.save(destination, optimize=True)
 
 
@@ -300,7 +294,7 @@ def main():
         ["node", "-p", "JSON.stringify(require('./puzzle/sprite-regions'))"], cwd=assets
     ))
     # The Drive folder puts the core PNGs next to the two challenge folders.
-    pack_ui(args.textures, assets / "ui/puzzle-ui.png", regions["ui"])
+    pack_ui(args.textures, assets / "ui/puzzle-ui.png", regions["ui"], regions["effects"])
     skins = assets / "resources/skins"
     if "ice" in regions:
         pack_ice(args.textures, skins / "ice.png", regions["ice"])

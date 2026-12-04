@@ -1,12 +1,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const PuzzleUi = require('../assets/puzzle/puzzle-ui');
-const { levels } = require('../assets/puzzle/puzzle-config');
+const levels = require('./fixtures/shipped-levels');
 
-test('the loader smooths real progress and enters immediately after reaching full fill', (t) => {
+test('the loader smooths real progress and enters immediately after reaching full fill', async (t) => {
   const previous = global.cc;
   t.after(() => { global.cc = previous; });
-  const prefetches = [];
+  const requested = [];
   const shown = [];
   let update;
   let finish;
@@ -15,6 +15,8 @@ test('the loader smooths real progress and enters immediately after reaching ful
     isValid: () => true,
     Component: class {},
     Texture2D: class {},
+    JsonAsset: class {},
+    Prefab: class {},
     assetManager: {
       getBundle: () => ({
         loadScene(name, options, progress, complete) {
@@ -24,7 +26,16 @@ test('the loader smooths real progress and enters immediately after reaching ful
         },
       }),
     },
-    resources: { preload: (files) => prefetches.push(...files) },
+    resources: {
+      get: () => null,
+      getInfoWithPath: () => null,
+      getDirWithPath: () => levels.map(({ number }) => ({ path: 'levels/' + number + '/level' })),
+      load(path, type, callback) {
+        requested.push(path);
+        const level = levels.find(({ number }) => path === 'levels/' + number + '/level');
+        callback(null, type === global.cc.JsonAsset ? { json: level } : {});
+      },
+    },
     director: { runScene: (scene) => shown.push(scene) },
   };
   const loader = {
@@ -34,7 +45,11 @@ test('the loader smooths real progress and enters immediately after reaching ful
   };
   loader.loadGame();
   assert.equal(loader.status.string, 'LOADING... 0%');
-  assert.deepEqual(prefetches, PuzzleUi.levelSkins(levels[0]).map((name) => 'skins/' + name));
+  await new Promise(setImmediate);
+  assert.ok(requested.includes('prefabs/board'));
+  assert.ok(requested.includes('prefabs/tile'));
+  assert.deepEqual(requested.filter((path) => path.startsWith('skins/')),
+    PuzzleUi.levelSkins(levels[0]).map((name) => 'skins/' + name));
   update(1, 2);
   loader.update(1 / 60);
   assert.ok(loader.fill.fillRange > 0 && loader.fill.fillRange < 0.5);
@@ -50,6 +65,7 @@ test('the loader smooths real progress and enters immediately after reaching ful
 
   const scene = {};
   finish(null, scene);
+  await new Promise(setImmediate);
   assert.deepEqual(shown, []);
   loader.update(1 / 60);
   assert.equal(loader.fill.fillRange, 1);

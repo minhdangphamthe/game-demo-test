@@ -29,7 +29,7 @@ function makeFrame(view, board) {
     if (cutout) {
       ui.sprite(frame, 'Grid skin', cellSkin(board, index), x, y, cellSize, cellHeight, colors.white, 'well');
     }
-    ui.sprite(frame, 'Cell well', 'well', x, y, edge - 2, tileHeight - 3, colors.well);
+    view.cell(frame, x, y, edge - 2, tileHeight - 3, colors.well);
   };
 }
 
