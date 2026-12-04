@@ -4,7 +4,7 @@ module.exports = cc.Class({
   setText(text, font, metrics, size, rise, color) {
     this.node.destroyAllChildren();
     const scale = size / font.fontSize;
-    const glyphs = [...text].map((character) => ({
+    const glyphs = Array.from(text, (character) => ({
       character,
       width: (metrics[character] || metrics['?']) * scale,
     }));

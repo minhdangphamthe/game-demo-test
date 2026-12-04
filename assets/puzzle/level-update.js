@@ -95,7 +95,7 @@ function validLevel(level, mechanics) {
     }
 
     const cells = cellsAt(board, block.cells);
-    if (!cells || [...cells].some((cell) => anchors.has(cell)) ||
+    if (!cells || Array.from(cells).some((cell) => anchors.has(cell)) ||
         !block.cells.every(([row, col]) => typeof board[row][col] === 'string')) {
       return false;
     }
