@@ -201,6 +201,9 @@
       "__id__": 2
     },
     "_enabled": true,
+    "font": {
+      "__uuid__": "df2dd4b2-aa73-5f8e-9151-acbb8264e0d0"
+    },
     "_id": "247cb980-40ff-5ad5-b4db-2d54982b072d"
   }
 ]
