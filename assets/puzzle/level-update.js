@@ -117,7 +117,18 @@ function getUpdatedLevels(data, config) {
     return null;
   }
 
-  return data.levels;
+  const packs = new Map(config.levels.map(({ number, pack }) => [number, pack]));
+  if (!data.levels.some((level) => level.pack || packs.get(level.number))) {
+    return data.levels;
+  }
+  return data.levels.map((level) => {
+    const normalized = { ...level };
+    delete normalized.pack;
+    if (packs.get(level.number)) {
+      normalized.pack = packs.get(level.number);
+    }
+    return normalized;
+  });
 }
 
 function loadLevelUpdate(url, config, onUpdate) {
@@ -134,4 +145,4 @@ function loadLevelUpdate(url, config, onUpdate) {
   });
 }
 
-module.exports = { getUpdatedLevels, loadLevelUpdate };
+module.exports = { getUpdatedLevels, loadLevelUpdate, validLevel };

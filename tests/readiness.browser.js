@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const { readFileSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { chromium } = require('playwright');
-const config = require('../assets/puzzle/puzzle-config');
+const config = { ...require('../assets/puzzle/puzzle-config'), levels: require('./fixtures/shipped-levels') };
 const PuzzleUi = require('../assets/puzzle/puzzle-ui');
 const atlas = JSON.parse(readFileSync(join(__dirname, '../assets/ui/puzzle-ui.png.meta'), 'utf8'));
 
@@ -146,8 +146,8 @@ async function checkCatalog(page) {
   }));
   return page.evaluate((fixture) => new Promise((resolve, reject) => {
     const { loadLevelUpdate } = window.__require('level-update');
-    const config = window.__require('puzzle-config');
     const { presenter } = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const config = presenter.config;
     const initialBoard = presenter.board;
     const initialScore = presenter.score;
     const timeout = window.setTimeout(() => reject(new Error('Level catalog callback not reached')), 8000);

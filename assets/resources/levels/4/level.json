@@ -1,0 +1,40 @@
+{
+  "number": 4,
+  "startingScore": 420,
+  "topic": "NUMBER",
+  "board": [
+    [
+      "O",
+      null,
+      "E"
+    ],
+    [
+      null,
+      "N",
+      "W"
+    ],
+    [
+      "T",
+      null,
+      "O"
+    ]
+  ],
+  "words": [
+    {
+      "text": "ONE",
+      "anchor": [
+        0,
+        0
+      ],
+      "color": "pink"
+    },
+    {
+      "text": "TWO",
+      "anchor": [
+        2,
+        0
+      ],
+      "color": "green"
+    }
+  ]
+}

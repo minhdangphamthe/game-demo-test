@@ -9,7 +9,7 @@ test('loads only requested clips, shares pending downloads, and ignores late res
   const plays = [];
   const stopped = [];
   global.cc = {
-    resources: { load: (asset, type, finish) => downloads.push({ asset, finish }) },
+    resources: { get: () => null, load: (asset, type, finish) => downloads.push({ asset, finish }) },
     AudioClip: class {},
     audioEngine: {
       play: (clip, loop) => { plays.push({ clip, loop }); return plays.length; },
@@ -46,10 +46,19 @@ test('mute stops an active effect and drops cues waiting for a clip', async (t) 
   const previous = global.cc;
   t.after(() => { global.cc = previous; });
   const pending = new Map();
+  const cached = new Map();
   const effects = [];
   const stopped = [];
   global.cc = {
-    resources: { load: (asset, type, finish) => pending.set(asset, finish) },
+    resources: {
+      get: (asset) => cached.get(asset),
+      load: (asset, type, finish) => pending.set(asset, (error, clip) => {
+        if (!error) {
+          cached.set(asset, clip);
+        }
+        finish(error, clip);
+      }),
+    },
     AudioClip: class {},
     audioEngine: {
       play: (clip) => { effects.push(clip); return effects.length; },

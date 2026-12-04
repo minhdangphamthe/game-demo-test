@@ -1,5 +1,4 @@
 module.exports = {
-  levels: require('./levels'),
   levelVersion: 1,
   mechanics: 0,
   reward: 10,

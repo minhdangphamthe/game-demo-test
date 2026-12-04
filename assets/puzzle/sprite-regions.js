@@ -34,4 +34,17 @@ module.exports = {
     'tray-dark': [407, 698, 72, 72],
     'board-dark': [326, 778, 64, 64],
   },
+  effects: {
+    feedback: {
+      'pulse': [2, 2, 96, 96],
+      'glint': [102, 2, 52, 52],
+    },
+    completion: {
+      'star': [2, 2, 60, 60],
+      'glint': [66, 2, 52, 52],
+      'win-star': [122, 2, 64, 64],
+      'win-ember': [190, 2, 64, 64],
+      'reward-light': [258, 2, 128, 128],
+    },
+  },
 };

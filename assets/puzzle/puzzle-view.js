@@ -1,6 +1,7 @@
 const BoardView = require('./board-view');
 const CompletionView = require('./completion-view');
 const PuzzleEffects = require('./puzzle-effects');
+const { preparePrefabs } = require('./level-catalog');
 
 const CONTROL_GAP_PX = 4;
 const MAX_CONTROL_GAP = 15;
@@ -38,6 +39,7 @@ class PuzzleView {
     this.completion = new CompletionView(root, layout, colors, motion, actions.advance, ui);
 
     const { stage, score } = layout;
+    this.hud = ui.prefab('hud', 'HUD', this.game);
     this.settings = this.makeControl('Settings', stage.settingsX, 'gear');
     const muteBadge = ui.panel(this.settings, 'Muted badge', 0, -stage.height / 2 - 12,
       58, 22, colors.hud, colors.hudBorder);
@@ -49,11 +51,14 @@ class PuzzleView {
     this.reset = this.makeControl('Reset', stage.x, 'reset');
     this.resetButton = ui.action(this.reset, actions.reset);
 
-    this.stageBadge = ui.node('Stage', this.game, layout.tray.x, stage.y);
+    this.stageBadge = this.hud.getChildByName('Stage');
+    this.stageBadge.x += layout.tray.x;
+    this.stageBadge.y += stage.y;
     if (this.daylight) {
-      ui.sprite(this.stageBadge, 'Stage plate', 'metal-stage', 0, 0, 146, 49, colors.white);
+      ui.sprite(this.stageBadge, 'Stage plate', 'metal-stage', 0, 0, 146, 49, colors.white).setSiblingIndex(0);
     }
-    this.stage = ui.text(this.stageBadge, 'Level', '', 0, 1, stage.font, colors.white);
+    this.stage = ui.bindLabel(this.stageBadge.getChildByName('Level'), '', stage.font, colors.white);
+    this.stage.node.y += 1;
     this.scoreBadge = ui.panel(root, 'Score', score.x, score.y, score.width, score.height,
       colors.hud, colors.hudBorder);
     const scoreIcon = score.icon || (this.daylight ? 'coin' : 'crystal');
@@ -64,15 +69,18 @@ class PuzzleView {
       this.score.node.scaleX = 0.90;
     }
     this.buttonFeedback = ui.node('Button feedback', root);
+    this.hudPositions = [this.settings, this.reset, this.stageBadge].map(({ x, y }) => ({ x, y }));
+    this.trayBaseY = this.tray.y;
     this.fitViewport();
   }
 
   makeControl(name, x, icon) {
     const { ui, colors } = this;
     const { y, width, height } = this.layout.stage;
-    const control = ui.sprite(this.game, name, this.daylight ? 'button-blue' : 'button-paper',
-      x, y, width, height, colors.white);
-    ui.sprite(control, 'Control icon', icon, 0, 2, 30, 31, colors.iconInk);
+    const control = this.hud.getChildByName(name);
+    control.setPosition(control.x + x, control.y + y);
+    ui.bindSprite(control, this.daylight ? 'button-blue' : 'button-paper', width, height, colors.white);
+    ui.bindSprite(control.getChildByName('Control icon'), icon, 30, 31, colors.iconInk);
     return control;
   }
 
@@ -91,33 +99,34 @@ class PuzzleView {
     this.root.setContentSize(visibleWidth, visibleHeight);
     this.root.setPosition(visibleWidth / 2, visibleHeight / 2);
     const hudOffset = extraHeight / 2;
-    this.settings.y = stage.y + hudOffset;
-    this.reset.y = stage.y + hudOffset;
+    const [settings, reset, badge] = this.hudPositions;
+    this.settings.y = settings.y + hudOffset;
+    this.reset.y = reset.y + hudOffset;
     const scale = Math.min(frame.width / width, frame.height / height);
     this.board.minPickSize = this.layout.board.minTouchTarget / scale;
     const gap = Math.min(MAX_CONTROL_GAP, CONTROL_GAP_PX / scale);
-    this.reset.x = Math.max(stage.x, stage.settingsX + stage.width + gap);
-    this.stageBadge.y = stage.y + hudOffset;
+    this.reset.x = Math.max(reset.x, settings.x + stage.width + gap);
+    this.stageBadge.y = badge.y + hudOffset;
     this.scoreBadge.y = score.y + hudOffset;
     const trayOffset = Math.min(extraHeight * tray.viewportOffset, height / 3);
-    this.tray.y = tray.y + trayOffset;
+    this.tray.y = this.trayBaseY + trayOffset;
     this.flying.y = trayOffset;
     this.trayTiles.y = this.tray.y + this.trayOffset;
     this.completion.fitViewport(visibleHeight, visibleWidth);
-    if (coverViewport) {
+    if (coverViewport && !this.daylight) {
       const cover = Math.max(visibleWidth / width, visibleHeight / height);
       this.backdrop.setContentSize(width * cover, height * cover);
     } else {
-      this.backdrop.setContentSize(width, visibleHeight);
+      this.backdrop.setContentSize(visibleWidth, visibleHeight);
     }
   }
 
   makeTray() {
     const { ui, colors } = this;
     const { x, y, width, height, topicWidth } = this.layout.tray;
-    this.tray = ui.node('Tray', this.game, x, y);
-    const body = ui.sprite(this.tray, 'Solved word tray', this.daylight ? 'tray-light' : 'tray-dark',
-      0, 0, width, height, colors.white);
+    this.tray = ui.prefab('tray', 'Tray', this.game, x, y);
+    const body = this.tray.getChildByName('Solved word tray');
+    ui.bindSprite(body, this.daylight ? 'tray-light' : 'tray-dark', width, height, colors.white);
     const heading = this.daylight ? body :
       ui.panel(body, 'Topic', 0, -height / 2, topicWidth, 28, colors.hud, colors.rim);
     this.topic = ui.text(heading, 'Topic label', '', 0, this.daylight ? height / 2 - 18 : 0,
@@ -148,7 +157,7 @@ class PuzzleView {
     this.trayTileSize = result.tileSize;
     this.trayRowGap = result.rowGap;
     this.setScore(score);
-    this.board.show(board);
+    this.board.show(board, level.pack);
     this.board.updateTiles(board.previewColors());
     this.renderSolvedWords(level.solved || []);
   }
@@ -182,7 +191,19 @@ class PuzzleView {
   }
 
   preloadLevel(level) {
-    this.ui.preloadLevel(level);
+    if (level) {this.prepareLevel(level).catch(() => {});}
+  }
+
+  prepareLevel(level) {
+    return Promise.all([preparePrefabs(level), this.ui.prepareLevel(level)]);
+  }
+
+  preloadCompletion() {
+    return this.ui.prepareEffect('completion').catch(() => {});
+  }
+
+  preloadThaw() {
+    return this.ui.prepareEffect('ice').catch(() => {});
   }
 
   setScore(score) {
@@ -283,6 +304,7 @@ class PuzzleView {
   }
 
   showCompletion(reward, hasNext, onReady) {
+    this.preloadCompletion();
     this.game.active = false;
     this.completion.show(reward, hasNext, onReady, this.levelIndex);
   }

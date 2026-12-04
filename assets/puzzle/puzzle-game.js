@@ -3,6 +3,7 @@ const PuzzlePresenter = require('./puzzle-presenter');
 const PuzzleView = require('./puzzle-view');
 const PuzzleUi = require('./puzzle-ui');
 const config = require('./puzzle-config');
+const { loadCatalog, preparePrefabs } = require('./level-catalog');
 const { loadLevelUpdate } = require('./level-update');
 
 module.exports = cc.Class({
@@ -21,26 +22,38 @@ module.exports = cc.Class({
       throw new Error('Word Puzzle requires WebGL.');
     }
 
+    this.audio = new PuzzleAudio(config.sounds, config.music);
+    loadCatalog(config.mechanics).then(async (levels) => {
+      await Promise.all([preparePrefabs(levels[0], true), PuzzleUi.prepareSkins(levels[0])]);
+      if (!cc.isValid(this, true)) {
+        return;
+      }
+      this.openBoard({ ...config, levels });
+    }).catch((error) => {
+      cc.error(error);
+      if (cc.isValid(this, true)) {
+        cc.director.loadScene('loading');
+      }
+    });
+  },
+
+  openBoard(settings) {
     const displayMetrics = this.displayMetrics && this.displayMetrics.json;
     const ui = new PuzzleUi(this.texture, this.font, config.motion, this.displayFont, displayMetrics);
-    this.view = new PuzzleView(this.node, config, {
+    this.view = new PuzzleView(this.node, settings, {
       reset: () => this.presenter.reset(),
       advance: () => this.presenter.advance(),
       toggleSound: () => this.audio.toggle(),
     }, ui);
-    this.audio = new PuzzleAudio(config.sounds, config.music);
-    this.presenter = new PuzzlePresenter(config, this.view, (cue, details) => {
+    this.presenter = new PuzzlePresenter(settings, this.view, (cue, details) => {
       if (cue === 'button') {
         this.audio.startMusic();
       }
       this.view.showFeedback(cue, details);
       this.audio.play(cue);
     });
-  },
-
-  start() {
     this.scheduleOnce(() => {
-      loadLevelUpdate(this.levelUpdateUrl, config, (levels, version) => {
+      loadLevelUpdate(this.levelUpdateUrl, settings, (levels, version) => {
         if (cc.isValid(this, true)) {
           this.presenter.updateLevels(levels, version);
         }
@@ -71,32 +84,49 @@ module.exports = cc.Class({
 
   onDestroy() {
     this.audio.dispose();
+    if (this.presenter) {
+      this.presenter.phase = 'disposed';
+    }
   },
 
   onResize() {
     this.cancelDrag();
-    this.view.fitViewport();
+    if (this.view) {
+      this.view.fitViewport();
+    }
   },
 
   onTouchStart(event) {
+    if (!this.presenter) {
+      return;
+    }
     this.audio.startMusic();
     this.presenter.beginDrag(event.getID(), event.getLocation());
   },
 
   onTouchMove(event) {
-    this.presenter.moveDrag(event.getID(), event.getLocation());
+    if (this.presenter) {
+      this.presenter.moveDrag(event.getID(), event.getLocation());
+    }
   },
 
   onTouchEnd(event) {
+    if (!this.presenter) {
+      return;
+    }
     this.onTouchMove(event);
     this.presenter.endDrag(event.getID(), false, event.getLocation());
   },
 
   onTouchCancel(event) {
-    this.presenter.endDrag(event.getID(), true);
+    if (this.presenter) {
+      this.presenter.endDrag(event.getID(), true);
+    }
   },
 
   cancelDrag() {
-    this.presenter.cancelDrag();
+    if (this.presenter) {
+      this.presenter.cancelDrag();
+    }
   },
 });

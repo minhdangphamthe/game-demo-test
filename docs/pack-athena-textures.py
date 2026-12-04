@@ -9,6 +9,8 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 
+from split_vfx_art import split_effects
+
 def read(path):
     with Image.open(path) as image:
         return image.convert("RGBA")
@@ -285,7 +287,7 @@ def draw_controls(sheet, regions, button):
     place_art(sheet, regions["reset"], reset)
 
 
-def pack_ui(textures, destination, regions):
+def pack_ui(textures, destination, regions, effects):
     sheet = Image.new("RGBA", (1024 if "galaxy" in regions else 512, 896))
     old = read(destination)
     for name in ("pixel", "rounded", "diamond", "pulse"):
@@ -316,6 +318,8 @@ def pack_ui(textures, destination, regions):
     draw_reward_card(sheet, regions)
     draw_reward_crystal(sheet, regions)
     draw_win_sparks(sheet, regions)
+    split_effects(sheet, regions, {key: effects[key] for key in ("feedback", "completion")},
+                  destination.parents[1] / "resources/vfx")
     sheet.save(destination, optimize=True)
 
 
@@ -383,7 +387,7 @@ def main():
         ["node", "-p", "JSON.stringify(require('./puzzle/sprite-regions'))"], cwd=assets
     ))
     # The Drive folder puts the core PNGs next to the two challenge folders.
-    pack_ui(args.textures, assets / "ui/puzzle-ui.png", regions["ui"])
+    pack_ui(args.textures, assets / "ui/puzzle-ui.png", regions["ui"], regions["effects"])
     skins = assets / "resources/skins"
     if "ice" in regions:
         pack_ice(args.textures, skins / "ice.png", regions["ice"])

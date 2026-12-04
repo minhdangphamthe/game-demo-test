@@ -18,6 +18,7 @@ class PuzzleEffects {
   }
 
   pulseCell({ x, y }, size, cue) {
+    this.ui.prepareEffect('feedback').catch(() => {});
     const { white, mint, coral } = this.colors;
     const style = CELL_FEEDBACK[cue];
     const color = cue === 'blocked' ? coral.face : cue === 'snap' ? mint.face : white;
@@ -29,6 +30,7 @@ class PuzzleEffects {
   }
 
   combo(points, size, color) {
+    this.ui.prepareEffect('feedback').catch(() => {});
     const duration = this.motion.comboSeconds;
     points.forEach(({ x, y }, index) => {
       const offset = (index % 2 ? 1 : -1) * size * 0.28;

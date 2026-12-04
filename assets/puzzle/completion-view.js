@@ -7,25 +7,24 @@ const SPARK_GROUPS = [
 class CompletionView {
   constructor(parent, layout, colors, motion, onContinue, ui) {
     this.ui = ui;
-    this.root = ui.node('Completion', parent);
+    this.root = ui.prefab('completion', 'Completion', parent);
     this.root.active = false;
     this.layout = layout.completion;
     this.motion = motion;
-    this.centerX = layout.tray.x;
     this.designHeight = layout.height;
 
-    this.shade = ui.sprite(this.root, 'Completion backdrop', 'shade',
-      0, 0, layout.width, layout.height, '#000000');
+    this.shade = ui.bindSprite(this.root.getChildByName('Completion backdrop'), 'shade',
+      layout.width, layout.height, '#000000');
     this.shade.opacity = 207;
 
     const { cardWidth, cardHeight, glowSize } = this.layout;
-    this.title = ui.node('Title', this.root);
-    ui.sprite(this.title, 'Title rule', 'shade', 0, -26, 310, 1, '#A58F91');
-    const title = ui.text(this.title, 'Completion title', 'LEVEL COMPLETED', 0, 0, 34, colors.white);
+    this.title = this.root.getChildByName('Title');
+    ui.bindSprite(this.title.getChildByName('Title rule'), 'shade', 310, 1, '#A58F91');
+    const title = ui.bindLabel(this.title.getChildByName('Completion title'), 'LEVEL COMPLETED', 34, colors.white);
     title.node.scaleX = 1.06;
 
-    this.card = ui.sprite(this.root, 'Reward card', 'reward-card', 0, 0, cardWidth, cardHeight, colors.white);
-    this.badge = ui.node('Reward badge', this.card, 0, 10);
+    this.card = ui.bindSprite(this.root.getChildByName('Reward card'), 'reward-card', cardWidth, cardHeight, colors.white);
+    this.badge = this.card.getChildByName('Reward badge');
     this.rewardLight = ui.sprite(this.badge, 'Reward glow', 'reward-light', 0, 0, glowSize, glowSize, colors.white);
     for (const [x, y, size, angle] of [[-25, 16, 57, -9], [24, 0, 53, -4], [-17, -14, 61, 8]]) {
       const icon = ui.sprite(this.badge, 'Reward icon', 'reward-crystal', x, y, size, size, colors.white);
@@ -36,23 +35,25 @@ class CompletionView {
     ui.sprite(points, 'Reward currency', 'reward-crystal', -45, 0, 40, 40, colors.white);
     this.reward = ui.text(points, 'Awarded points', '', 7, 0, 34, colors.white, ui.displayFont);
 
-    ui.sprite(this.card, 'Reward heading', 'reward-title', 0, cardHeight / 2, 294, 62, colors.white);
-    const heading = ui.text(this.card, 'Reward label', 'YOU EARNED', 0, cardHeight / 2, 40, colors.white, ui.displayFont);
+    ui.bindSprite(this.card.getChildByName('Reward heading'), 'reward-title', 294, 62, colors.white);
+    const heading = ui.bindLabel(this.card.getChildByName('Reward label'), 'YOU EARNED', 40, colors.white, ui.displayFont);
     heading.node.scaleX = 0.88;
 
-    this.button = ui.sprite(this.root, 'Continue', 'continue-button', 0, 0, 296, 83, colors.white);
-    ui.text(this.button, 'Continue label', 'CONTINUE', 0, 2, 39, colors.white, ui.displayFont);
+    this.button = ui.bindSprite(this.root.getChildByName('Continue'), 'continue-button', 296, 83, colors.white);
+    ui.bindLabel(this.button.getChildByName('Continue label'), 'CONTINUE', 39, colors.white, ui.displayFont);
     this.continueButton = ui.action(this.button, onContinue);
     this.continueButton.disabledColor = this.continueButton.normalColor;
     this.sparks = ui.node('Completion sparks', this.root);
+    this.positions = [this.title.y, this.card.y, this.button.y];
   }
 
   fitViewport(height, width) {
     const { titleYRatio, cardYRatio, buttonYRatio } = this.layout;
     this.shade.setContentSize(width, height);
-    this.title.setPosition(this.centerX, titleYRatio * height);
-    this.card.setPosition(this.centerX, cardYRatio * height);
-    this.button.setPosition(this.centerX, buttonYRatio * height);
+    const extra = height - this.designHeight;
+    this.title.y = this.positions[0] + titleYRatio * extra;
+    this.card.y = this.positions[1] + cardYRatio * extra;
+    this.button.y = this.positions[2] + buttonYRatio * extra;
   }
 
   show(reward, hasNext, onReady, levelIndex) {

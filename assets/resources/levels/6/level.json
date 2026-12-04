@@ -1,0 +1,39 @@
+{
+  "number": 6,
+  "topic": "MUSIC",
+  "board": [
+    [
+      "P",
+      null,
+      "P"
+    ],
+    [
+      "R",
+      "O",
+      "P"
+    ],
+    [
+      null,
+      "A",
+      null
+    ]
+  ],
+  "words": [
+    {
+      "text": "POP",
+      "anchor": [
+        0,
+        0
+      ],
+      "color": "purple"
+    },
+    {
+      "text": "RAP",
+      "anchor": [
+        1,
+        0
+      ],
+      "color": "pink"
+    }
+  ]
+}

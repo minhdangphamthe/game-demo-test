@@ -2,7 +2,7 @@
 
 NUMBER, FARM, and MUSIC (levels 4–6), then FOOD (level 7). Start at 420 points and finish at 460. The video reaches MUSIC after the second reward. FOOD follows the video sequence and uses two four-letter words with only one empty cell.
 
-Loading prepares the gameplay scene once and starts first-level skin prefetching independently. Input requests music on demand and game events fetch the effect they use. The presenter owns input, score and phases. The board and word matcher run without Cocos. The view consumes accepted moves, renders the themed HUD and board, and moves cleared letters into the tray. Level data is in `assets/puzzle/levels.js`.
+Loading prepares the gameplay scene once and starts first-level skin prefetching independently. Input requests music on demand and game events fetch the effect they use. The presenter owns input, score and phases. The board and word matcher run without Cocos. The view consumes accepted moves, renders the themed HUD and board, and moves cleared letters into the tray. Level data is in `assets/resources/levels/<number>/level.json`.
 
 ## Evidence
 
