@@ -1,4 +1,4 @@
-const wordFlight = { hold: 0.16, travel: 0.17, stagger: 0.10, easing: 'linear' };
+const wordFlight = { hold: 0.14, travel: 0.17, stagger: 0.10, easing: 'quadOut' };
 
 module.exports = {
   levelVersion: 1,
@@ -49,7 +49,7 @@ module.exports = {
     snapSeconds: 0.11,
     slideSeconds: 0.07,
     wordFlight,
-    lastWordFlight: { ...wordFlight, settleDelay: 0.16 },
+    lastWordFlight: { ...wordFlight, settleDelay: 0.18 },
     completionDelay: 1.42,
     levelSeconds: 0.18,
     panelSeconds: 0.28,
