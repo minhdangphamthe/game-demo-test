@@ -13,7 +13,7 @@ ESLint and 24 Node tests passed. [Packaged sprite evidence](todo/assets.json)
 8. **Animated next-level transition.** The gameplay layer fades in after Continue. The revised replay observed the fade into SPACE.
 9. **Completion title, sparks and reward.** The revised replay observed the title, visible sparks and reward card in that order on both boards.
 10. **Difficulty progression.** PLANT → SPACE. SPACE introduces a larger irregular grid and two staggered thaw counters. The added board’s solve route passed the model check. The revised export completed both boards by browser-dispatched touch input and finished at 380 points.
-11. **Level data.** Shipped layouts, words and Freeze rules live in [levels.js](../assets/puzzle/levels.js).
+11. **Level data.** Shipped layouts, words and Freeze rules live in [numbered level packs](../assets/resources/levels).
 12. **Versioned hot updates.** A newer validated catalog can replace future levels while preserving the active board and score. A delayed older response cannot replace it. The Node regression and the native HTTPS test rejected a delayed response. The revised Edge run applied version 3 and changed only the upcoming level. [Catalog evidence](todo/edge-readiness.json)
 
 Run the Web Mobile export over HTTP, then use the two browser checks below.
