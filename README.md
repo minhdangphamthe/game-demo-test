@@ -15,6 +15,10 @@ Each branch includes its source-frame manifest, browser replay and video parity 
 
 Run `node tools/sync-core.cjs` from main to copy the shared modules to the three existing demo worktrees (`.worktrees/basic`, `.worktrees/freeze`, and `.worktrees/blocks`). Run `node tools/sync-core.cjs --check` to detect divergence. The copies are tracked in each demo branch so Cocos Creator can build a checkout of that branch independently. [Shared-module and replay verification](docs/shared-core.json).
 
+## Sprite-based rendering
+
+Web Mobile starts in WebGL. The playable board frame is assembled from baked edge and corner sprites, and the tray uses an image stencil. Game text and the bold Loading captions use bitmap fonts. The outline and loading font are generated offline with `docs/make-board-rim.py` and `docs/make-bitmap-font.py`.
+
 ## Video verification
 
 The videos from the technical test PDF are the reference source. Frame PNGs

@@ -158,6 +158,31 @@ async function verifyFlights(page, demo, initialScore) {
   return evidence;
 }
 
+async function verifyRendering(page) {
+  const proof = await page.evaluate(() => {
+    const { cc } = window;
+    const scene = cc.director.getScene();
+    return {
+      webgl: cc.game.renderType === cc.game.RENDER_TYPE_WEBGL,
+      sprites: scene.getComponentsInChildren(cc.Sprite).length,
+      graphics: scene.getComponentsInChildren(cc.Graphics).length,
+      systemLabels: scene.getComponentsInChildren(cc.Label)
+        .filter((label) => !(label.font instanceof cc.BitmapFont)).length,
+      vectorMasks: scene.getComponentsInChildren(cc.Mask)
+        .filter((mask) => mask.type !== cc.Mask.Type.IMAGE_STENCIL).length,
+      canvasTextDraws: window.canvasTextDraws,
+      canvasTextSamples: window.canvasTextSamples,
+    };
+  });
+  assert.equal(proof.webgl, true);
+  assert.ok(proof.sprites > 0);
+  assert.equal(proof.graphics, 0);
+  assert.equal(proof.systemLabels, 0);
+  assert.equal(proof.vectorMasks, 0);
+  assert.equal(proof.canvasTextDraws, 0, JSON.stringify(proof.canvasTextSamples));
+  return proof;
+}
+
 async function screenPoints(page) {
   return page.evaluate(() => {
     const { cc, document } = window;
@@ -227,6 +252,21 @@ async function audit(browser, demo) {
   const { width, height } = JSON.parse(readFileSync(
     resolve(__dirname, '../.worktrees', demo, 'docs/screenshots/video/manifest.json'), 'utf8'));
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: true });
+  await context.addInitScript(() => {
+    window.canvasTextDraws = 0;
+    window.canvasTextSamples = [];
+    const canvas = window.CanvasRenderingContext2D.prototype;
+    for (const name of ['fillText', 'strokeText']) {
+      const draw = canvas[name];
+      canvas[name] = function (...args) {
+        window.canvasTextDraws += 1;
+        if (window.canvasTextSamples.length < 3) {
+          window.canvasTextSamples.push({ text: args[0], stack: new Error().stack.split('\n').slice(2, 5) });
+        }
+        return draw.apply(this, args);
+      };
+    }
+  });
   const page = await context.newPage();
   const problems = [];
   page.on('pageerror', (error) => problems.push(error.message));
@@ -252,6 +292,7 @@ async function audit(browser, demo) {
     }
     await page.goto(base + '/' + demo + '/', { waitUntil: 'commit', timeout: 45000 });
     await page.waitForFunction(gamePath + '?.presenter?.phase === "playing"', undefined, { timeout: 75000 });
+    result.rendering = { board: await verifyRendering(page) };
     if (demo === 'freeze') {
       await page.waitForFunction(gamePath + '.view.ui.frames.has("ice-shard-0")');
     }
@@ -297,6 +338,7 @@ async function audit(browser, demo) {
     await page.waitForFunction(gamePath + '.presenter.phase === "complete"', undefined, { timeout: 30000 });
     result.words = await page.evaluate(gamePath + '.presenter.board.solvedWords.map(({text}) => text)');
     assert.deepEqual(result.words, setup.words);
+    result.rendering.completion = await verifyRendering(page);
     result.audio = await verifyAudio(page);
     result.flights = await verifyFlights(page, demo, initialScore);
     const points = await screenPoints(page);
