@@ -79,6 +79,51 @@ async function screenPoints(page) {
   });
 }
 
+async function changeViewport(page, size) {
+  await page.setViewportSize(size);
+  await page.waitForFunction(({ width, height }) => {
+    const frame = window.cc.view.getFrameSize();
+    return frame.width === width && frame.height === height;
+  }, size);
+}
+
+async function verifyTouchAssist(page, send, viewport) {
+  const compact = { width: 320, height: 568 };
+  await changeViewport(page, compact);
+  const pick = await page.evaluate(() => {
+    const game = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const { board } = game.presenter;
+    const { cellSize, cellHeight, minPickSize } = game.view.board;
+    for (let index = 0; index < board.cells.length; index += 1) {
+      if (!board.canPick(index)) continue;
+      for (let next = 0; next < board.cells.length; next += 1) {
+        if (!board.isPlayable(next) || board.tileAt(next)) continue;
+        const dx = Math.abs(index % board.columns - next % board.columns);
+        const dy = Math.abs(Math.floor(index / board.columns) - Math.floor(next / board.columns));
+        if (dx + dy !== 1) continue;
+        const spacing = dx ? cellSize : cellHeight;
+        const limit = Math.min(1, minPickSize / spacing / 2);
+        if (limit > 0.5) {
+          return { index, next, mix: (0.5 + limit) / 2, tileId: board.tileAt(index).id };
+        }
+      }
+    }
+    return null;
+  });
+  assert.ok(pick, 'No empty cell beside a movable tile with touch assistance enabled');
+  const { cells } = await screenPoints(page);
+  const start = cells[pick.index];
+  const end = cells[pick.next];
+  const point = { x: start.x + (end.x - start.x) * pick.mix, y: start.y + (end.y - start.y) * pick.mix };
+  await send('touchStart', point);
+  await page.waitForFunction(gamePath + '.presenter.board.drag?.start === ' + pick.index);
+  await send('touchEnd');
+  await page.waitForFunction('!' + gamePath + '.presenter.board.drag');
+  assert.equal(await page.evaluate(gamePath + '.presenter.board.tileAt(' + pick.index + ').id'), pick.tileId);
+  await changeViewport(page, viewport);
+  return { viewport: compact, pickedFromAdjacentEmptyCell: true, tileStayedInPlaceOnTap: true };
+}
+
 async function audit(browser, demo) {
   const { width, height } = JSON.parse(readFileSync(
     resolve(__dirname, '../.worktrees', demo, 'docs/screenshots/video/manifest.json'), 'utf8'));
@@ -113,6 +158,7 @@ async function audit(browser, demo) {
     }
     const session = await context.newCDPSession(page);
     const send = (type, point) => session.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [point] : [] });
+    result.touchAssist = await verifyTouchAssist(page, send, { width, height });
     await observe(page);
     const setup = demos[demo];
     const { cells } = await screenPoints(page);
@@ -148,10 +194,20 @@ async function audit(browser, demo) {
     assert.deepEqual(result.words, setup.words);
     const points = await screenPoints(page);
     const score = await page.evaluate(gamePath + '.presenter.score');
+    const topLayer = await page.evaluate(() => {
+      const { cc } = window;
+      const { view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+      const { button, card, sparks, title } = view.completion;
+      const center = sparks.convertToNodeSpaceAR(button.convertToWorldSpaceAR(cc.v2()));
+      view.ui.sprite(sparks, 'Input overlap check', 'star', center.x, center.y, 42, 42, '#FFFFFF');
+      return [button, card, title].every((node) => node.getSiblingIndex() < sparks.getSiblingIndex());
+    });
+    assert.equal(topLayer, true);
     await send('touchStart', points.next);
     await send('touchEnd');
     await page.waitForFunction(gamePath + '.presenter.levelIndex === 1');
     assert.equal(await page.evaluate(gamePath + '.presenter.score'), score + 10);
+    result.continueWithOverlaidStar = true;
     await page.waitForFunction(() => Boolean(window.vfxAudit.seen.score));
 
     const { seen } = await page.evaluate(() => window.vfxAudit);
