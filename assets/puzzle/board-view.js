@@ -242,11 +242,12 @@ class BoardView {
     this.ui.setFrame(face, 'tile-face');
     face.setContentSize(edge, height);
     cc.Tween.stopAllByTarget(element);
-    const point = this.root.convertToWorldSpaceAR(this.positionFor(index));
+    const start = parent.convertToNodeSpaceAR(element.convertToWorldSpaceAR(cc.v2()));
+    const cell = parent.convertToNodeSpaceAR(this.root.convertToWorldSpaceAR(this.positionFor(index)));
     element.parent = parent;
-    element.setPosition(parent.convertToNodeSpaceAR(point));
+    element.setPosition(start);
     this.tiles.delete(tileId);
-    return { element, edge };
+    return { element, edge, cell };
   }
 }
 

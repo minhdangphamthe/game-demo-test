@@ -95,7 +95,6 @@ class PuzzlePresenter {
       this.notify('snap', { index: destination });
       if (!this.resolveNextWord()) {
         this.combo = 0;
-        this.notify('place');
       }
     } else if (!cancelled && position !== null && this.view.board.indexAt(position) !== start) {
       this.notify('blocked', { index: start });
@@ -118,13 +117,18 @@ class PuzzlePresenter {
     const tiles = this.board.clearMatch(match);
     this.combo += 1;
     this.notify(this.combo > 1 ? 'combo' : 'word', { tiles, color: match.word.color, combo: this.combo });
-    this.view.animateWord(tiles, () => {
-      if (this.board.complete) {
-        this.showCompletion();
-      } else {
-        this.resolveNextWord();
-      }
-    }, thawing);
+    this.view.animateWord(tiles, {
+      thawing,
+      onFlight: () => this.notify('fly'),
+      onFinished: () => {
+        this.notify('tray');
+        if (this.board.complete) {
+          this.showCompletion();
+        } else {
+          this.resolveNextWord();
+        }
+      },
+    });
     this.view.board.updateTiles(this.board.previewColors());
     return true;
   }

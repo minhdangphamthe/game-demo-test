@@ -75,7 +75,10 @@ module.exports = {
   },
   music: { asset: 'audio/background-music', volume: 0.12 },
   sounds: {
-    place: { asset: 'audio/tile-place', volume: 0.32 },
+    touch: { asset: 'audio/tile-pick', volume: 0.22 },
+    snap: { asset: 'audio/tile-place', volume: 0.32 },
+    fly: { asset: 'audio/word-fly', volume: 0.18 },
+    tray: { asset: 'audio/tray-land', volume: 0.21 },
     word: { asset: 'audio/word-found', volume: 0.46 },
     combo: { asset: 'audio/combo', volume: 0.44 },
     complete: { asset: 'audio/level-complete', volume: 0.46 },
