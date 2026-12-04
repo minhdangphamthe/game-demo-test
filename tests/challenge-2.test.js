@@ -1,9 +1,21 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const PuzzleBoard = require('../assets/puzzle/puzzle-board');
+const { blockSkin } = require('../assets/puzzle/board-skins');
+const { blocks } = require('../assets/puzzle/sprite-regions');
 const levels = require('./fixtures/levels');
 
 const boardLetters = (board) => board.cells.map((tile) => tile && tile.letter);
+
+test('straight triples use a continuous skin in either direction, including when frozen', () => {
+  for (const [shape, ids] of [['pairH', [8, 9, 10]], ['pairV', [8, 14, 20]]]) {
+    for (const [freeze, prefix] of [[0, 'block'], [2, 'ice']]) {
+      const frames = ids.map((id) => blockSkin({ id, block: { ids }, freeze }, 6));
+      assert.deepEqual(frames, [0, 'middle', 1].map((segment) => `${prefix}-${shape}-${segment}`));
+      assert.ok(frames.every((frame) => blocks[frame]));
+    }
+  }
+});
 
 function slide(board, from, ...path) {
   assert.equal(board.beginDrag(from), true);

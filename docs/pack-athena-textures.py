@@ -98,8 +98,13 @@ def draw_badges(sheet, regions):
     d = ImageDraw.Draw(banner)
     d.polygon([(0, 24), (50, 18), (50, 57), (0, 65), (12, 45)], fill="#81ae11")
     d.polygon([(300, 24), (250, 18), (250, 57), (300, 65), (288, 45)], fill="#81ae11")
-    d.polygon([(24, 17), (80, 8), (150, 4), (220, 8), (276, 17),
-               (274, 56), (220, 46), (150, 43), (80, 46), (26, 56)], fill="#a4d733")
+    front = [(24, 17), (80, 8), (150, 4), (220, 8), (276, 17),
+             (274, 56), (220, 46), (150, 43), (80, 46), (26, 56)]
+    mask = Image.new("L", banner.size)
+    ImageDraw.Draw(mask).polygon(front, fill=255)
+    face = gradient(banner.size, [(0, (159, 221, 33)), (.57, (134, 196, 24)), (1, (92, 151, 20))])
+    banner.paste(face, mask=mask)
+    d.line(front + [front[0]], fill="#628A1C", width=2, joint="curve")
     place_art(sheet, regions["banner"], banner)
 
     title = Image.new("RGBA", (270, 58))
@@ -259,7 +264,9 @@ BLOCKS = {
 
 
 def pack_blocks(textures, destination, regions):
-    sheet = Image.new("RGBA", read(destination).size)
+    width = max(x + width for x, _, width, _ in regions.values()) + 2
+    height = max(y + height for _, y, _, height in regions.values()) + 2
+    sheet = Image.new("RGBA", (width, height))
     for shape, (source, columns, rows, cells) in BLOCKS.items():
         for prefix, suffix in (("block", "white"), ("ice", "Frozen")):
             image = read(textures / "Challenge2" / f"Block_{source}_{suffix}.png")
@@ -271,6 +278,15 @@ def pack_blocks(textures, destination, regions):
                 bottom = round((row + 1) * image.height / rows)
                 place_art(sheet, regions[f"{prefix}-{shape}-{cell}"],
                           image.crop((left, top, right, bottom)))
+            if shape == "pairH":
+                center = image.width // 2
+                strip = image.crop((center - 1, 0, center + 1, image.height))
+            elif shape == "pairV":
+                center = image.height // 2
+                strip = image.crop((0, center - 1, image.width, center + 1))
+            else:
+                continue
+            place_art(sheet, regions[f"{prefix}-{shape}-middle"], strip)
     sheet.save(destination, optimize=True)
 
 

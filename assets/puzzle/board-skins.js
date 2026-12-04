@@ -87,6 +87,13 @@ function blockSkin({ block, id, freeze }, columns) {
   const width = Math.max(...cols) - left + 1;
   const height = Math.max(...rows) - top + 1;
   const local = (i) => (Math.floor(i / columns) - top) * width + i % columns - left;
+  const prefix = freeze > 0 ? 'ice-' : 'block-';
+  const segment = local(id);
+  if (block.ids.length === 3 && (width === 1 || height === 1)) {
+    const orientation = width === 1 ? 'pairV' : 'pairH';
+    return prefix + orientation + '-' + [0, 'middle', 1][segment];
+  }
+
   let shape;
   if (block.ids.length === 2) {
     shape = width === 2 ? 'pairH' : 'pairV';
@@ -96,7 +103,7 @@ function blockSkin({ block, id, freeze }, columns) {
       .find((_, index) => !filled.includes(index));
   }
 
-  return shape ? (freeze > 0 ? 'ice-' : 'block-') + shape + '-' + local(id) : null;
+  return shape ? prefix + shape + '-' + segment : null;
 }
 
 module.exports.blockSkin = blockSkin;

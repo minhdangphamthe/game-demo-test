@@ -71,5 +71,9 @@ module.exports = {
     'ice-elBottomRight-1': [322, 194, 60, 60],
     'ice-elBottomRight-2': [386, 194, 60, 60],
     'ice-elBottomRight-3': [450, 194, 60, 60],
+    'block-pairH-middle': [2, 258, 60, 60],
+    'ice-pairH-middle': [66, 258, 60, 60],
+    'block-pairV-middle': [130, 258, 60, 60],
+    'ice-pairV-middle': [194, 258, 60, 60],
   },
 };

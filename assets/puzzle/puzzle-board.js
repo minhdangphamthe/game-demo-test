@@ -57,9 +57,14 @@ class PuzzleBoard {
     return this.cells[index];
   }
 
+  canPick(index) {
+    const tile = this.tileAt(index);
+    return Boolean(tile && !tile.word && tile.freeze === 0);
+  }
+
   beginDrag(index) {
     const tile = this.tileAt(index);
-    if (this.drag || !tile || tile.word || tile.freeze > 0) {
+    if (this.drag || !this.canPick(index)) {
       return false;
     }
 

@@ -1,3 +1,5 @@
+const CurvedLabel = require('./curved-label');
+
 class CompletionView {
   constructor(parent, layout, colors, motion, onContinue, ui) {
     this.ui = ui;
@@ -15,7 +17,6 @@ class CompletionView {
       this.shade.opacity = 207;
     }
 
-    this.sparks = ui.node('Completion sparks', this.root);
     const { cardWidth, cardHeight } = this.layout;
     this.title = ui.node('Title', this.root);
     if (this.daylight) {
@@ -23,8 +24,8 @@ class CompletionView {
     } else {
       ui.sprite(this.title, 'Title rule', 'pixel', 0, -26, 310, 1, '#A58F91');
     }
-    ui.text(this.title, 'Completion title', 'LEVEL COMPLETED', 0, this.daylight ? 6 : 0,
-      this.daylight ? 24 : 31, colors.white);
+    const titleText = ui.node('Completion title', this.title, 0, 4).addComponent(CurvedLabel);
+    titleText.setText('LEVEL COMPLETED', ui.displayFont, ui.displayMetrics, 24, this.layout.titleRise, colors.white);
 
     this.card = ui.panel(this.root, 'Reward card', 0, 0, cardWidth, cardHeight,
       this.daylight ? colors.hud : '#141131', this.daylight ? colors.border : '#8D82DE');
@@ -49,6 +50,7 @@ class CompletionView {
     ui.sprite(this.button, 'Fill', 'button', 0, 0, 278, 69, '#36C793');
     ui.text(this.button, 'Continue label', 'CONTINUE', 0, 2, 32, colors.white);
     this.continueButton = ui.action(this.button, onContinue);
+    this.sparks = ui.node('Completion sparks', this.root);
   }
 
   fitViewport(height) {
@@ -113,7 +115,7 @@ class CompletionView {
     const waves = bursts[Math.min(bursts.length - 1, levelIndex)];
     const palette = { warm: this.daylight ? '#FFE879' : '#FFAA73', blue: '#76DAFF', white: '#FFFFFF' };
     for (const { at, hold, points } of waves) {
-      points.forEach(([x, y, size, color], index) => {
+      points.forEach(([x, y, size, color, halo], index) => {
         const targetX = x - this.shade.width / 2;
         const targetY = this.shade.height / 2 - y;
         const originY = -this.shade.height / 2 - size;
@@ -121,7 +123,12 @@ class CompletionView {
         const delay = at - travel;
         const drift = (index % 2 === 0 ? -1 : 1) * travel * 31;
         const shape = color === 'white' && size <= 25 ? 'glint' : 'star';
-        const star = this.ui.sprite(this.sparks, 'Spark', shape, targetX - drift, originY, size, size, palette[color]);
+        const star = halo ? this.ui.node('Spark', this.sparks, targetX - drift, originY, size, size)
+          : this.ui.sprite(this.sparks, 'Spark', shape, targetX - drift, originY, size, size, palette[color]);
+        if (halo) {
+          this.ui.sprite(star, 'Halo', shape, 0, 0, size * 1.36, size * 1.36, '#92979E').opacity = 150;
+          this.ui.sprite(star, 'Spark core', shape, 0, 0, size, size, palette[color]);
+        }
         star.opacity = 0;
         const flight = cc.tween().to(travel, { x: targetX, y: targetY, angle: 15 - index % 7 * 5 });
         const fadeIn = cc.tween().to(Math.min(travel, 0.07), { opacity: 255 });

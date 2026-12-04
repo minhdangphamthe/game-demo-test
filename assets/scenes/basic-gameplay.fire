@@ -205,6 +205,12 @@
     "font": {
       "__uuid__": "a534316a-e617-471d-ba7d-2a0a5a9937a5"
     },
+    "displayFont": {
+      "__uuid__": "ee91b7e0-f70c-5a5b-824a-63ff41202c6d"
+    },
+    "displayMetrics": {
+      "__uuid__": "26c415a5-c04b-5249-825d-a147953f9b40"
+    },
     "texture": {
       "__uuid__": "fa28c825-1ee8-5159-a41e-d27a881082e8"
     }

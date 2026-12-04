@@ -10,17 +10,17 @@ module.exports = {
     stage: { settingsX: -187, x: -135, y: 363, width: 47, height: 51, font: 21 },
     score: { x: 167, y: 364, width: 99, height: 39, iconX: 35, textX: -15 },
     tray: { x: 0, y: 228, viewportOffset: 0.35, width: 315, height: 146, topicWidth: 0 },
-    board: { x: 0, y: 17, cellSize: 33.5, aspect: 1.12, maxWidth: 276, maxHeight: 267,
+    board: { minTouchTarget: 44, x: 0, y: 17, cellSize: 33.5, aspect: 1.12, maxWidth: 276, maxHeight: 267,
       gap: 2, padding: 5, font: 22, badge: 9 },
     result: { x: -52, tileSize: 27, tileGap: 2, baseline: 188, rowGap: 36 },
     completion: {
-      titleYRatio: 0.360, cardYRatio: 0.01, cardWidth: 336, cardHeight: 260, buttonYRatio: -0.28,
+      titleYRatio: 0.360, titleRise: 7, cardYRatio: 0.01, cardWidth: 336, cardHeight: 260, buttonYRatio: -0.28,
       bursts: [[
         { at: 0.80, hold: 0.14, points: [
-          [340, 279, 18, 'white'], [208, 339, 28, 'warm'], [421, 341, 13, 'white'], [302, 389, 13, 'white'],
-          [164, 456, 8, 'white'], [61, 487, 10, 'white'], [321, 514, 17, 'blue'], [202, 539, 38, 'blue'],
+          [340, 279, 18, 'white'], [208, 339, 28, 'warm'], [421, 341, 13, 'white'], [302, 389, 13, 'white', true],
+          [164, 456, 8, 'white', true], [61, 487, 10, 'white'], [321, 514, 17, 'blue'], [202, 539, 38, 'blue', true],
           [382, 557, 13, 'white'], [436, 565, 11, 'white'], [296, 636, 15, 'blue'], [362, 636, 10, 'white'],
-          [410, 655, 7, 'white'], [226, 711, 50, 'warm'], [352, 719, 21, 'blue'], [437, 745, 14, 'white'],
+          [410, 655, 7, 'white'], [226, 711, 50, 'warm', true], [352, 719, 21, 'blue'], [437, 745, 14, 'white'],
           [141, 755, 32, 'white'], [44, 800, 21, 'blue'], [200, 802, 21, 'white'],
         ] },
       ]],

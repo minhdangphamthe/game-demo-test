@@ -15,6 +15,7 @@ class PuzzlePresenter {
     this.levelIndex = index;
     this.board = new PuzzleBoard(this.levels[index]);
     this.pointerId = null;
+    this.dragOffset = null;
     this.phase = 'playing';
     this.combo = 0;
     this.view.showLevel(this.levels[index], index, this.board, this.score);
@@ -46,9 +47,10 @@ class PuzzlePresenter {
       return;
     }
 
-    const index = this.view.board.indexAt(point);
+    const { index, offset } = this.view.board.pick(point, this.board);
     if (this.board.beginDrag(index)) {
       this.pointerId = pointerId;
+      this.dragOffset = offset;
       this.notify('touch', { index });
       for (const { tile } of this.board.drag.members) {
         this.view.board.lift(tile.id);
@@ -58,12 +60,18 @@ class PuzzlePresenter {
     }
   }
 
+  dragPosition(point) {
+    const offset = this.dragOffset;
+    return offset ? { x: point.x - offset.x, y: point.y - offset.y } : point;
+  }
+
   moveDrag(pointerId, point) {
     if (this.pointerId !== pointerId) {
       return;
     }
 
-    const index = this.view.board.indexAt(point);
+    const position = this.dragPosition(point);
+    const index = this.view.board.indexAt(position);
     const movements = this.board.moveDrag(index);
     if (movements) {
       for (const movement of movements) {
@@ -76,7 +84,7 @@ class PuzzlePresenter {
         this.view.previewTray(Boolean(preview));
       }
     } else if (index === this.board.drag.index && this.view.board.follow) {
-      this.view.board.follow(this.board, point);
+      this.view.board.follow(this.board, position);
     }
   }
 
@@ -86,7 +94,9 @@ class PuzzlePresenter {
     }
 
     const { start, index: destination } = this.board.drag;
+    const position = releasePoint === null ? null : this.dragPosition(releasePoint);
     this.pointerId = null;
+    this.dragOffset = null;
     const { tiles, changed } = this.board.endDrag(cancelled);
     for (const { tileId, index } of tiles) {
       this.view.board.settle(tileId, index, cancelled);
@@ -104,7 +114,7 @@ class PuzzlePresenter {
         this.combo = 0;
         this.notify('place');
       }
-    } else if (!cancelled && releasePoint !== null && this.view.board.indexAt(releasePoint) !== start) {
+    } else if (!cancelled && position !== null && this.view.board.indexAt(position) !== start) {
       this.notify('blocked', { index: start });
     }
   }
