@@ -13,7 +13,7 @@ ESLint and 31 Node tests passed. [Packaged sprite evidence](todo/assets.json)
 8. **Animated next-level transition.** The gameplay layer fades in after Continue. The replay asserts an observed opacity transition for each later level.
 9. **Completion title, sparks and reward.** The browser replay records the first visible frame for each phase and checks that title and sparks appear before the card.
 10. **Difficulty progression.** COLORS → COAST. COAST adds two rigid groups that unlock after one and two word clears. The added board’s solve route passed the model check. The full replay targets 360 points.
-11. **Level data.** Shipped layouts, words and Freeze rules live in [levels.js](../assets/puzzle/levels.js).
+11. **Level data.** Shipped layouts, words and Freeze rules live in [numbered level packs](../assets/resources/levels).
 12. **Versioned hot updates.** A newer validated catalog can replace future levels while preserving the active board and score. A delayed older response cannot replace it. The Node regression and the native HTTPS-mock check cover the version gate.
 
 Run the Web Mobile export over HTTP, then use the two browser checks below.
