@@ -36,9 +36,9 @@ The evidence images retain the original colors.
 The original Web Mobile parity run had 92 of 105 checkpoints at 90% or higher
 in all four geometry metrics. Each report contains 35 native-resolution pairs.
 
-- [Basic Gameplay checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/01-basic-gameplay/docs/video-parity/README.md) passed 27 of 35. The replay finished four levels at 460 points.
-- [Dynamic Grid and Freeze checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/02-dynamic-grid-freeze/docs/video-parity/README.md) passed 30 of 35. The replay finished two levels at 380 points.
-- [Connected Blocks checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/03-connected-blocks/docs/video-parity/README.md) passed all 35. The replay finished two levels at 360 points.
+- [Basic Gameplay checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/01-basic-gameplay/docs/video-parity/report.md) passed 27 of 35. The replay finished four levels at 460 points.
+- [Dynamic Grid and Freeze checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/02-dynamic-grid-freeze/docs/video-parity/report.md) passed 30 of 35. The replay finished two levels at 380 points.
+- [Connected Blocks checkpoints](https://github.com/minhdangphamthe/game-demo-test/blob/demo/03-connected-blocks/docs/video-parity/report.md) passed all 35. The replay finished two levels at 360 points.
 
 The later Basic completion-screen pass reached 28 of 35 checkpoints and kept the four-level replay at 460 points. [Basic win-screen review](docs/basic-win.md)
 
@@ -55,7 +55,7 @@ eight levels. Freeze and Connected Blocks also verified the curved title.
 [Open the three demos on Netlify](https://effulgent-tapioca-04a078.netlify.app/)
 
 `docs/extract-video-frames.py` regenerates the reference PNGs from the MOVs.
-Each branch's `README.txt` explains how to build, play, and reproduce parity.
+Each branch's `README.txt` explains how to build, run, and test its demo.
 
 The VFX replay checks the first level of each Web Mobile build with touch input.
 The stills compare individual effects at their visible phases. [Interaction audio and frame-by-frame review](docs/interactions/README.md). [HUD placement and letter-flight review](docs/flight-review/README.md).
@@ -66,7 +66,7 @@ The stills compare individual effects at their visible phases. [Interaction audi
 
 ## To do
 
-Each demo links its ordered verification report from `HANDOFF.md`. Checked items are implemented. The first item is a measured performance gate.
+Checked items are implemented. See the ordered verification reports for [Basic Gameplay](https://github.com/minhdangphamthe/game-demo-test/blob/demo/01-basic-gameplay/docs/todo-verification.md), [Dynamic Grid and Freeze](https://github.com/minhdangphamthe/game-demo-test/blob/demo/02-dynamic-grid-freeze/docs/todo-verification.md), and [Connected Blocks](https://github.com/minhdangphamthe/game-demo-test/blob/demo/03-connected-blocks/docs/todo-verification.md).
 
 - [x] Reach a playable board in under two seconds. All 15 Windows Chrome visits at 390 × 844 over loopback took 388–876 ms. The visible Loading scene took 131–176 ms. [Startup and sprite progress evidence](docs/readiness/README.md)
 - [x] Show a loading logo and progress bar.
