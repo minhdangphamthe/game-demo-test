@@ -1,9 +1,13 @@
 {
-  "ver": "1.3.2",
-  "uuid": "d97a7b02-b066-5bc6-85bc-7d3e6369bfba",
+  "ver": "1.1.50",
   "importer": "prefab",
-  "optimizationPolicy": "AUTO",
-  "asyncLoadAssets": false,
-  "readonly": false,
-  "subMetas": {}
+  "imported": true,
+  "uuid": "d97a7b02-b066-5bc6-85bc-7d3e6369bfba",
+  "files": [
+    ".json"
+  ],
+  "subMetas": {},
+  "userData": {
+    "syncNodeName": "tray"
+  }
 }
