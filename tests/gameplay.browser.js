@@ -27,16 +27,18 @@ const route = [
 async function screenPoints(page) {
   return page.evaluate(() => {
     const { cc, document } = window;
-    const canvas = cc.director.getScene().getChildByName('Game');
-    const { view } = canvas.getComponent('puzzle-game');
+    const { view } = cc.director.getScene().getComponentInChildren('puzzle-game');
     const board = view.board;
     const viewCanvas = document.querySelector('canvas');
     const rect = viewCanvas.getBoundingClientRect();
-    const viewport = cc.view.getViewportRect();
-    const project = (point) => ({
-      x: rect.left + (viewport.x + point.x * cc.view.getScaleX()) * rect.width / viewCanvas.width,
-      y: rect.bottom - (viewport.y + point.y * cc.view.getScaleY()) * rect.height / viewCanvas.height,
-    });
+    const activeCamera = cc.director.getScene().getComponentsInChildren(cc.Camera)
+      .find((camera) => camera.enabledInHierarchy && camera.visibility & board.root.layer);
+    if (!activeCamera) throw new Error('UI camera missing');
+    const project = (point) => {
+      const pixel = activeCamera.worldToScreen(point);
+      return { x: rect.left + pixel.x * rect.width / viewCanvas.width,
+        y: rect.bottom - pixel.y * rect.height / viewCanvas.height };
+    };
     return {
       cells: Array.from({ length: board.rows * board.columns }, (_, index) =>
         project(board.root.convertToWorldSpaceAR(board.positionFor(index)))),
@@ -151,7 +153,7 @@ async function saveCaptures(page, frames, output) {
 
 async function getState(page) {
   return page.evaluate(() => {
-    const { presenter } = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const { presenter } = window.cc.director.getScene().getComponentInChildren('puzzle-game');
     return {
       phase: presenter.phase, level: presenter.levelIndex, score: presenter.score,
       solved: presenter.board.solvedWords.map(({ text }) => text),
@@ -161,18 +163,20 @@ async function getState(page) {
 
 async function checkLayout(page, viewport) {
   await page.waitForFunction(({ width, height }) => {
-    const f = window.cc.view.getFrameSize();
+    const f = document.querySelector("canvas").getBoundingClientRect();
     return Math.abs(f.width - width) < 2 && Math.abs(f.height - height) < 2;
   }, viewport);
   await page.evaluate(() => new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve))));
   const boxes = await page.evaluate(() => {
     const { cc, document } = window;
-    const { view } = cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const { view } = cc.director.getScene().getComponentInChildren('puzzle-game');
     const canvas = document.querySelector('canvas');
     const screen = canvas.getBoundingClientRect();
-    const v = cc.view.getViewportRect();
-    const x = (value) => screen.left + (v.x + value * cc.view.getScaleX()) * screen.width / canvas.width;
-    const y = (value) => screen.bottom - (v.y + value * cc.view.getScaleY()) * screen.height / canvas.height;
+    const activeCamera = cc.director.getScene().getComponentsInChildren(cc.Camera)
+      .find((camera) => camera.enabledInHierarchy && camera.visibility & view.board.root.layer);
+    const project = (px, py) => activeCamera.worldToScreen(cc.v3(px, py, 0));
+    const x = (value) => screen.left + project(value, 0).x * screen.width / canvas.width;
+    const y = (value) => screen.bottom - project(0, value).y * screen.height / canvas.height;
     const toBox = ({ xMin, xMax, yMin, yMax }) => [x(xMin), y(yMax), x(xMax), y(yMin)].map(Math.round);
     const { board } = view;
     const lower = board.root.convertToWorldSpaceAR(cc.v2(-board.width / 2, -board.height / 2));
@@ -200,7 +204,7 @@ async function observeSequences(page) {
     const { cc } = window;
     const history = window.sequenceEvidence = {};
     cc.director.on(cc.Director.EVENT_AFTER_DRAW, () => {
-      const game = cc.director.getScene().getChildByName('Game')?.getComponent('puzzle-game');
+      const game = cc.director.getScene().getComponentInChildren('puzzle-game');
       if (!game) {
         return;
       }
@@ -245,7 +249,7 @@ async function clearMoves(page, touch, moves) {
     await enter(page, touch, points, 'release');
     if (word) {
       await page.waitForFunction((text) => {
-        const { presenter } = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+        const { presenter } = window.cc.director.getScene().getComponentInChildren('puzzle-game');
         return presenter.phase !== 'resolving' && presenter.board.solvedWords.some((item) => item.text === text);
       }, word);
     }
@@ -254,7 +258,7 @@ async function clearMoves(page, touch, moves) {
 
 async function waitForBoard(page, level, score, phase) {
   await page.waitForFunction(([index, total, expected]) => {
-    const { presenter } = window.cc.director.getScene().getChildByName('Game').getComponent('puzzle-game');
+    const { presenter } = window.cc.director.getScene().getComponentInChildren('puzzle-game');
     return presenter.levelIndex === index && presenter.score === total && presenter.phase === expected;
   }, [level, score, phase], { timeout: 10000 });
 }
@@ -275,14 +279,17 @@ async function run() {
     const page = await browser.newPage({ viewport, isMobile: isTouch, hasTouch: isTouch });
     const touch = isTouch ? await page.context().newCDPSession(page) : null;
     const errors = [];
-    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('pageerror', (error) => { errors.push(error.message); console.error(error.stack); });
+    page.on('console', (message) => { if (message.type() === 'error') console.error(message.text()); });
+    page.on('response', (response) => { if (response.status() >= 400) console.error(response.status(), response.url()); });
+    await page.addInitScript(() => { let seed = 8317; Math.random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296); });
     if (output) {
       await page.clock.install();
     }
     await page.goto(url, { waitUntil: 'commit', timeout: 60000 });
     await page.waitForFunction((mode) => {
-      const game = window.cc?.director?.getScene()?.getChildByName('Game')?.getComponent('puzzle-game');
-      if (game?.presenter.phase !== 'playing') {
+      const game = window.cc?.director?.getScene()?.getComponentInChildren('puzzle-game');
+      if (game?.presenter?.phase !== 'playing') {
         return false;
       }
       const { frames } = game.view.ui;
@@ -317,8 +324,10 @@ async function run() {
         await advanceReplay(seconds);
       } else if (action === 'press' || action === 'continue') {
         const phase = action === 'press' ? 'playing' : 'complete';
-        await page.waitForFunction((expected) => window.cc.director.getScene().getChildByName('Game')
-          .getComponent('puzzle-game').presenter.phase === expected, phase);
+        await page.waitForFunction((expected) => window.cc.director.getScene().getComponentInChildren('puzzle-game').presenter.phase === expected, phase).catch(async (error) => {
+    console.error({ seconds, action, target, expected: phase, state: await getState(page) });
+    throw error;
+  });
       }
       await enter(page, touch, points, action, target);
     }
@@ -327,8 +336,7 @@ async function run() {
       await saveCaptures(page, frames, output);
       await page.clock.resume();
     }
-    await page.waitForFunction(() => window.cc.director.getScene().getChildByName('Game')
-      .getComponent('puzzle-game').presenter.phase === 'complete', undefined, { timeout: 7000 });
+    await page.waitForFunction(() => window.cc.director.getScene().getComponentInChildren('puzzle-game').presenter.phase === 'complete', undefined, { timeout: 7000 });
     const checkpoint = await getState(page);
     assert.deepEqual(checkpoint, { phase: 'complete', level: 0, score: 340, solved: ['RED', 'BLUE', 'PINK', 'BROWN'] });
     await enter(page, touch, await screenPoints(page), 'continue');
@@ -338,7 +346,7 @@ async function run() {
     assert.deepEqual(errors, []);
     const final = await getState(page);
     const engine = await page.evaluate(() => window.cc.ENGINE_VERSION);
-    assert.equal(engine, '2.4.15');
+    assert.equal(engine, "3.8.8");
     const sequences = await page.evaluate(() => window.sequenceEvidence);
     for (let level = 0; level < 2; level += 1) {
       const entry = sequences[level];

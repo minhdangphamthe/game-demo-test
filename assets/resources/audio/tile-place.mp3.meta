@@ -1,8 +1,14 @@
 {
-  "ver": "2.0.3",
-  "uuid": "2ca35a5a-0852-4689-9498-f9df0f93c178",
+  "ver": "1.0.0",
   "importer": "audio-clip",
-  "downloadMode": 0,
-  "duration": 0.130612,
-  "subMetas": {}
+  "imported": true,
+  "uuid": "2ca35a5a-0852-4689-9498-f9df0f93c178",
+  "files": [
+    ".json",
+    ".mp3"
+  ],
+  "subMetas": {},
+  "userData": {
+    "downloadMode": 0
+  }
 }

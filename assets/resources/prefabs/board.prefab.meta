@@ -1,9 +1,13 @@
 {
-  "ver": "1.3.2",
-  "uuid": "78997b87-8f0e-5e8f-8fbd-f5d34b5f12fc",
+  "ver": "1.1.50",
   "importer": "prefab",
-  "optimizationPolicy": "AUTO",
-  "asyncLoadAssets": false,
-  "readonly": false,
-  "subMetas": {}
+  "imported": true,
+  "uuid": "78997b87-8f0e-5e8f-8fbd-f5d34b5f12fc",
+  "files": [
+    ".json"
+  ],
+  "subMetas": {},
+  "userData": {
+    "syncNodeName": "board"
+  }
 }

@@ -1,17 +1,33 @@
 {
-  "name": "word-puzzle-basic",
+  "name": "word-puzzle-blocks",
   "version": "1.0.0",
   "private": true,
   "scripts": {
     "lint": "eslint --max-warnings 0 assets tests eslint.config.mjs",
-    "test": "node --test tests/*.test.js",
+    "test": "node --require ./tests/migration-unit.cjs --test tests/*.test.js",
     "test:browser": "node tests/gameplay.browser.js",
-    "test:readiness": "node tests/readiness.browser.js"
+    "test:readiness": "node tests/readiness.browser.js",
+    "migrate:sync-runtime": "node ../../cocos_creator_3x_tools/2xto3x/tools/cocos-2x-migrate.cjs sync-runtime --project .",
+    "migrate:post-import": "node ../../cocos_creator_3x_tools/2xto3x/tools/cocos-2x-migrate.cjs post-import --project . --src ../blocks-2x",
+    "migrate:verify": "node ../../cocos_creator_3x_tools/2xto3x/tools/cocos-2x-migrate.cjs verify --project . --src ../blocks-2x",
+    "migrate:typecheck": "node ../../cocos_creator_3x_tools/2xto3x/tools/cocos-2x-migrate.cjs typecheck --project .",
+    "migrate:build": "node ../../cocos_creator_3x_tools/2xto3x/tools/cocos-2x-migrate.cjs build --project .",
+    "migrate:log": "node ../../cocos_creator_3x_tools/2xto3x/tools/cocos-2x-migrate.cjs summarize-log --log temp/logs/project.log",
+    "migrate:reconvert": "node ../../cocos_creator_3x_tools/2xto3x/tools/cocos-2x-migrate.cjs --src ../blocks-2x --out ."
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "eslint": "10.16.0",
     "globals": "16.5.0",
-    "playwright": "1.65.2"
+    "playwright": "1.65.2",
+    "typescript": "5.4.5"
+  },
+  "uuid": "word-puzzle-basic",
+  "creator": {
+    "version": "3.8.8"
+  },
+  "cocos2xMigrate": {
+    "tool": "../../cocos_creator_3x_tools/2xto3x/tools/cocos-2x-migrate.cjs",
+    "source": "../blocks-2x"
   }
 }

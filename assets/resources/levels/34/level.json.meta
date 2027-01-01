@@ -1,6 +1,11 @@
 {
-  "ver": "1.0.2",
-  "uuid": "7fd876a1-b8ba-4ae7-a588-3ac9fdaff453",
+  "ver": "2.0.1",
   "importer": "json",
-  "subMetas": {}
+  "imported": true,
+  "uuid": "7fd876a1-b8ba-4ae7-a588-3ac9fdaff453",
+  "files": [
+    ".json"
+  ],
+  "subMetas": {},
+  "userData": {}
 }
