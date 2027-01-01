@@ -5,3 +5,7 @@
 /temp/
 .DS_Store
 __pycache__/
+
+# Cocos Creator 3.x
+/profiles/
+/native/

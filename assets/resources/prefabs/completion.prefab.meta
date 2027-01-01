@@ -1,9 +1,13 @@
 {
-  "ver": "1.3.2",
-  "uuid": "2abb93ab-32f6-5ba2-a59b-d6e5395e1ded",
+  "ver": "1.1.50",
   "importer": "prefab",
-  "optimizationPolicy": "AUTO",
-  "asyncLoadAssets": false,
-  "readonly": false,
-  "subMetas": {}
+  "imported": true,
+  "uuid": "2abb93ab-32f6-5ba2-a59b-d6e5395e1ded",
+  "files": [
+    ".json"
+  ],
+  "subMetas": {},
+  "userData": {
+    "syncNodeName": "completion"
+  }
 }

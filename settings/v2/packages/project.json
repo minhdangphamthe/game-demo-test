@@ -1,0 +1,17 @@
+{
+  "__version__": "1.0.6",
+  "general": {
+    "designResolution": {
+      "width": 480,
+      "height": 856,
+      "fitWidth": true,
+      "fitHeight": true
+    }
+  },
+  "physics": {
+    "collisionMatrix": {
+      "0": 0
+    },
+    "collisionGroups": []
+  }
+}

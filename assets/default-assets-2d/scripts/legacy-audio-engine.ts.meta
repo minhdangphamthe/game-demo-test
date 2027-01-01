@@ -1,0 +1,13 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "46c4555e-c449-4c66-8640-2e9dbec89079",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "moduleId": "project:///assets/default-assets-2d/scripts/legacy-audio-engine.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}

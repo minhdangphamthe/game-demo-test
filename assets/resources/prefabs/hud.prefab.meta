@@ -1,9 +1,13 @@
 {
-  "ver": "1.3.2",
-  "uuid": "adfc920a-a887-53ec-acb6-ef95ce41b397",
+  "ver": "1.1.50",
   "importer": "prefab",
-  "optimizationPolicy": "AUTO",
-  "asyncLoadAssets": false,
-  "readonly": false,
-  "subMetas": {}
+  "imported": true,
+  "uuid": "adfc920a-a887-53ec-acb6-ef95ce41b397",
+  "files": [
+    ".json"
+  ],
+  "subMetas": {},
+  "userData": {
+    "syncNodeName": "hud"
+  }
 }

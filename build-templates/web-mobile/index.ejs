@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+
+  <title>Word Puzzle</title>
+
+  <meta name="viewport"
+        content="width=device-width,user-scalable=no,initial-scale=1,minimum-scale=1,maximum-scale=1,minimal-ui=true"/>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="renderer" content="webkit"/>
+  <meta name="force-rendering" content="webkit"/>
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
+  <meta name="msapplication-tap-highlight" content="no">
+  <meta name="full-screen" content="yes"/>
+  <meta name="x5-fullscreen" content="true"/>
+  <meta name="360-fullscreen" content="true"/>
+  <meta name="x5-page-mode" content="app">
+
+  <link rel="stylesheet" type="text/css" href="<%= cssUrl %>"/>
+  <!-- 2.x layered its page markup (SEO titles, ad containers) under an absolute game container -->
+  <style>#GameDiv { position: absolute; left: 0; top: 0; margin: 0 !important; border: 0 !important; }</style>
+  <link rel="icon" href="data:,">
+  <script>
+    // @migrator: offline build. Online services (analytics, ads, portal SDKs) are not loaded:
+    // scripts, frames, stylesheets and pixels outside the game folder are blocked.
+    (function () {
+      var base = location.href.replace(/[?#].*$/, '').replace(/[^/]*$/, '');
+      var blocked = window.__offlineBlocked = [];
+      function outside(u) {
+        if (/^\s*(data|blob|javascript|about):/i.test(String(u))) return false;
+        if (/(?:^|\/)(?:ads?[-_]?sdk|ima3|gtm|gtag|analytics|ludi[-_]?sdk|fbinstant)[^/]*\.js$/i.test(String(u).split(/[?#]/)[0])) return true;
+        try { return new URL(String(u), location.href).href.indexOf(base) !== 0; } catch (e) { return false; }
+      }
+      function guard(proto, prop) {
+        var d = proto && Object.getOwnPropertyDescriptor(proto, prop);
+        if (!d || !d.set) return;
+        Object.defineProperty(proto, prop, { configurable: true, enumerable: d.enumerable, get: d.get,
+          set: function (v) { if (outside(v)) { blocked.push(String(v)); return; } d.set.call(this, v); } });
+      }
+      guard(window.HTMLScriptElement && HTMLScriptElement.prototype, 'src');
+      guard(window.HTMLIFrameElement && HTMLIFrameElement.prototype, 'src');
+      guard(window.HTMLImageElement && HTMLImageElement.prototype, 'src');
+      guard(window.HTMLLinkElement && HTMLLinkElement.prototype, 'href');
+      var setAttribute = Element.prototype.setAttribute;
+      Element.prototype.setAttribute = function (name, value) {
+        if (/^(src|href)$/i.test(name) && /^(SCRIPT|IFRAME|IMG|LINK)$/.test(this.tagName) && outside(value)) { blocked.push(String(value)); return; }
+        return setAttribute.apply(this, arguments);
+      };
+    })();
+  </script>
+  <link rel="stylesheet" href="style-mobile.css">
+</head>
+<body>
+  <div id="GameDiv" cc_exact_fit_screen="true">
+      <div id="Cocos3dGameContainer">
+        <canvas id="GameCanvas" oncontextmenu="event.preventDefault()" tabindex="99"></canvas>
+      </div>
+    </div>
+  <%- include(cocosTemplate, {}) %>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "ver": "4.0.24",
+  "importer": "typescript",
+  "imported": true,
+  "uuid": "ab5c2fae-23d0-4fe5-9c8e-8aa3de38eb63",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "moduleId": "project:///assets/default-assets-2d/scripts/legacy-node-compat.js",
+    "importerSettings": 4,
+    "simulateGlobals": []
+  }
+}
